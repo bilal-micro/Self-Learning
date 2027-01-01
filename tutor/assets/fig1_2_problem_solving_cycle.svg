@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="fig12-title fig12-desc" direction="ltr">
+  <title id="fig12-title">Figure 1.2: 7-Step Problem Solving Cycle</title>
+  <desc id="fig12-desc">Exact 7-step problem solving cycle from Algo1.pdf Slide 3 grouping Steps 1-5 under Design/Algorithm Phase and Steps 6-7 under Implementation/Program Phase.</desc>
+  <defs>
+    <linearGradient id="bg12" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="400" rx="16" fill="url(#bg12)" stroke="#26334d" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="38" fill="#f59e0b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="0.8">FIGURE 1.2  •  FROM PROBLEM TO VERIFIED CODE</text>
+  <text x="32" y="64" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="700">The 7-Step Problem Solving Cycle</text>
+  <text x="928" y="60" text-anchor="end" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12">Source: Algo1.pdf — Slide 3</text>
+
+  <!-- Phase 1 Bracket Box: Steps 1-5 (Design / Algorithm) -->
+  <rect x="28" y="88" width="632" height="256" rx="14" fill="#78350f" fill-opacity="0.10" stroke="#f59e0b" stroke-width="2" stroke-dasharray="7 4"/>
+  <rect x="44" y="98" width="236" height="24" rx="12" fill="#78350f" fill-opacity="0.65" stroke="#f59e0b" stroke-opacity="0.6"/>
+  <text x="162" y="114" text-anchor="middle" fill="#fef3c7" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700">ALGORITHM / DESIGN PHASE (1–5)</text>
+
+  <!-- Phase 2 Bracket Box: Steps 6-7 (Implementation / Program) -->
+  <rect x="676" y="88" width="256" height="256" rx="14" fill="#0f766e" fill-opacity="0.12" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="7 4"/>
+  <rect x="692" y="98" width="224" height="24" rx="12" fill="#134e4a" fill-opacity="0.7" stroke="#2dd4bf" stroke-opacity="0.6"/>
+  <text x="804" y="114" text-anchor="middle" fill="#ccfbf1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700">PROGRAM PHASE (6–7)</text>
+
+  <!-- Step 1 -->
+  <rect x="44" y="274" width="110" height="54" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+  <text x="99" y="307" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700">1</text>
+  <text x="99" y="246" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">Define the</text>
+  <text x="99" y="262" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">problem</text>
+
+  <!-- Step 2 -->
+  <rect x="166" y="250" width="110" height="54" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="221" y="283" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700">2</text>
+  <text x="221" y="222" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">Analyse &amp;</text>
+  <text x="221" y="238" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">understand</text>
+
+  <!-- Step 3 -->
+  <rect x="288" y="226" width="110" height="54" rx="8" fill="#1d4ed8" fill-opacity="0.65" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="343" y="259" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700">3</text>
+  <text x="343" y="184" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="600">Identify</text>
+  <text x="343" y="199" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="600">potential</text>
+  <text x="343" y="214" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="600">solutions</text>
+
+  <!-- Step 4 -->
+  <rect x="410" y="202" width="110" height="54" rx="8" fill="#2563eb" fill-opacity="0.72" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="465" y="235" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700">4</text>
+  <text x="465" y="160" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="600">Evaluate</text>
+  <text x="465" y="175" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="600">and choose</text>
+  <text x="465" y="190" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="600">a solution</text>
+
+  <!-- Step 5 -->
+  <rect x="532" y="178" width="110" height="54" rx="8" fill="#b45309" fill-opacity="0.72" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="587" y="211" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700">5</text>
+  <text x="587" y="150" text-anchor="middle" fill="#fde68a" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">Plan</text>
+  <text x="587" y="166" text-anchor="middle" fill="#fde68a" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">actions</text>
+
+  <!-- Connector Arrow 5 -> 6 -->
+  <line x1="642" y1="205" x2="684" y2="181" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 3"/>
+  <polygon points="691,177 680,176 686,186" fill="#2dd4bf"/>
+
+  <!-- Step 6 -->
+  <rect x="692" y="154" width="104" height="54" rx="8" fill="#0f766e" fill-opacity="0.82" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="744" y="187" text-anchor="middle" fill="#f0fdfa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700">6</text>
+  <text x="744" y="131" text-anchor="middle" fill="#ccfbf1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">Implement</text>
+  <text x="744" y="146" text-anchor="middle" fill="#ccfbf1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">the code</text>
+
+  <!-- Step 7 with Forward Arrow Shape -->
+  <polygon points="808,136 882,136 882,126 916,158 882,190 882,180 808,180" fill="#14b8a6" fill-opacity="0.88" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="854" y="165" text-anchor="middle" fill="#042f2e" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="800">7</text>
+  <text x="862" y="210" text-anchor="middle" fill="#99f6e4" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700">Review the</text>
+  <text x="862" y="226" text-anchor="middle" fill="#99f6e4" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700">results</text>
+
+  <!-- Stair connectors -->
+  <path d="M154 301 L166 277" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <path d="M276 277 L288 253" stroke="#60a5fa" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <path d="M398 253 L410 229" stroke="#60a5fa" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <path d="M520 229 L532 205" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <path d="M796 181 L808 164" stroke="#5eead4" stroke-width="1.6" stroke-dasharray="3 2"/>
+
+  <!-- Bottom note inside Phase 2 -->
+  <text x="804" y="286" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5">Language syntax, profiling,</text>
+  <text x="804" y="302" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5">watch time &amp; memory bytes</text>
+
+  <!-- Bottom note inside Phase 1 -->
+  <text x="344" y="328" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5">Hardware-independent reasoning: Pseudocode, Time F(n) &amp; Space S(n) analysis</text>
+
+  <!-- Footer Citation -->
+  <text x="32" y="376" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Faithful reproduction of Algo1.pdf (Section 1, Mohamed Fathy, Slide 3). Yellow frame = Design Phase (1–5); Teal frame = Implementation (6–7).</text>
+</svg>

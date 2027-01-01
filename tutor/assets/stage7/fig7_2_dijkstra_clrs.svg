@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-labelledby="fig72-title fig72-desc" direction="ltr">
+  <title id="fig72-title">Figure 7.2 — CLRS Dijkstra Execution &amp; Shortest-Path Tree</title>
+  <desc id="fig72-desc">Faithful SVG reproduction of Algo7.pdf Slides 8 and 9: CLRS graph {s,t,x,y,z} with non-negative weights, final shortest-path tree highlighted (s=0, y=5, z=7, t=8, x=9), and step-by-step extraction table.</desc>
+  <defs>
+    <linearGradient id="bg72" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <marker id="arr72-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr72-spt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="420" rx="16" fill="url(#bg72)" stroke="#26334d" stroke-width="1.5"/>
+
+  <text x="28" y="30" fill="#2dd4bf" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.8">FIGURE 7.2  •  CLRS DIJKSTRA (NON-NEGATIVE WEIGHTS)</text>
+  <text x="28" y="56" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="21" font-weight="700">Final Shortest-Path Tree &amp; Extraction Trace from Source s</text>
+  <text x="892" y="52" text-anchor="end" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5">Source: Algo7.pdf — Slides 8–9</text>
+
+  <!-- Left: Graph Panel -->
+  <g transform="translate(28, 76)">
+    <rect x="0" y="0" width="420" height="318" rx="12" fill="#080e1a" stroke="#2dd4bf" stroke-opacity="0.45" stroke-width="1.3"/>
+    <text x="16" y="24" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700">COORDINATES: s(64,158) t(194,76) x(354,76) y(194,232) z(354,232)</text>
+
+    <!-- Non-SPT edges -->
+    <line x1="84" y1="145" x2="173" y2="89" stroke="#475569" stroke-width="2" marker-end="url(#arr72-dim)"/>
+    <line x1="186" y1="100" x2="186" y2="206" stroke="#475569" stroke-width="1.8" marker-end="url(#arr72-dim)"/>
+    <line x1="212" y1="214" x2="336" y2="94" stroke="#475569" stroke-width="1.8" marker-end="url(#arr72-dim)"/>
+    <line x1="346" y1="100" x2="346" y2="206" stroke="#475569" stroke-width="1.8" marker-end="url(#arr72-dim)"/>
+    <line x1="362" y1="208" x2="362" y2="102" stroke="#475569" stroke-width="1.8" marker-end="url(#arr72-dim)"/>
+    <path d="M 336 250 Q 194 316 74 182" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arr72-dim)"/>
+
+    <!-- SPT edges (highlighted in amber) -->
+    <line x1="85" y1="170" x2="172" y2="220" stroke="#f59e0b" stroke-width="3.2" marker-end="url(#arr72-spt)"/>
+    <line x1="202" y1="208" x2="202" y2="102" stroke="#f59e0b" stroke-width="3.2" marker-end="url(#arr72-spt)"/>
+    <line x1="218" y1="76" x2="328" y2="76" stroke="#f59e0b" stroke-width="3.2" marker-end="url(#arr72-spt)"/>
+    <line x1="218" y1="232" x2="328" y2="232" stroke="#f59e0b" stroke-width="3.2" marker-end="url(#arr72-spt)"/>
+
+    <!-- Edge weight pills -->
+    <g font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="114" y="102" width="26" height="17" rx="4" fill="#17233b" stroke="#334155"/><text x="127" y="114" fill="#cbd5e1">10</text>
+      <rect x="114" y="191" width="22" height="17" rx="4" fill="#422006" stroke="#f59e0b"/><text x="125" y="203" fill="#fbbf24">5</text>
+      <rect x="163" y="148" width="20" height="17" rx="4" fill="#17233b" stroke="#334155"/><text x="173" y="160" fill="#cbd5e1">2</text>
+      <rect x="206" y="148" width="20" height="17" rx="4" fill="#422006" stroke="#f59e0b"/><text x="216" y="160" fill="#fbbf24">3</text>
+      <rect x="262" y="53" width="20" height="17" rx="4" fill="#422006" stroke="#f59e0b"/><text x="272" y="65" fill="#fbbf24">1</text>
+      <rect x="276" y="138" width="20" height="17" rx="4" fill="#17233b" stroke="#334155"/><text x="286" y="150" fill="#cbd5e1">9</text>
+      <rect x="262" y="239" width="20" height="17" rx="4" fill="#422006" stroke="#f59e0b"/><text x="272" y="251" fill="#fbbf24">2</text>
+      <rect x="323" y="148" width="20" height="17" rx="4" fill="#17233b" stroke="#334155"/><text x="333" y="160" fill="#cbd5e1">4</text>
+      <rect x="366" y="148" width="20" height="17" rx="4" fill="#17233b" stroke="#334155"/><text x="376" y="160" fill="#cbd5e1">6</text>
+      <rect x="182" y="274" width="22" height="17" rx="4" fill="#17233b" stroke="#334155"/><text x="193" y="286" fill="#cbd5e1">7</text>
+    </g>
+
+    <!-- Nodes + final d[v] badges -->
+    <g font-family="ui-monospace, Menlo, monospace" text-anchor="middle">
+      <rect x="46" y="114" width="36" height="18" rx="9" fill="#1d4ed8"/><text x="64" y="127" fill="#fff" font-size="11" font-weight="800">0</text>
+      <circle cx="64" cy="158" r="22" fill="#0f172a" stroke="#2dd4bf" stroke-width="2.8"/><text x="64" y="164" fill="#2dd4bf" font-size="15" font-weight="800">s</text>
+
+      <rect x="176" y="34" width="36" height="18" rx="9" fill="#1d4ed8"/><text x="194" y="47" fill="#fff" font-size="11" font-weight="800">8</text>
+      <circle cx="194" cy="76" r="22" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/><text x="194" y="82" fill="#f8fafc" font-size="15" font-weight="800">t</text>
+
+      <rect x="336" y="34" width="36" height="18" rx="9" fill="#1d4ed8"/><text x="354" y="47" fill="#fff" font-size="11" font-weight="800">9</text>
+      <circle cx="354" cy="76" r="22" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/><text x="354" y="82" fill="#f8fafc" font-size="15" font-weight="800">x</text>
+
+      <rect x="176" y="189" width="36" height="18" rx="9" fill="#1d4ed8"/><text x="194" y="202" fill="#fff" font-size="11" font-weight="800">5</text>
+      <circle cx="194" cy="232" r="22" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/><text x="194" y="238" fill="#f8fafc" font-size="15" font-weight="800">y</text>
+
+      <rect x="336" y="189" width="36" height="18" rx="9" fill="#1d4ed8"/><text x="354" y="202" fill="#fff" font-size="11" font-weight="800">7</text>
+      <circle cx="354" cy="232" r="22" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/><text x="354" y="238" fill="#f8fafc" font-size="15" font-weight="800">z</text>
+    </g>
+
+    <text x="210" y="308" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700">Amber edges = Final Shortest-Path Tree (SPT) • Order: s → y → z → t → x</text>
+  </g>
+
+  <!-- Right: Tables Panel -->
+  <g transform="translate(468, 76)">
+    <!-- Table 1: Extraction Trace -->
+    <rect x="0" y="0" width="424" height="172" rx="12" fill="#080e1a" stroke="#334155" stroke-width="1.2"/>
+    <rect x="0" y="0" width="424" height="30" rx="12" fill="#17233b"/>
+    <rect x="0" y="18" width="424" height="12" fill="#17233b"/>
+    <g font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700" fill="#cbd5e1" text-anchor="middle">
+      <text x="36" y="19">Step</text><text x="98" y="19">Extract</text><text x="158" y="19">s</text><text x="214" y="19">t</text><text x="270" y="19">x</text><text x="326" y="19">y</text><text x="382" y="19">z</text>
+    </g>
+    <g font-family="ui-monospace, Menlo, monospace" font-size="11.5" text-anchor="middle" fill="#e2e8f0">
+      <line x1="0" y1="53" x2="424" y2="53" stroke="#1e293b"/><text x="36" y="46" fill="#94a3b8">init</text><text x="98" y="46" fill="#64748b">—</text><text x="158" y="46" fill="#2dd4bf">0</text><text x="214" y="46" fill="#64748b">∞</text><text x="270" y="46" fill="#64748b">∞</text><text x="326" y="46" fill="#64748b">∞</text><text x="382" y="46" fill="#64748b">∞</text>
+      <line x1="0" y1="76" x2="424" y2="76" stroke="#1e293b"/><text x="36" y="69">1</text><text x="98" y="69" fill="#fbbf24" font-weight="700">s</text><text x="158" y="69">0</text><text x="214" y="69" fill="#4ade80">10</text><text x="270" y="69" fill="#64748b">∞</text><text x="326" y="69" fill="#4ade80">5</text><text x="382" y="69" fill="#64748b">∞</text>
+      <line x1="0" y1="99" x2="424" y2="99" stroke="#1e293b"/><text x="36" y="92">2</text><text x="98" y="92" fill="#fbbf24" font-weight="700">y</text><text x="158" y="92">0</text><text x="214" y="92" fill="#4ade80">8</text><text x="270" y="92" fill="#4ade80">14</text><text x="326" y="92">5</text><text x="382" y="92" fill="#4ade80">7</text>
+      <line x1="0" y1="122" x2="424" y2="122" stroke="#1e293b"/><text x="36" y="115">3</text><text x="98" y="115" fill="#fbbf24" font-weight="700">z</text><text x="158" y="115">0</text><text x="214" y="115">8</text><text x="270" y="115" fill="#4ade80">13</text><text x="326" y="115">5</text><text x="382" y="115">7</text>
+      <line x1="0" y1="145" x2="424" y2="145" stroke="#1e293b"/><text x="36" y="138">4</text><text x="98" y="138" fill="#fbbf24" font-weight="700">t</text><text x="158" y="138">0</text><text x="214" y="138">8</text><text x="270" y="138" fill="#4ade80">9</text><text x="326" y="138">5</text><text x="382" y="138">7</text>
+      <text x="36" y="162">5</text><text x="98" y="162" fill="#fbbf24" font-weight="700">x</text><text x="158" y="162">0</text><text x="214" y="162">8</text><text x="270" y="162" fill="#2dd4bf" font-weight="700">9</text><text x="326" y="162">5</text><text x="382" y="162">7</text>
+    </g>
+
+    <!-- Table 2: Final Shortest Paths -->
+    <g transform="translate(0, 184)">
+      <rect x="0" y="0" width="424" height="134" rx="12" fill="#080e1a" stroke="#22c55e" stroke-opacity="0.4" stroke-width="1.2"/>
+      <rect x="0" y="0" width="424" height="28" rx="12" fill="#17233b"/>
+      <rect x="0" y="16" width="424" height="12" fill="#17233b"/>
+      <g font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700" fill="#cbd5e1">
+        <text x="20" y="18">v</text><text x="74" y="18">δ(s, v)</text><text x="156" y="18">v.π</text><text x="220" y="18">Shortest Path</text>
+      </g>
+      <g font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="#e2e8f0">
+        <line x1="0" y1="49" x2="424" y2="49" stroke="#1e293b"/><text x="20" y="42" fill="#2dd4bf" font-weight="700">s</text><text x="86" y="42">0</text><text x="156" y="42" fill="#94a3b8">NIL</text><text x="220" y="42">s</text>
+        <line x1="0" y1="70" x2="424" y2="70" stroke="#1e293b"/><text x="20" y="63" fill="#fbbf24" font-weight="700">y</text><text x="86" y="63">5</text><text x="156" y="63">s</text><text x="220" y="63">s → y</text>
+        <line x1="0" y1="91" x2="424" y2="91" stroke="#1e293b"/><text x="20" y="84" fill="#fbbf24" font-weight="700">z</text><text x="86" y="84">7</text><text x="156" y="84">y</text><text x="220" y="84">s → y → z</text>
+        <line x1="0" y1="112" x2="424" y2="112" stroke="#1e293b"/><text x="20" y="105" fill="#fbbf24" font-weight="700">t</text><text x="86" y="105">8</text><text x="156" y="105">y</text><text x="220" y="105">s → y → t</text>
+        <text x="20" y="126" fill="#4ade80" font-weight="700">x</text><text x="86" y="126" fill="#4ade80" font-weight="700">9</text><text x="156" y="126">t</text><text x="220" y="126" fill="#4ade80" font-weight="700">s → y → t → x</text>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" role="img" aria-labelledby="fig22-title fig22-desc" direction="ltr">
+  <title id="fig22-title">Figure 2.2: Dependent Triangular Nested Loop Table</title>
+  <desc id="fig22-desc">Exact triangular execution table from Algo2.pdf Slide 9 showing i vs j vs statement count summing to n(n+1)/2 = O(n^2).</desc>
+  <defs>
+    <linearGradient id="bg22" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <linearGradient id="hdr22" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#0d9488" stop-opacity="0.4"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="440" rx="16" fill="url(#bg22)" stroke="#26334d" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="38" fill="#2dd4bf" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="0.8">FIGURE 2.2  •  DEPENDENT NESTED LOOP (TRIANGULAR SUM)</text>
+  <text x="32" y="64" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="700">Triangular Inner Loop: j &lt; i  ⇒  O(n²)</text>
+  <text x="888" y="60" text-anchor="end" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12">Source: Algo2.pdf — Slide 9</text>
+
+  <!-- Left: Code + Result Card -->
+  <rect x="32" y="92" width="368" height="158" rx="12" fill="#080e1a" stroke="#2a3a58" stroke-width="1.2"/>
+  <rect x="32" y="92" width="368" height="32" rx="12" fill="#17243f"/>
+  <rect x="32" y="112" width="368" height="12" fill="#17243f"/>
+  <text x="48" y="113" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="12.5" font-weight="700">Algorithm Loop(n)</text>
+  <text x="48" y="150" fill="#c084fc" font-family="ui-monospace, Menlo, monospace" font-size="13.5">for (i = 0; i &lt; n; i++) {</text>
+  <text x="68" y="176" fill="#c084fc" font-family="ui-monospace, Menlo, monospace" font-size="13.5">for (j = 0; j &lt; i; j++) {</text>
+  <text x="90" y="202" fill="#99f6e4" font-family="ui-monospace, Menlo, monospace" font-size="13.5">statement;</text>
+  <text x="68" y="224" fill="#c084fc" font-family="ui-monospace, Menlo, monospace" font-size="13.5">}</text>
+  <text x="48" y="242" fill="#c084fc" font-family="ui-monospace, Menlo, monospace" font-size="13.5">}</text>
+
+  <!-- Formula Result Box -->
+  <rect x="32" y="268" width="368" height="118" rx="12" fill="#131f37" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="216" y="294" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">TIME COMPLEXITY (SLIDE 9)</text>
+  <text x="216" y="324" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="15">F(n) = (n² + n) / 2</text>
+  <rect x="142" y="338" width="148" height="34" rx="17" fill="#78350f" fill-opacity="0.65" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="216" y="361" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="800">O(n²)</text>
+
+  <!-- Right: Exact Table (i, j, # Statements) -->
+  <rect x="424" y="92" width="464" height="222" rx="12" fill="#131f37" stroke="#2a3a58" stroke-width="1.2"/>
+  <path d="M424 104 a12 12 0 0 1 12 -12 h440 a12 12 0 0 1 12 12 v26 h-464 z" fill="url(#hdr22)"/>
+  <line x1="504" y1="92" x2="504" y2="314" stroke="#2a3a58" stroke-width="1"/>
+  <line x1="726" y1="92" x2="726" y2="314" stroke="#2a3a58" stroke-width="1"/>
+  <line x1="424" y1="130" x2="888" y2="130" stroke="#2a3a58" stroke-width="1.2"/>
+
+  <text x="464" y="116" text-anchor="middle" fill="#99f6e4" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700">i</text>
+  <text x="615" y="116" text-anchor="middle" fill="#99f6e4" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700">j values</text>
+  <text x="807" y="116" text-anchor="middle" fill="#99f6e4" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700"># Statements</text>
+
+  <!-- Zebra & Lines -->
+  <rect x="425" y="156" width="462" height="25" fill="#17243f" fill-opacity="0.55"/>
+  <rect x="425" y="208" width="462" height="25" fill="#17243f" fill-opacity="0.55"/>
+  <rect x="425" y="260" width="462" height="25" fill="#17243f" fill-opacity="0.55"/>
+  <line x1="424" y1="156" x2="888" y2="156" stroke="#22314d" stroke-width="1"/>
+  <line x1="424" y1="182" x2="888" y2="182" stroke="#22314d" stroke-width="1"/>
+  <line x1="424" y1="208" x2="888" y2="208" stroke="#22314d" stroke-width="1"/>
+  <line x1="424" y1="234" x2="888" y2="234" stroke="#22314d" stroke-width="1"/>
+  <line x1="424" y1="260" x2="888" y2="260" stroke="#22314d" stroke-width="1"/>
+  <line x1="424" y1="286" x2="888" y2="286" stroke="#22314d" stroke-width="1"/>
+
+  <text x="464" y="148" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="13">0</text>
+  <text x="615" y="148" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="13">—</text>
+  <text x="807" y="148" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="13">0</text>
+
+  <text x="464" y="174" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="13">1</text>
+  <text x="615" y="174" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="13">0</text>
+  <text x="807" y="174" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="13">1</text>
+
+  <text x="464" y="200" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="13">2</text>
+  <text x="615" y="200" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="13">0, 1</text>
+  <text x="807" y="200" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="13">2</text>
+
+  <text x="464" y="226" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="13">3</text>
+  <text x="615" y="226" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="13">0, 1, 2</text>
+  <text x="807" y="226" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="13">3</text>
+
+  <text x="464" y="252" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="13">4</text>
+  <text x="615" y="252" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="13">0, 1, 2, 3</text>
+  <text x="807" y="252" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="13">4</text>
+
+  <text x="656" y="278" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="13">•  •  •</text>
+
+  <text x="464" y="305" text-anchor="middle" fill="#5eead4" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700">n</text>
+  <text x="615" y="305" text-anchor="middle" fill="#5eead4" font-family="ui-monospace, Menlo, monospace" font-size="12.5" font-weight="700">0, 1, 2, 3, …, n−1</text>
+  <text x="807" y="305" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700">n*</text>
+
+  <!-- Right Bottom: Sum Formula -->
+  <rect x="424" y="328" width="464" height="58" rx="12" fill="#131f37" stroke="#2a3a58" stroke-width="1.2"/>
+  <text x="656" y="352" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="13">F(n) = 0 + 1 + 2 + 3 + … + n = n(n + 1) / 2</text>
+  <text x="656" y="374" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">*Strict j &lt; i with i &lt; n gives n(n−1)/2 (same O(n²) order).</text>
+
+  <!-- Footer -->
+  <text x="32" y="418" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Faithful reproduction of Algo2.pdf (Section 2, Mohamed Fathy, Slide 9). Cross-ref: MIT 6.006 L1 (Birthday Matching Sum).</text>
+</svg>

@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 480" width="980" height="480" role="img" aria-labelledby="fig52-title fig52-desc" direction="ltr">
+  <title id="fig52-title">Figure 5.2 — Dividing Recurrence Trees: Constant, Root-Dominated &amp; Balanced</title>
+  <desc id="fig52-desc">Three-panel SVG reproduction of Algo5.pdf Slides 6, 8, and 10 showing recursion trees for T(n/2)+1 = Theta(log n), T(n/2)+n = Theta(n), and 2T(n/2)+n = Theta(n log n).</desc>
+  <defs>
+    <linearGradient id="bg52" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="480" rx="16" fill="url(#bg52)" stroke="#26334d" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="30" y="34" fill="#f59e0b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="0.8">FIGURE 5.2  •  DIVIDING RECURSION TREES</text>
+  <text x="30" y="61" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="700">Constant vs. Root-Dominated vs. Balanced Dividing Trees</text>
+  <text x="950" y="57" text-anchor="end" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">Source: Algo5.pdf — Section 5, pp. 6, 8, 10</text>
+
+  <!-- PANEL 1: T(n/2) + 1 (Slide 6) -->
+  <g transform="translate(24, 82)">
+    <rect x="0" y="0" width="300" height="366" rx="12" fill="#080e1a" stroke="#60a5fa" stroke-opacity="0.5" stroke-width="1.4"/>
+    <rect x="0" y="0" width="300" height="44" rx="12" fill="#17233b"/>
+    <rect x="0" y="32" width="300" height="12" fill="#17233b"/>
+    <text x="150" y="21" text-anchor="middle" fill="#60a5fa" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700">SLIDE 6 • CONSTANT WORK (a=1, b=2)</text>
+    <text x="150" y="38" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="13.5" font-weight="700">T(n) = T(n/2) + 1</text>
+
+    <!-- Tree -->
+    <g stroke="#64748b" stroke-width="1.4">
+      <line x1="98" y1="86" x2="128" y2="128"/>
+      <line x1="98" y1="86" x2="54" y2="108"/>
+      <line x1="128" y1="148" x2="158" y2="188"/>
+      <line x1="128" y1="148" x2="84" y2="170"/>
+      <line x1="158" y1="208" x2="180" y2="246"/>
+      <line x1="158" y1="208" x2="114" y2="230"/>
+    </g>
+    <!-- Dashed cost lines -->
+    <g stroke="#334155" stroke-width="1" stroke-dasharray="3 3">
+      <line x1="130" y1="76" x2="250" y2="76"/>
+      <line x1="162" y1="138" x2="250" y2="138"/>
+      <line x1="192" y1="198" x2="250" y2="198"/>
+      <line x1="214" y1="258" x2="250" y2="258"/>
+    </g>
+    <!-- Nodes -->
+    <g font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" text-anchor="middle">
+      <rect x="64" y="64" width="68" height="24" rx="6" fill="#17233b" stroke="#60a5fa"/><text x="98" y="80" fill="#f8fafc">T(n)</text>
+      <rect x="34" y="102" width="32" height="20" rx="4" fill="#1e3a8a"/><text x="50" y="116" fill="#dbeafe">1</text>
+
+      <rect x="94" y="126" width="68" height="24" rx="6" fill="#17233b" stroke="#60a5fa"/><text x="128" y="142" fill="#f8fafc">T(n/2)</text>
+      <rect x="64" y="164" width="32" height="20" rx="4" fill="#1e3a8a"/><text x="80" y="178" fill="#dbeafe">1</text>
+
+      <rect x="122" y="186" width="72" height="24" rx="6" fill="#17233b" stroke="#60a5fa"/><text x="158" y="202" fill="#f8fafc">T(n/2²)</text>
+      <rect x="94" y="224" width="32" height="20" rx="4" fill="#1e3a8a"/><text x="110" y="238" fill="#dbeafe">1</text>
+
+      <text x="180" y="236" fill="#94a3b8" font-size="14">⋮</text>
+      <rect x="142" y="246" width="76" height="24" rx="6" fill="#052e16" stroke="#22c55e"/><text x="180" y="262" fill="#bbf7d0">T(n/2ᵏ)=1</text>
+    </g>
+    <!-- Right cost labels -->
+    <g font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" text-anchor="end" fill="#93c5fd">
+      <text x="282" y="80">1</text>
+      <text x="282" y="142">1</text>
+      <text x="282" y="202">1</text>
+      <text x="282" y="262" fill="#4ade80">1</text>
+    </g>
+
+    <!-- Summary box -->
+    <rect x="14" y="286" width="272" height="66" rx="8" fill="#111a2e" stroke="#25344f"/>
+    <text x="150" y="306" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, Menlo, monospace" font-size="11">n / 2ᵏ = 1  ⇒  depth k = log₂ n</text>
+    <text x="150" y="323" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, Menlo, monospace" font-size="10.8">Total = 1 + 1 + … + 1  (k times)</text>
+    <text x="150" y="343" text-anchor="middle" fill="#60a5fa" font-family="ui-monospace, Menlo, monospace" font-size="14" font-weight="700">T(n) = Θ(log n)</text>
+  </g>
+
+  <!-- PANEL 2: T(n/2) + n (Slide 8) -->
+  <g transform="translate(340, 82)">
+    <rect x="0" y="0" width="300" height="366" rx="12" fill="#080e1a" stroke="#2dd4bf" stroke-opacity="0.55" stroke-width="1.4"/>
+    <rect x="0" y="0" width="300" height="44" rx="12" fill="#0f292e"/>
+    <rect x="0" y="32" width="300" height="12" fill="#0f292e"/>
+    <text x="150" y="21" text-anchor="middle" fill="#2dd4bf" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700">SLIDE 8 • ROOT-DOMINATED (a=1, b=2)</text>
+    <text x="150" y="38" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="13.5" font-weight="700">T(n) = T(n/2) + n</text>
+
+    <!-- Tree -->
+    <g stroke="#64748b" stroke-width="1.4">
+      <line x1="98" y1="86" x2="128" y2="128"/>
+      <line x1="98" y1="86" x2="54" y2="108"/>
+      <line x1="128" y1="148" x2="158" y2="188"/>
+      <line x1="128" y1="148" x2="84" y2="170"/>
+      <line x1="158" y1="208" x2="180" y2="246"/>
+      <line x1="158" y1="208" x2="114" y2="230"/>
+    </g>
+    <g stroke="#334155" stroke-width="1" stroke-dasharray="3 3">
+      <line x1="130" y1="76" x2="240" y2="76"/>
+      <line x1="162" y1="138" x2="240" y2="138"/>
+      <line x1="192" y1="198" x2="240" y2="198"/>
+      <line x1="214" y1="258" x2="240" y2="258"/>
+    </g>
+    <!-- Nodes -->
+    <g font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" text-anchor="middle">
+      <rect x="64" y="64" width="68" height="24" rx="6" fill="#0f292e" stroke="#2dd4bf"/><text x="98" y="80" fill="#f8fafc">T(n)</text>
+      <rect x="30" y="102" width="44" height="20" rx="4" fill="#115e59"/><text x="52" y="116" fill="#ccfbf1">n</text>
+
+      <rect x="94" y="126" width="68" height="24" rx="6" fill="#0f292e" stroke="#2dd4bf"/><text x="128" y="142" fill="#f8fafc">T(n/2)</text>
+      <rect x="58" y="164" width="44" height="20" rx="4" fill="#115e59"/><text x="80" y="178" fill="#ccfbf1">n/2</text>
+
+      <rect x="122" y="186" width="72" height="24" rx="6" fill="#0f292e" stroke="#2dd4bf"/><text x="158" y="202" fill="#f8fafc">T(n/2²)</text>
+      <rect x="86" y="224" width="46" height="20" rx="4" fill="#115e59"/><text x="109" y="238" fill="#ccfbf1">n/4</text>
+
+      <text x="180" y="236" fill="#94a3b8" font-size="14">⋮</text>
+      <rect x="142" y="246" width="76" height="24" rx="6" fill="#052e16" stroke="#22c55e"/><text x="180" y="262" fill="#bbf7d0">T(1)=1</text>
+    </g>
+    <!-- Right cost labels -->
+    <g font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" text-anchor="end" fill="#5eead4">
+      <text x="282" y="80">n</text>
+      <text x="282" y="142">n/2</text>
+      <text x="282" y="202">n/4</text>
+      <text x="282" y="262" fill="#4ade80">1</text>
+    </g>
+
+    <!-- Summary box -->
+    <rect x="14" y="286" width="272" height="66" rx="8" fill="#111a2e" stroke="#25344f"/>
+    <text x="150" y="306" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, Menlo, monospace" font-size="10.8">n·(1 + 1/2 + 1/4 + …)  &lt;  2n</text>
+    <text x="150" y="323" text-anchor="middle" fill="#99f6e4" font-family="ui-monospace, Menlo, monospace" font-size="10.4">Geometric decay → root dominates</text>
+    <text x="150" y="343" text-anchor="middle" fill="#2dd4bf" font-family="ui-monospace, Menlo, monospace" font-size="14" font-weight="700">T(n) = Θ(n)</text>
+  </g>
+
+  <!-- PANEL 3: 2T(n/2) + n (Slide 10) -->
+  <g transform="translate(656, 82)">
+    <rect x="0" y="0" width="300" height="366" rx="12" fill="#080e1a" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="1.4"/>
+    <rect x="0" y="0" width="300" height="44" rx="12" fill="#2a1f0a"/>
+    <rect x="0" y="32" width="300" height="12" fill="#2a1f0a"/>
+    <text x="150" y="21" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700">SLIDE 10 • BALANCED TREE (a=2, b=2)</text>
+    <text x="150" y="38" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="13.5" font-weight="700">T(n) = 2T(n/2) + n</text>
+
+    <!-- Tree edges -->
+    <g stroke="#fbbf24" stroke-opacity="0.55" stroke-width="1.3">
+      <line x1="120" y1="88" x2="72" y2="128"/>
+      <line x1="120" y1="88" x2="168" y2="128"/>
+      <line x1="72" y1="150" x2="44" y2="188"/>
+      <line x1="72" y1="150" x2="98" y2="188"/>
+      <line x1="168" y1="150" x2="142" y2="188"/>
+      <line x1="168" y1="150" x2="196" y2="188"/>
+    </g>
+    <!-- Nodes -->
+    <g font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" text-anchor="middle">
+      <rect x="92" y="64" width="56" height="24" rx="6" fill="#2a1f0a" stroke="#fbbf24"/><text x="120" y="80" fill="#fef3c7">n</text>
+
+      <rect x="46" y="128" width="52" height="22" rx="5" fill="#2a1f0a" stroke="#fbbf24"/><text x="72" y="143" fill="#fef3c7">n/2</text>
+      <rect x="142" y="128" width="52" height="22" rx="5" fill="#2a1f0a" stroke="#fbbf24"/><text x="168" y="143" fill="#fef3c7">n/2</text>
+
+      <rect x="22" y="188" width="44" height="22" rx="5" fill="#2a1f0a" stroke="#f59e0b"/><text x="44" y="203" fill="#fde68a">n/4</text>
+      <rect x="76" y="188" width="44" height="22" rx="5" fill="#2a1f0a" stroke="#f59e0b"/><text x="98" y="203" fill="#fde68a">n/4</text>
+      <rect x="120" y="188" width="44" height="22" rx="5" fill="#2a1f0a" stroke="#f59e0b"/><text x="142" y="203" fill="#fde68a">n/4</text>
+      <rect x="174" y="188" width="44" height="22" rx="5" fill="#2a1f0a" stroke="#f59e0b"/><text x="196" y="203" fill="#fde68a">n/4</text>
+
+      <text x="120" y="232" fill="#94a3b8" font-size="13">⋮   log₂ n levels   ⋮</text>
+
+      <rect x="24" y="246" width="38" height="22" rx="4" fill="#052e16" stroke="#22c55e"/><text x="43" y="261" fill="#bbf7d0">T(1)</text>
+      <rect x="68" y="246" width="38" height="22" rx="4" fill="#052e16" stroke="#22c55e"/><text x="87" y="261" fill="#bbf7d0">T(1)</text>
+      <text x="130" y="261" fill="#94a3b8" font-size="12">•••</text>
+      <rect x="156" y="246" width="38" height="22" rx="4" fill="#052e16" stroke="#22c55e"/><text x="175" y="261" fill="#bbf7d0">T(1)</text>
+    </g>
+    <!-- Right level sums -->
+    <g font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" text-anchor="end" fill="#fde68a">
+      <text x="286" y="80">→ n</text>
+      <text x="286" y="143">→ n</text>
+      <text x="286" y="203">→ n</text>
+      <text x="286" y="261" fill="#4ade80">→ n</text>
+    </g>
+
+    <!-- Summary box -->
+    <rect x="14" y="286" width="272" height="66" rx="8" fill="#111a2e" stroke="#25344f"/>
+    <text x="150" y="306" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, Menlo, monospace" font-size="10.8">n + n + … + n  (log₂ n levels)</text>
+    <text x="150" y="323" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="10.4">Balanced: log₂(2) = 1 = k</text>
+    <text x="150" y="343" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace, Menlo, monospace" font-size="14" font-weight="700">T(n) = Θ(n log n)</text>
+  </g>
+
+  <text x="30" y="466" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">All three trees have depth k = log₂ n; the total bound depends on whether per-level cost stays constant, shrinks geometrically, or multiplies equally with branching.</text>
+</svg>

@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 620" width="980" height="620" role="img" aria-labelledby="fig13-title fig13-desc" direction="ltr">
+  <title id="fig13-title">Figure 1.3: Frequency Count Tables (Slides 5–8)</title>
+  <desc id="fig13-desc">Line-by-line Time F(n) and Space S(n) Frequency Count breakdowns for Swap, Sum, Add_matrix, and Multiply_matrix from Algo1.pdf Slides 5 to 8.</desc>
+  <defs>
+    <linearGradient id="bg13" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="620" rx="16" fill="url(#bg13)" stroke="#26334d" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="36" fill="#f59e0b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="0.8">FIGURE 1.3  •  FREQUENCY COUNT METHOD (EXACT LINE-BY-LINE)</text>
+  <text x="32" y="62" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="700">Time F(n) &amp; Space S(n) Breakdown — 4 Classic Algorithms</text>
+  <text x="948" y="58" text-anchor="end" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12">Source: Algo1.pdf — Slides 5–8</text>
+
+  <!-- ============ CARD 1: SWAP (Slide 5) ============ -->
+  <g transform="translate(32, 84)">
+    <rect width="444" height="236" rx="12" fill="#131f37" stroke="#2a3a58" stroke-width="1.2"/>
+    <rect width="444" height="36" rx="12" fill="#1b2944"/>
+    <rect y="20" width="444" height="16" fill="#1b2944"/>
+    <text x="16" y="24" fill="#fde68a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700">1. Swap (a, b)</text>
+    <text x="428" y="23" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Slide 5</text>
+
+    <!-- Subheaders -->
+    <text x="16" y="56" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700">STATEMENT</text>
+    <text x="274" y="56" text-anchor="middle" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="11" font-weight="700">TIME</text>
+    <text x="372" y="56" text-anchor="middle" fill="#5eead4" font-family="system-ui, sans-serif" font-size="11" font-weight="700">SPACE</text>
+    <line x1="12" y1="64" x2="432" y2="64" stroke="#263552"/>
+
+    <!-- Rows -->
+    <text x="16" y="88" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="12.5">temp = a;</text>
+    <text x="274" y="88" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="12.5">1</text>
+    <text x="372" y="88" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="12">a = 1</text>
+
+    <rect x="12" y="98" width="420" height="26" fill="#17243f" fill-opacity="0.7"/>
+    <text x="16" y="115" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="12.5">a = b;</text>
+    <text x="274" y="115" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="12.5">1</text>
+    <text x="372" y="115" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="12">b = 1</text>
+
+    <text x="16" y="142" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="12.5">b = temp;</text>
+    <text x="274" y="142" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="12.5">1</text>
+    <text x="372" y="142" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="12">temp = 1</text>
+
+    <!-- Slide 5 Rule Callout -->
+    <rect x="14" y="158" width="416" height="28" rx="6" fill="#0c1528" stroke="#334155" stroke-dasharray="3 2"/>
+    <text x="22" y="176" fill="#cbd5e1" font-family="ui-monospace, Menlo, monospace" font-size="11.2">Slide 5 note: x = 2 * 3 - (y + 2);</text>
+    <text x="328" y="176" fill="#f87171" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700">≠ 4</text>
+    <text x="372" y="176" fill="#4ade80" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700">= 1 step</text>
+
+    <!-- Totals -->
+    <rect x="12" y="196" width="206" height="28" rx="6" fill="#78350f" fill-opacity="0.45" stroke="#f59e0b" stroke-opacity="0.5"/>
+    <text x="115" y="214" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">F(n) = 3  |  O(1)</text>
+    <rect x="226" y="196" width="206" height="28" rx="6" fill="#134e4a" fill-opacity="0.5" stroke="#2dd4bf" stroke-opacity="0.5"/>
+    <text x="329" y="214" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">S(n) = 3  |  O(1)</text>
+  </g>
+
+  <!-- ============ CARD 2: SUM (Slide 6) ============ -->
+  <g transform="translate(504, 84)">
+    <rect width="444" height="236" rx="12" fill="#131f37" stroke="#2a3a58" stroke-width="1.2"/>
+    <rect width="444" height="36" rx="12" fill="#1b2944"/>
+    <rect y="20" width="444" height="16" fill="#1b2944"/>
+    <text x="16" y="24" fill="#fde68a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700">2. Sum (arr, n)</text>
+    <text x="428" y="23" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Slide 6</text>
+
+    <text x="16" y="56" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700">STATEMENT</text>
+    <text x="274" y="56" text-anchor="middle" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="11" font-weight="700">TIME</text>
+    <text x="372" y="56" text-anchor="middle" fill="#5eead4" font-family="system-ui, sans-serif" font-size="11" font-weight="700">SPACE</text>
+    <line x1="12" y1="64" x2="432" y2="64" stroke="#263552"/>
+
+    <text x="16" y="88" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="12.5">s = 0;</text>
+    <text x="274" y="88" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="12.5">1</text>
+    <text x="372" y="88" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="12">arr = n</text>
+
+    <rect x="12" y="98" width="420" height="26" fill="#78350f" fill-opacity="0.28"/>
+    <text x="16" y="115" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="12">for(i = 0; i &lt; n; i++)</text>
+    <text x="274" y="115" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="12.5" font-weight="700">n + 1</text>
+    <text x="372" y="115" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="12">n = 1</text>
+
+    <text x="28" y="142" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="12.5">s = s + arr[i];</text>
+    <text x="274" y="142" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="12.5">n</text>
+    <text x="372" y="142" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="12">s = 1</text>
+
+    <rect x="12" y="152" width="420" height="26" fill="#17243f" fill-opacity="0.7"/>
+    <text x="16" y="169" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="12.5">return s;</text>
+    <text x="274" y="169" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="12.5">1</text>
+    <text x="372" y="169" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="12">i = 1</text>
+
+    <!-- Totals -->
+    <rect x="12" y="196" width="206" height="28" rx="6" fill="#78350f" fill-opacity="0.45" stroke="#f59e0b" stroke-opacity="0.5"/>
+    <text x="115" y="214" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">F(n) = 2n + 3  |  O(n)</text>
+    <rect x="226" y="196" width="206" height="28" rx="6" fill="#134e4a" fill-opacity="0.5" stroke="#2dd4bf" stroke-opacity="0.5"/>
+    <text x="329" y="214" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">S(n) = n + 3  |  O(n)</text>
+  </g>
+
+  <!-- ============ CARD 3: ADD_MATRIX (Slide 7) ============ -->
+  <g transform="translate(32, 340)">
+    <rect width="444" height="236" rx="12" fill="#131f37" stroke="#2a3a58" stroke-width="1.2"/>
+    <rect width="444" height="36" rx="12" fill="#1b2944"/>
+    <rect y="20" width="444" height="16" fill="#1b2944"/>
+    <text x="16" y="24" fill="#fde68a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700">3. Add_matrix (A, B, n)</text>
+    <text x="428" y="23" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Slide 7</text>
+
+    <text x="16" y="56" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700">STATEMENT</text>
+    <text x="274" y="56" text-anchor="middle" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="11" font-weight="700">TIME</text>
+    <text x="380" y="56" text-anchor="middle" fill="#5eead4" font-family="system-ui, sans-serif" font-size="11" font-weight="700">SPACE</text>
+    <line x1="12" y1="64" x2="432" y2="64" stroke="#263552"/>
+
+    <rect x="12" y="72" width="420" height="24" fill="#78350f" fill-opacity="0.28"/>
+    <text x="16" y="88" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="11.5">for(r = 0; r &lt; n; r++)</text>
+    <text x="274" y="88" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700">n + 1</text>
+    <text x="380" y="88" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="11">A = n × n</text>
+
+    <rect x="12" y="98" width="420" height="24" fill="#78350f" fill-opacity="0.20"/>
+    <text x="24" y="114" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="11.5">for(c = 0; c &lt; n; c++)</text>
+    <text x="274" y="114" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700">n(n+1) = n²+n</text>
+    <text x="380" y="114" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="11">B = n × n</text>
+
+    <text x="30" y="140" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="11">Res[r,c] = A[r,c]+B[r,c];</text>
+    <text x="274" y="140" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="11.5">n × n = n²</text>
+    <text x="380" y="140" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="11">Res = n × n</text>
+
+    <rect x="12" y="152" width="420" height="28" fill="#17243f" fill-opacity="0.7"/>
+    <text x="16" y="170" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="11">Scalars tracked:</text>
+    <text x="380" y="170" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="11">n=1, r=1, c=1</text>
+
+    <!-- Totals -->
+    <rect x="12" y="196" width="206" height="28" rx="6" fill="#78350f" fill-opacity="0.45" stroke="#f59e0b" stroke-opacity="0.5"/>
+    <text x="115" y="214" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700">F(n) = 2n² + 2n + 1 | O(n²)</text>
+    <rect x="226" y="196" width="206" height="28" rx="6" fill="#134e4a" fill-opacity="0.5" stroke="#2dd4bf" stroke-opacity="0.5"/>
+    <text x="329" y="214" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700">S(n) = 3n² + 3 | O(n²)</text>
+  </g>
+
+  <!-- ============ CARD 4: MULTIPLY_MATRIX (Slide 8) ============ -->
+  <g transform="translate(504, 340)">
+    <rect width="444" height="236" rx="12" fill="#131f37" stroke="#2a3a58" stroke-width="1.2"/>
+    <rect width="444" height="36" rx="12" fill="#1b2944"/>
+    <rect y="20" width="444" height="16" fill="#1b2944"/>
+    <text x="16" y="24" fill="#fde68a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700">4. Multiply_matrix (A, B, n)</text>
+    <text x="428" y="23" text-anchor="end" fill="#f87171" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">Slide 8 (Task)</text>
+
+    <text x="16" y="56" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700">STATEMENT</text>
+    <text x="278" y="56" text-anchor="middle" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="11" font-weight="700">TIME</text>
+    <text x="384" y="56" text-anchor="middle" fill="#5eead4" font-family="system-ui, sans-serif" font-size="11" font-weight="700">SPACE</text>
+    <line x1="12" y1="64" x2="432" y2="64" stroke="#263552"/>
+
+    <rect x="12" y="70" width="420" height="22" fill="#78350f" fill-opacity="0.28"/>
+    <text x="16" y="85" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="11">for(i = 0; i &lt; n; i++)</text>
+    <text x="278" y="85" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700">n + 1</text>
+    <text x="384" y="85" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="10.8">A, B, Res = 3n²</text>
+
+    <rect x="12" y="94" width="420" height="22" fill="#78350f" fill-opacity="0.20"/>
+    <text x="24" y="109" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="11">for(j = 0; j &lt; n; j++)</text>
+    <text x="278" y="109" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="10.8" font-weight="700">n(n+1) = n²+n</text>
+    <text x="384" y="109" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="10.8">n = 1</text>
+
+    <text x="32" y="133" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="11">Res[i,j] = 0;</text>
+    <text x="278" y="133" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="11">n²</text>
+    <text x="384" y="133" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="10.8">i = 1</text>
+
+    <rect x="12" y="142" width="420" height="22" fill="#78350f" fill-opacity="0.20"/>
+    <text x="32" y="157" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="11">for(k = 0; k &lt; n; k++)</text>
+    <text x="278" y="157" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="10.8" font-weight="700">n²(n+1) = n³+n²</text>
+    <text x="384" y="157" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="10.8">j = 1</text>
+
+    <text x="38" y="180" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="10.3">Res[i,j] += A[i,k]*B[k,j];</text>
+    <text x="278" y="180" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="11">n³</text>
+    <text x="384" y="180" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="10.8">k = 1</text>
+
+    <!-- Totals -->
+    <rect x="12" y="196" width="224" height="28" rx="6" fill="#78350f" fill-opacity="0.45" stroke="#f59e0b" stroke-opacity="0.5"/>
+    <text x="124" y="214" text-anchor="middle" fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="10.8" font-weight="700">F(n) = 2n³+3n²+2n+1 | O(n³)</text>
+    <rect x="242" y="196" width="190" height="28" rx="6" fill="#134e4a" fill-opacity="0.5" stroke="#2dd4bf" stroke-opacity="0.5"/>
+    <text x="337" y="214" text-anchor="middle" fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700">S(n) = 3n² + 4 | O(n²)</text>
+  </g>
+
+  <!-- Footer Citation -->
+  <text x="32" y="600" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Amber rows = loop headers executing (parent × (n + 1)) checks. Exact sums match Algo1.pdf Slides 5–8 (verified line-by-line).</text>
+</svg>

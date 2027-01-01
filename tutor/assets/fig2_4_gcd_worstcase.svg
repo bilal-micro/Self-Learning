@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="920" height="460" role="img" aria-labelledby="fig24-title fig24-desc" direction="ltr">
+  <title id="fig24-title">Figure 2.4: Subtraction GCD Best vs Worst Case Trace</title>
+  <desc id="fig24-desc">Subtraction GCD trace table from Algo2.pdf Slide 17 comparing m=16, n=16 O(1) best case vs m=2, n=16 -> 14 -> 12 -> 10 -> 8 -> 6 -> 4 -> 2 O(n) worst case.</desc>
+  <defs>
+    <linearGradient id="bg24" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <linearGradient id="hdrBest" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#15803d" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#16a34a" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="hdrWorst" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#be123c" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#e11d48" stop-opacity="0.38"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="460" rx="16" fill="url(#bg24)" stroke="#26334d" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="38" fill="#f43f5e" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="0.8">FIGURE 2.4  •  CONDITIONAL WHILE LOOP (DATA-DEPENDENT)</text>
+  <text x="32" y="64" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="700">Subtraction GCD(m, n):  O(1) Best vs. O(n) Worst</text>
+  <text x="888" y="60" text-anchor="end" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12">Source: Algo2.pdf — Slide 17</text>
+
+  <!-- Left: Algorithm Code + Time Box -->
+  <rect x="32" y="92" width="376" height="206" rx="12" fill="#080e1a" stroke="#2a3a58" stroke-width="1.2"/>
+  <rect x="32" y="92" width="376" height="32" rx="12" fill="#17243f"/>
+  <rect x="32" y="112" width="376" height="12" fill="#17243f"/>
+  <text x="48" y="113" fill="#fde68a" font-family="ui-monospace, Menlo, monospace" font-size="12.5" font-weight="700">Algorithm GCD(m, n)  —  Subtraction</text>
+  <text x="48" y="150" fill="#c084fc" font-family="ui-monospace, Menlo, monospace" font-size="13.5">while (m != n) {</text>
+  <text x="68" y="176" fill="#99f6e4" font-family="ui-monospace, Menlo, monospace" font-size="13.5">if (m &gt; n)</text>
+  <text x="90" y="202" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="13.5">m = m - n;</text>
+  <text x="68" y="228" fill="#99f6e4" font-family="ui-monospace, Menlo, monospace" font-size="13.5">else</text>
+  <text x="90" y="254" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="13.5">n = n - m;</text>
+  <text x="48" y="280" fill="#c084fc" font-family="ui-monospace, Menlo, monospace" font-size="13.5">}</text>
+
+  <rect x="32" y="314" width="376" height="92" rx="12" fill="#131f37" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1.2"/>
+  <text x="220" y="340" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">COMPLEXITY (DEPENDS ON INPUT VALUES)</text>
+  <rect x="66" y="354" width="134" height="36" rx="18" fill="#14532d" fill-opacity="0.55" stroke="#22c55e" stroke-width="1.3"/>
+  <text x="133" y="377" text-anchor="middle" fill="#bbf7d0" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="800">Best: O(1)</text>
+  <rect x="234" y="354" width="142" height="36" rx="18" fill="#881337" fill-opacity="0.55" stroke="#f43f5e" stroke-width="1.3"/>
+  <text x="305" y="377" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="800">Worst: O(n)</text>
+
+  <!-- Right Top: Best Case Table (m=16, n=16) -->
+  <rect x="436" y="92" width="452" height="72" rx="12" fill="#131f37" stroke="#22c55e" stroke-opacity="0.55" stroke-width="1.2"/>
+  <path d="M436 104 a12 12 0 0 1 12 -12 h428 a12 12 0 0 1 12 12 v22 h-452 z" fill="url(#hdrBest)"/>
+  <line x1="600" y1="92" x2="600" y2="164" stroke="#2a3a58" stroke-width="1"/>
+  <line x1="744" y1="92" x2="744" y2="164" stroke="#2a3a58" stroke-width="1"/>
+  <line x1="436" y1="126" x2="888" y2="126" stroke="#2a3a58" stroke-width="1"/>
+  <text x="518" y="114" text-anchor="middle" fill="#bbf7d0" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">Best Case: m</text>
+  <text x="672" y="114" text-anchor="middle" fill="#bbf7d0" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">n</text>
+  <text x="816" y="114" text-anchor="middle" fill="#bbf7d0" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">Iterations</text>
+  <text x="518" y="149" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="13.5">16</text>
+  <text x="672" y="149" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="13.5">16</text>
+  <text x="816" y="149" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, Menlo, monospace" font-size="12.5" font-weight="700">0 (m == n)</text>
+
+  <!-- Right Bottom: Worst Case Trace Table (Slide 17: m=2, n=16 -> 2) -->
+  <rect x="436" y="182" width="452" height="224" rx="12" fill="#131f37" stroke="#f43f5e" stroke-opacity="0.5" stroke-width="1.2"/>
+  <path d="M436 194 a12 12 0 0 1 12 -12 h428 a12 12 0 0 1 12 12 v22 h-452 z" fill="url(#hdrWorst)"/>
+  <line x1="560" y1="182" x2="560" y2="406" stroke="#2a3a58" stroke-width="1"/>
+  <line x1="696" y1="182" x2="696" y2="406" stroke="#2a3a58" stroke-width="1"/>
+  <line x1="436" y1="216" x2="888" y2="216" stroke="#2a3a58" stroke-width="1"/>
+
+  <text x="498" y="204" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">m</text>
+  <text x="628" y="204" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">n</text>
+  <text x="792" y="204" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">Step Action</text>
+
+  <!-- 8 rows: height 23.75 -->
+  <rect x="437" y="240" width="450" height="23" fill="#17243f" fill-opacity="0.55"/>
+  <rect x="437" y="287" width="450" height="23" fill="#17243f" fill-opacity="0.55"/>
+  <rect x="437" y="334" width="450" height="23" fill="#17243f" fill-opacity="0.55"/>
+  <rect x="437" y="381" width="450" height="24" fill="#14532d" fill-opacity="0.35"/>
+
+  <line x1="436" y1="240" x2="888" y2="240" stroke="#22314d" stroke-width="1"/>
+  <line x1="436" y1="263" x2="888" y2="263" stroke="#22314d" stroke-width="1"/>
+  <line x1="436" y1="287" x2="888" y2="287" stroke="#22314d" stroke-width="1"/>
+  <line x1="436" y1="310" x2="888" y2="310" stroke="#22314d" stroke-width="1"/>
+  <line x1="436" y1="334" x2="888" y2="334" stroke="#22314d" stroke-width="1"/>
+  <line x1="436" y1="357" x2="888" y2="357" stroke="#22314d" stroke-width="1"/>
+  <line x1="436" y1="381" x2="888" y2="381" stroke="#22314d" stroke-width="1"/>
+
+  <text x="498" y="233" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="12.5">2</text>
+  <text x="628" y="233" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, Menlo, monospace" font-size="12.5">16</text>
+  <text x="792" y="233" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="11.5">n = 16 − 2  (step 1)</text>
+
+  <text x="498" y="256" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="12.5">2</text>
+  <text x="628" y="256" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, Menlo, monospace" font-size="12.5">14</text>
+  <text x="792" y="256" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="11.5">n = 14 − 2  (step 2)</text>
+
+  <text x="498" y="280" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="12.5">2</text>
+  <text x="628" y="280" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, Menlo, monospace" font-size="12.5">12</text>
+  <text x="792" y="280" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="11.5">n = 12 − 2  (step 3)</text>
+
+  <text x="498" y="303" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="12.5">2</text>
+  <text x="628" y="303" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, Menlo, monospace" font-size="12.5">10</text>
+  <text x="792" y="303" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="11.5">n = 10 − 2  (step 4)</text>
+
+  <text x="498" y="327" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="12.5">2</text>
+  <text x="628" y="327" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, Menlo, monospace" font-size="12.5">8</text>
+  <text x="792" y="327" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="11.5">n = 8 − 2   (step 5)</text>
+
+  <text x="498" y="350" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="12.5">2</text>
+  <text x="628" y="350" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, Menlo, monospace" font-size="12.5">6</text>
+  <text x="792" y="350" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="11.5">n = 6 − 2   (step 6)</text>
+
+  <text x="498" y="374" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, Menlo, monospace" font-size="12.5">2</text>
+  <text x="628" y="374" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, Menlo, monospace" font-size="12.5">4</text>
+  <text x="792" y="374" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="11.5">n = 4 − 2   (step 7)</text>
+
+  <text x="498" y="398" text-anchor="middle" fill="#bbf7d0" font-family="ui-monospace, Menlo, monospace" font-size="12.5" font-weight="700">2</text>
+  <text x="628" y="398" text-anchor="middle" fill="#bbf7d0" font-family="ui-monospace, Menlo, monospace" font-size="12.5" font-weight="700">2</text>
+  <text x="792" y="398" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700">STOP → GCD = 2</text>
+
+  <!-- Footer -->
+  <text x="32" y="438" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Faithful reproduction of Algo2.pdf (Section 2, Mohamed Fathy, Slide 17). Fix: Modulo Euclid GCD(a, b) = O(log min(a, b)).</text>
+</svg>
