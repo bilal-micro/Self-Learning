@@ -1,22 +1,27 @@
 /* ============================================================================
-   Stage 7: Single-Source Shortest Paths — Dijkstra & Bellman-Ford (Algo7.pdf)
+   Stage 7: Single-Source Shortest Paths — Weighted BFS Failure, Relaxation,
+   Dijkstra's Algorithm & Bellman-Ford Algorithm with Loop Invariant Proof
+   Sources: Algo7.pdf, Section 6,7.pdf (Slides 19–60), Dijkstra (1959),
+            Bellman (1958), CLRS Ch. 22/24
    Registers into window.LabApp as 'stage-7' without mutating Stages 1–6
    ============================================================================ */
 (function () {
   "use strict";
 
   const INF = Number.POSITIVE_INFINITY;
+  const W_SCALES = [1, 10, 100, 10000, 1000000];
 
-  /* Exact 5 graph presets matching lab/stage7_shortest_paths/seed_graphs.json */
+  /* Exact 6 graph presets matching lab/stage7_shortest_paths/seed_graphs.json */
   const GRAPH_PRESETS = {
     clrs_dijkstra: {
       id: "clrs_dijkstra",
       labelAr: "1. CLRS Dijkstra (موجب)",
-      meta: "{s,t,x,y,z} • w ≥ 0 • Slides 8–9",
+      meta: "{s,t,x,y,z} • w ≥ 0 • Algo7 pp. 8–9",
       source: "Algo7.pdf Slides 4, 8–9",
       start: "s",
       hasNegativeEdge: false,
       hasNegativeCycle: false,
+      synchronousTrace: false,
       viewBox: "0 0 430 300",
       nodes: [
         { id: "s", x: 58, y: 146 },
@@ -42,11 +47,12 @@
     slide12_neg_edge: {
       id: "slide12_neg_edge",
       labelAr: "2. فخ ديكسترا السالب",
-      meta: "Slide 12 • 4->2: -10 • NO Cycle",
+      meta: "Algo7 p. 12 • 4→2: −10 • No Cycle",
       source: "Algo7.pdf Slide 12",
       start: "1",
       hasNegativeEdge: true,
       hasNegativeCycle: false,
+      synchronousTrace: false,
       viewBox: "0 0 430 300",
       nodes: [
         { id: "1", x: 100, y: 80 },
@@ -65,11 +71,12 @@
     clrs_bellman_ford: {
       id: "clrs_bellman_ford",
       labelAr: "3. CLRS Bellman-Ford",
-      meta: "{s,t,x,y,z} • -4, -3, -2 • Slide 15",
-      source: "Algo7.pdf Slides 15–16 (CLRS Fig. 24.4)",
+      meta: "{s,t,x,y,z} ≈ Sec 6,7 {z,u,v,x,y}",
+      source: "Algo7.pdf pp. 15–16; Section 6,7.pdf pp. 39–43",
       start: "s",
       hasNegativeEdge: true,
       hasNegativeCycle: false,
+      synchronousTrace: false,
       viewBox: "0 0 430 300",
       nodes: [
         { id: "s", x: 58, y: 146 },
@@ -92,38 +99,82 @@
       ],
       expected: { s: 0, t: 2, x: 4, y: 7, z: -2 }
     },
-    slide19_neg_cycle: {
-      id: "slide19_neg_cycle",
-      labelAr: "4. دورة سالبة (Slide 19)",
-      meta: "2->4->3->2 = 5+3-10 = -2",
-      source: "Algo7.pdf Slide 19 (note Slide 17 has no 2->4 edge)",
-      start: "1",
+    sec67_8vertex_invariant: {
+      id: "sec67_8vertex_invariant",
+      labelAr: "4. رسم 8 عُقد (Loop Invariant)",
+      meta: "Sec 6,7 pp. 51–59 • {S, A..G} • 7 Passes",
+      source: "Section 6,7.pdf Slides 51–59",
+      start: "S",
       hasNegativeEdge: true,
-      hasNegativeCycle: true,
+      hasNegativeCycle: false,
+      synchronousTrace: true,
       viewBox: "0 0 430 300",
       nodes: [
-        { id: "1", x: 100, y: 80 },
-        { id: "2", x: 330, y: 80 },
-        { id: "4", x: 100, y: 222 },
-        { id: "3", x: 330, y: 222 }
+        { id: "S", x: 152, y: 54 },
+        { id: "A", x: 274, y: 54 },
+        { id: "B", x: 368, y: 134 },
+        { id: "C", x: 368, y: 208 },
+        { id: "D", x: 278, y: 258 },
+        { id: "E", x: 152, y: 258 },
+        { id: "F", x: 62, y: 196 },
+        { id: "G", x: 62, y: 122 }
       ],
       edges: [
-        { from: "1", to: "2", weight: 4 },
-        { from: "1", to: "4", weight: 5 },
-        { from: "2", to: "4", weight: 5 },
-        { from: "4", to: "3", weight: 3 },
-        { from: "3", to: "2", weight: -10 }
+        { from: "S", to: "A", weight: 10 },
+        { from: "S", to: "G", weight: 8 },
+        { from: "G", to: "F", weight: 1 },
+        { from: "F", to: "A", weight: -4 },
+        { from: "F", to: "E", weight: -1 },
+        { from: "A", to: "E", weight: 2 },
+        { from: "E", to: "B", weight: -2 },
+        { from: "B", to: "A", weight: 1 },
+        { from: "B", to: "C", weight: 1 },
+        { from: "C", to: "D", weight: 3 },
+        { from: "D", to: "E", weight: -1 }
+      ],
+      expected: { S: 0, A: 5, B: 5, C: 6, D: 9, E: 7, F: 9, G: 8 },
+      milestoneNote: {
+        3: "★ Sec 6,7 Slide 54: العقدة A ثَبُتت بقيمة 5 (المسار S→G→F→A، 3 حواف)!",
+        5: "★ Sec 6,7 Slide 56: العقدة B ثَبُتت بقيمة 5 (المسار S→G→F→A→E→B، 5 حواف)!",
+        7: "★ Sec 6,7 Slide 58: العقدة D (وجميع العقد) ثَبُتت بقيمة 9 (7 حواف = |V|−1)!"
+      }
+    },
+    sec67_neg_cycle_abcde: {
+      id: "sec67_neg_cycle_abcde",
+      labelAr: "5. دورة سالبة {A,B,C,D,E}",
+      meta: "Sec 6,7 pp. 34, 49 • D→E→C→D = −2",
+      source: "Section 6,7.pdf Slides 34, 49",
+      start: "A",
+      hasNegativeEdge: true,
+      hasNegativeCycle: true,
+      synchronousTrace: false,
+      viewBox: "0 0 430 300",
+      nodes: [
+        { id: "A", x: 66, y: 152 },
+        { id: "B", x: 182, y: 78 },
+        { id: "D", x: 328, y: 78 },
+        { id: "C", x: 182, y: 226 },
+        { id: "E", x: 328, y: 226 }
+      ],
+      edges: [
+        { from: "A", to: "B", weight: 1 },
+        { from: "A", to: "C", weight: 10 },
+        { from: "B", to: "D", weight: 1 },
+        { from: "D", to: "E", weight: 5 },
+        { from: "E", to: "C", weight: 3 },
+        { from: "C", to: "D", weight: -10 }
       ],
       expected: null
     },
     slide18_7vertex: {
       id: "slide18_7vertex",
-      labelAr: "5. تدريب 7 عُقد (Slide 18)",
-      meta: "DAG • {1..7} • w ∈ {-2,-1,1,3,5,6}",
+      labelAr: "6. تدريب 7 عُقد (Slide 18)",
+      meta: "DAG • {1..7} • w ∈ {−2..6}",
       source: "Algo7.pdf Slide 18",
       start: "1",
       hasNegativeEdge: true,
       hasNegativeCycle: false,
+      synchronousTrace: false,
       viewBox: "0 0 430 300",
       nodes: [
         { id: "1", x: 46, y: 150 },
@@ -160,50 +211,117 @@
     { label: "Python 3 Docs — heapq (Min-Heap Priority Queue)", url: "https://docs.python.org/3/library/heapq.html", tag: "Official Docs" }
   ];
 
-  const FAIL_CASES = {
-    dijkstra_neg: {
-      title: "فشل #1: ديكسترا بدون حارس للأوزان السالبة (Silent Corruption)",
-      code: `def dijkstra_no_guard(adj, start):
+  const WF_CONFIG = {
+    idPrefix: "s7-wf",
+    workingTitle: "heapq Dijkstra (with w ≥ 0 guard) + Full Bellman-Ford (pass |V|)",
+    workingCode: `import heapq, math
+
+def dijkstra_safe(nodes, edges, start):
+    for u, v, w in edges:
+        if w < 0:
+            raise ValueError(f"Negative weight w={w} on {u}->{v}")
+    adj = {u: [] for u in nodes}
+    for u, v, w in edges: adj[u].append((v, w))
+    dist = {u: math.inf for u in nodes}; dist[start] = 0
+    pq = [(0, start)]
+    while pq:
+        d_u, u = heapq.heappop(pq)
+        if d_u > dist[u]: continue  # O((V+E) log V), independent of W!
+        for v, w in adj[u]:
+            if d_u + w < dist[v]:
+                dist[v] = d_u + w
+                heapq.heappush(pq, (dist[v], v))
+    return dist
+
+def bellman_ford_full(nodes, edges, start):
+    dist = {u: math.inf for u in nodes}; dist[start] = 0
+    for _ in range(len(nodes) - 1):
+        changed = False
+        for u, v, w in edges:
+            if dist[u] != math.inf and dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w; changed = True
+        if not changed: break
+    for u, v, w in edges:  # Pass |V|: mandatory negative-cycle check!
+        if dist[u] != math.inf and dist[u] + w < dist[v]:
+            raise RuntimeError(f"Negative cycle via ({u}->{v}, w={w})")
+    return dist`,
+    workingDesc: "زمن Dijkstra لا يعتمد إطلاقاً على كِبَر الأوزان (يحل W = 10⁹ بثلاث عمليات سحب فقط!) ويرفض الأوزان السالبة صراحةً؛ بينما يضمن Bellman-Ford صحة النتيجة ويكشف أي دورة سالبة في التمرير |V|.",
+    failTabs: [
+      {
+        id: "weighted_bfs",
+        label: "1. Weighted BFS",
+        title: "فشل #1: تقسيم الحواف لوحدات BFS (Pseudo-Polynomial OOM)",
+        code: `# Expanding triangle {A-B: W, B-C: W/2, A-C: 2W} at W = 2,000,000
+for u, v, w in [("A","B", 2_000_000), ("B","C", 1_000_000), ("A","C", 4_000_000)]:
+    prev = u
+    for k in range(w - 1):  # Creates 6,999,997 dummy nodes on a 3-node graph!
+        dummy = f"{u}_{v}_{k}"
+        adj[prev].append(dummy); adj[dummy].append(prev)
+        prev = dummy
+# Result inside 128MB container: OOM / SIGALRM timeout!`,
+        desc: "لأن زمن التشغيل هنا يعتمد على قيمة الأوزان O(Σw) وليس على عدد العقد |V|، ينفجر الاستهلاك للذاكرة والزمن على مثلث مكوّن من 3 عقد فقط!"
+      },
+      {
+        id: "neg_dijkstra",
+        label: "2. Dijkstra السالب",
+        title: "فشل #2: ديكسترا على حافة سالبة (Silent Wrong Answer)",
+        code: `def dijkstra_no_guard(adj, start):
     dist = {u: math.inf for u in adj}; dist[start] = 0
     settled = set(); pq = [(0, start)]
     while pq:
         d_u, u = heapq.heappop(pq)
         if u in settled: continue
-        settled.add(u)  # ← يقفل العقدة 2 مبكراً بقيمة d[2]=3!
+        settled.add(u)  # ← Locks vertex 2 permanently at d[2] = 3!
         for v, w in adj[u]:
-            if v in settled: continue  # ← يتجاهل 4 -> 2 (-10)
+            if v in settled: continue  # ← Ignores 4 -> 2 (-10)!
             if d_u + w < dist[v]:
-                dist[v] = d_u + w
-                heapq.heappush(pq, (dist[v], v))
-    return dist  # يعيد d[2]=3 بدل -3 دون أي خطأ!`,
-      desc: "أخطر أنواع الأعطال: لا يرفع استثناءً ولا ينهار، بل يعيد إجابة خاطئة بصمت تام لأن الافتراض الجشع (لا توجد أوزان سالبة) قد انكسر."
-    },
-    bf_no_check: {
-      title: "فشل #2: بيلمان-فورد بدون التمرير |V| (Missed Negative Cycle)",
-      code: `def bellman_ford_no_check(nodes, edges, start):
+                dist[v] = d_u + w; heapq.heappush(pq, (dist[v], v))
+    return dist  # Silently outputs d[2] = 3 instead of -3!`,
+        desc: "أخطر الأعطال: لا يُصدر خطأ ولا ينهار، بل يعيد إجابة خاطئة بصمت تام لأن الافتراض الجشع (w ≥ 0) انكسر."
+      },
+      {
+        id: "unchecked_cycle",
+        label: "3. نسيان التمرير |V|",
+        title: "فشل #3: بيلمان-فورد بدون التمرير |V| على دورة {A..E}",
+        code: `def bellman_ford_no_check(nodes, edges, start):
     dist = {u: math.inf for u in nodes}; dist[start] = 0
     for _ in range(len(nodes) - 1):
         for u, v, w in edges:
             if dist[u] != math.inf and dist[u] + w < dist[v]:
                 dist[v] = dist[u] + w
-    # ← نسي التمرير |V| للتحقق من الدورات السالبة!
-    return dist  # أرقام وهمية تتناقص: -2, -4, -6, -8 ...`,
-      desc: "على رسم الشريحة 19 (الدورة 2→4→3→2 مجموعها 5+3-10 = -2)، كل تمرير إضافي يخفض المسافة بمقدار 2 بلا نهاية. بدون التمرير |V| تُرجع الخوارزمية أرقاماً بلا معنى."
-    }
+    # ← Missing pass |V| on {A..E} (D->E:5, E->C:3, C->D:-10 = -2)!
+    return dist  # Drifting garbage: -2, -4, -6, -8 ...`,
+        desc: "في رسم Section 6,7 Slides 34 & 49، مجموع الدورة D→E→C→D يساوي −2. إغفال التمرير |V| يُعيد أرقاماً عشوائية تتناقص بلا نهاية."
+      }
+    ]
   };
 
   const LAB_ITEMS = [
     {
-      id: "s7_broken",
-      title: "تشغيل broken_demo.py (خطأ ديكسترا الصامت + تجاهل الدورة السالبة)",
-      fileLabel: "exit 1 • 2 Failures",
-      cmdDocker: "docker compose -f lab/docker-compose.yml run --rm daa-lab python stage7_shortest_paths/broken_demo.py",
-      cmdLocal: "python3 lab/stage7_shortest_paths/broken_demo.py"
+      id: "s7_weighted_bfs",
+      title: "تشغيل --mode weighted_bfs (مهلة SIGALRM لتقسيم مثلث W=10,000,000)",
+      fileLabel: "exit 1 • OOM/SIGALRM",
+      cmdDocker: "docker run --rm --memory=128m --memory-swap=128m -v \"$PWD/lab:/lab\" -w /lab python:3.11-slim python stage7_shortest_paths/broken_demo.py --mode weighted_bfs",
+      cmdLocal: "python3 lab/stage7_shortest_paths/broken_demo.py --mode weighted_bfs"
+    },
+    {
+      id: "s7_neg_dijkstra",
+      title: "تشغيل --mode neg_dijkstra (قفل ديكسترا الصامت d[2]=3 بدل -3)",
+      fileLabel: "exit 1 • Silent Bug",
+      cmdDocker: "docker compose -f lab/docker-compose.yml run --rm daa-lab python stage7_shortest_paths/broken_demo.py --mode neg_dijkstra",
+      cmdLocal: "python3 lab/stage7_shortest_paths/broken_demo.py --mode neg_dijkstra"
+    },
+    {
+      id: "s7_unchecked_cycle",
+      title: "تشغيل --mode unchecked_cycle (تناقص لا نهائي على دورة {A..E})",
+      fileLabel: "exit 1 • Missed Cycle",
+      cmdDocker: "docker compose -f lab/docker-compose.yml run --rm daa-lab python stage7_shortest_paths/broken_demo.py --mode unchecked_cycle",
+      cmdLocal: "python3 lab/stage7_shortest_paths/broken_demo.py --mode unchecked_cycle"
     },
     {
       id: "s7_fixed",
-      title: "تشغيل fixed_demo.py (heapq Dijkstra الآمن + Bellman-Ford الكامل)",
-      fileLabel: "exit 0 • 6 Assertions",
+      title: "تشغيل fixed_demo.py (heapq Dijkstra على W=10⁹ + Bellman-Ford الكامل لـ 8 عُقد)",
+      fileLabel: "exit 0 • 8 Assertions",
       cmdDocker: "docker compose -f lab/docker-compose.yml run --rm daa-lab python stage7_shortest_paths/fixed_demo.py",
       cmdLocal: "python3 lab/stage7_shortest_paths/fixed_demo.py"
     }
@@ -212,39 +330,39 @@
   const MICRO_CHECK = [
     {
       id: "q1",
-      prompt: "1) على رسم الشريحة 12 (1→2: 3, 1→3: 5, 3→4: 2, 4→2: -10)، ما القيمة الخاطئة التي يقفلها Dijkstra للعقدة 2 مقابل δ(1, 2) الحقيقية؟",
+      prompt: "1) لماذا يفشل أسلوب تقسيم الحواف الموزونة إلى حواف وحدة لتشغيل BFS على الشبكات الحقيقية (Section 6,7.pdf Slides 27–31)؟",
       options: [
-        { key: "a", text: "يقفل d[2] = 3 (خطأ)، بينما القيمة الحقيقية δ(1, 2) = -3 عبر المسار 1 → 3 → 4 → 2." },
-        { key: "b", text: "يقفل d[2] = 7 (خطأ)، بينما القيمة الحقيقية δ(1, 2) = 3." },
-        { key: "c", text: "يعيد -3 بشكل صحيح لأن الأولوية بالـ min-heap تعالج الأوزان السالبة تلقائياً." }
+        { key: "a", text: "لأن زمن التشغيل والذاكرة يصبحان شبه-كثيرَي حدود (Pseudo-polynomial) ويعتمدان على قيمة الأوزان O(Σw) لا على |V| و|E|، فيُهدر BFS مئات أو ملايين المستويات الفارغة." },
+        { key: "b", text: "لأن BFS لا يستطيع إطلاقاً إيجاد أقصر مسار حتى عندما تكون كل الأوزان مساوية لـ 1." },
+        { key: "c", text: "لأن تقسيم الحواف يُدخل أوزاناً سالبة تلقائياً إلى الرسم البياني." }
       ],
       answer: "a",
-      explainOk: "✓ دقيق! لأن d[2]=3 < d[3]=5، يسحب Dijkstra العقدة 2 ويقفلها في S قبل زيارة 3 ثم 4 واكتشاف الحافة -10 التي تصنع المسار 5+2-10 = -3.",
-      explainNo: "✗ راجع Preset #2 في المحاكي: العقدة 2 تُسحب بقيمة 3 قبل العقدة 3 (5)، فلا يعيد Dijkstra فتحها عندما تصل الحافة 4→2 (-10) لتخفيضها إلى -3."
+      explainOk: "✓ دقيق! في مثلث {A-B: 100, B-C: 50, A-C: 200} يهدر BFS مئة مستوى فارغ قبل الوصول إلى B؛ وعند W=10⁷ ينهار الـ RAM بينما Dijkstra يحله بـ 3 عمليات سحب فقط.",
+      explainNo: "✗ راجع Module A والشكل Figure 7.1: المشكلة الجوهرية هي اعتماد الزمن والذاكرة على مقدار الوزن W (تضخّم العقد الوهمية 3.5W − 3)."
     },
     {
       id: "q2",
-      prompt: "2) لماذا ينفّذ Bellman-Ford exactly (|V| - 1) تمريراً (Passes) لاسترخاء جميع الحواف قبل الفحص النهائي؟",
+      prompt: "2) اذكر ثابت الحلقة (Loop Invariant) في خوارزمية Bellman-Ford بعد التكرار رقم i، ولماذا يكفي |V| − 1 تكراراً عند غياب الدورات السالبة؟",
       options: [
-        { key: "a", text: "لأن كل مسار بسيط (Simple Path) يحتوي على |V| - 1 حافة على الأكثر؛ ففي كل تمرير تتثبّت المسارات الأقصر بمقدار حافة إضافية." },
-        { key: "b", text: "لأن عدد الحواف |E| يساوي دائماً |V| - 1 في الرسوم الموجّهة." },
-        { key: "c", text: "لتسريع الخوارزمية لتصبح O(|V| log |V|) بدل O(|V|²)." }
+        { key: "a", text: "بعد التكرار i، كل عقدة لها أقصر مسار من s مكوّن من ≤ i حافة تمتلك مسافتها الدقيقة δ(s,v). ولأن أي مسار بسيط يحتوي على |V|−1 حافة على الأكثر، فإن |V|−1 تكراراً تكفي دائماً." },
+        { key: "b", text: "بعد التكرار i، تكون أول i حواف في الرسم قد حُذفت، و|V|−1 تكراراً تضمن إزالة كل الدورات." },
+        { key: "c", text: "بعد التكرار i، تكون العقد ذات أقل درجة فقط مستقرة؛ ويكفي |V|−1 لأن كل رسم متصل يحتوي على شجرة." }
       ],
       answer: "a",
-      explainOk: "✓ صحيح تماماً! بدون دورات سالبة، أطول مسار بسيط يمرّ عبر |V| عقدة وبالتالي |V|-1 حافة فقط؛ التمرير k يضمن استقرار جميع أقصر المسارات ذات k حافة أو أقل.",
-      explainNo: "✗ السبب الهيكلي هو أن أي مسار بسيط بين عقدتين لا يكرر عقدة، لذا أقصى عدد لحوافه هو |V| - 1 (وليس له علاقة بـ |E|)."
+      explainOk: "✓ ممتاز! هذا بالضبط نص ثابت الحلقة في Section 6,7.pdf Slide 59، ويُثبت بالاستقراء الرياضي أن التكرار |V|−1 يُثبّت جميع المسارات البسيطة (مثل S→G→F→A→E→B→C→D ذي الـ 7 حواف).",
+      explainNo: "✗ راجع Figure 7.4 ونص ثابت الحلقة: بعد التكرار i تضمن الخوارزمية دقة كل مسار أقصر طوله ≤ i حافة، وأطول مسار بسيط في رسم من |V| عقدة له |V|−1 حافة."
     },
     {
       id: "q3",
-      prompt: "3) ماذا يثبت استرخاء (تحديث) أي حافة واحدة خلال التمرير رقم |V| في خوارزمية Bellman-Ford؟",
+      prompt: "3) على رسم Algo7.pdf Slide 12 (1→2: 3, 1→3: 5, 3→4: 2, 4→2: −10)، ما القيمة الخاطئة التي يقفلها Dijkstra للعقدة 2 مقابل δ(1, 2) الحقيقية؟",
       options: [
-        { key: "a", text: "يثبت أن الرسم غير متصل (Disconnected) ويحتاج لإعادة تشغيل BFS." },
-        { key: "b", text: "يثبت وجود دورة ذات وزن سالب (Negative-Weight Cycle) يمكن الوصول إليها من المصدر، وبالتالي أقصر المسارات غير معرّفة (-∞)." },
-        { key: "c", text: "يثبت أن ترتيب الحواف كان سيئاً فقط ويكفي تنفيذ تمرير إضافي واحد." }
+        { key: "a", text: "يقفل d[2] = 3 (خطأ صامت)، بينما المسافة الحقيقية δ(1, 2) = −3 عبر المسار 1 → 3 → 4 → 2." },
+        { key: "b", text: "يقفل d[2] = 7 (خطأ)، بينما المسافة الحقيقية δ(1, 2) = 3." },
+        { key: "c", text: "يجد −3 تلقائياً لأن min-heap يعيد فتح العقد المقفلة عند اكتشاف حافة سالبة." }
       ],
-      answer: "b",
-      explainOk: "✓ ممتاز! بما أن كل مسار بسيط لا يتجاوز |V|-1 حافة، فإن تحسّن المسافة في التمرير |V| يعني بالضرورة تكرار عقدة ضمن دورة مجموع أوزانها سالب (< 0).",
-      explainNo: "✗ تذكّر نظرية الشريحة 15 و19: أي تحسّن بعد |V|-1 تمريراً يُعدّ دليلاً رياضياً قاطعاً على وجود دورة سالبة قابلة للوصول من s."
+      answer: "a",
+      explainOk: "✓ صحيح تماماً! لأن 3 < 5، يسحب Dijkstra العقدة 2 ويقفلها في S قبل زيارة 3 ثم 4، فلا يلتقط الحافة 4→2 (−10) التي تُعطي 5 + 2 − 10 = −3.",
+      explainNo: "✗ جرّب Preset #2 في Module B: العقدة 2 تُقفل خطأً بقيمة 3، بينما المسار الحقيقي 1→3→4→2 وزنه 5+2−10 = −3."
     }
   ];
 
@@ -252,78 +370,43 @@
   function fmtDist(v) {
     return v === INF ? "∞" : String(v);
   }
-
   function cloneObj(o) {
     return Object.assign({}, o);
   }
-
   function edgeKey(u, v) {
     return `${u}->${v}`;
   }
-
-  /* Local wrappers fulfilling figure / working-vs-failing / micro-check contracts */
-  function renderFigure(src, alt, caption) {
-    return `
-      <figure class="figure-frame">
-        <img src="${src}" alt="${alt}" loading="lazy" />
-        <figcaption class="figure-caption" dir="ltr">${caption}</figcaption>
-      </figure>
-    `;
+  function formatInt(n) {
+    return Math.round(n).toLocaleString("en-US");
   }
 
-  function renderWorkingVsFailing() {
-    return `
-      <div class="contrast-grid">
-        <article class="contrast-card working">
-          <span class="contrast-badge working">✓ تنفيذ سليم — Production Safe</span>
-          <h3 style="margin:0;font-size:0.98rem;">heapq Dijkstra (with guard) + Full Bellman-Ford (pass |V|)</h3>
-          <pre class="code-block">import heapq
+  /* Compute minimum-hop shortest-path lengths (for honest Loop Invariant badge) */
+  function computeHopBoundGuaranteed(preset, passNum) {
+    if (preset.hasNegativeCycle) return [];
+    const nodes = preset.nodes.map((n) => n.id);
+    const start = preset.start;
+    const dist = {};
+    nodes.forEach((u) => { dist[u] = INF; });
+    dist[start] = 0;
 
-def dijkstra_safe(nodes, edges, start):
-    for u, v, w in edges:
-        if w &lt; 0:
-            raise ValueError(f"Negative weight w={w} on {u}->{v}")
-    adj = {u: [] for u in nodes}
-    for u, v, w in edges: adj[u].append((v, w))
-    dist = {u: float("inf") for u in nodes}; dist[start] = 0
-    pq = [(0, start)]
-    while pq:
-        d_u, u = heapq.heappop(pq)
-        if d_u &gt; dist[u]: continue  # O((V+E) log V)
-        for v, w in adj[u]:
-            if d_u + w &lt; dist[v]:
-                dist[v] = d_u + w
-                heapq.heappush(pq, (dist[v], v))
-    return dist
-
-def bellman_ford_full(nodes, edges, start):
-    dist = {u: float("inf") for u in nodes}; dist[start] = 0
-    for _ in range(len(nodes) - 1):
-        for u, v, w in edges:
-            if dist[u] + w &lt; dist[v]: dist[v] = dist[u] + w
-    for u, v, w in edges:  # Pass |V| check!
-        if dist[u] + w &lt; dist[v]:
-            raise RuntimeError("Negative-weight cycle detected")
-    return dist</pre>
-          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
-            استخدم <code class="ltr-inline">Dijkstra</code> للأوزان غير السالبة فقط (<code class="ltr-inline">OSPFv2</code>)، و<code class="ltr-inline">Bellman-Ford</code> عند احتمال وجود أوزان أو دورات سالبة.
-          </p>
-        </article>
-
-        <article class="contrast-card failing">
-          <span class="contrast-badge failing">✗ حالتا فشل حقيقيتان — Failing</span>
-          <div class="s7-fail-tabs" role="tablist" aria-label="اختر حالة الفشل">
-            <button type="button" class="mini-tab is-active" data-s7-fail="dijkstra_neg">Failing #1: Unchecked Dijkstra</button>
-            <button type="button" class="mini-tab" data-s7-fail="bf_no_check">Failing #2: Missing Pass |V|</button>
-          </div>
-          <div id="s7-failing-body"></div>
-        </article>
-      </div>
-    `;
+    // Exact Bellman-Ford DP: dp[k][v] = shortest walk of <= k edges
+    const dp = [cloneObj(dist)];
+    for (let k = 1; k <= nodes.length - 1; k++) {
+      const next = cloneObj(dp[k - 1]);
+      preset.edges.forEach((e) => {
+        if (dp[k - 1][e.from] !== INF && dp[k - 1][e.from] + e.weight < next[e.to]) {
+          next[e.to] = dp[k - 1][e.from] + e.weight;
+        }
+      });
+      dp.push(next);
+    }
+    const finalDist = dp[nodes.length - 1];
+    const kClamped = Math.max(0, Math.min(passNum, nodes.length - 1));
+    return nodes.filter((u) => dp[kClamped][u] === finalDist[u] && finalDist[u] !== INF);
   }
 
-  /* Trace Generators */
-  function buildDijkstraTrace(preset) {
+  /* Build step-by-step Dijkstra trace (locks settled set S — fails on w < 0) */
+  function buildDijkstraSteps(preset) {
     const nodes = preset.nodes.map((n) => n.id);
     const adj = {};
     nodes.forEach((u) => { adj[u] = []; });
@@ -334,264 +417,278 @@ def bellman_ford_full(nodes, edges, start):
     nodes.forEach((u) => { dist[u] = INF; parent[u] = null; });
     dist[preset.start] = 0;
 
-    const settled = new Set();
+    const settled = [];
+    const settledSet = new Set();
     const steps = [{
       phase: "INIT",
+      activeEdge: null,
+      edgeState: "none",
+      relaxedNode: null,
+      currentNode: preset.start,
       dist: cloneObj(dist),
       parent: cloneObj(parent),
       settled: [],
-      activeNode: preset.start,
-      activeEdge: null,
-      edgeState: null,
-      relaxedNode: null,
       wrongNodes: [],
-      note: `التهيئة: <code class="ltr-inline">d[${preset.start}] = 0</code> وباقي العقد <code class="ltr-inline">∞</code>. المجموعة <code class="ltr-inline">S = ∅</code>.`
+      note: `INITIALIZE-SINGLE-SOURCE (O(V)): d[${preset.start}] = 0 وباقي العقد ∞.`
     }];
 
-    while (settled.size < nodes.length) {
+    while (settledSet.size < nodes.length) {
       let bestU = null;
       let bestD = INF;
       for (const u of nodes) {
-        if (!settled.has(u) && dist[u] < bestD) {
+        if (!settledSet.has(u) && dist[u] < bestD) {
           bestD = dist[u];
           bestU = u;
         }
       }
       if (bestU === null) break;
 
-      settled.add(bestU);
-      const isPrematureLock = preset.expected && preset.expected[bestU] !== undefined && dist[bestU] !== preset.expected[bestU];
-      const wrongList = [];
-      if (preset.expected) {
-        for (const s of settled) {
-          if (dist[s] !== preset.expected[s]) wrongList.push(s);
-        }
-      }
+      settled.push(bestU);
+      settledSet.add(bestU);
+
+      const wrongNow = nodes.filter((u) =>
+        settledSet.has(u) &&
+        preset.expected &&
+        preset.expected[u] !== undefined &&
+        dist[u] !== preset.expected[u]
+      );
 
       steps.push({
         phase: `EXTRACT ${bestU}`,
+        activeEdge: null,
+        edgeState: "none",
+        relaxedNode: null,
+        currentNode: bestU,
         dist: cloneObj(dist),
         parent: cloneObj(parent),
-        settled: Array.from(settled),
-        activeNode: bestU,
-        activeEdge: null,
-        edgeState: null,
-        relaxedNode: null,
-        wrongNodes: wrongList,
-        note: isPrematureLock
-          ? `⚠ <strong>خطأ صامت!</strong> سُحبت العقدة <code class="ltr-inline">${bestU}</code> وأُقفلت نهائياً في <code class="ltr-inline">S</code> بقيمة <code class="ltr-inline">d[${bestU}] = ${dist[bestU]}</code> رغم أن <code class="ltr-inline">δ = ${preset.expected[bestU]}</code>!`
-          : `سحب العقدة الأقرب <code class="ltr-inline">u = ${bestU}</code> (<code class="ltr-inline">d = ${dist[bestU]}</code>) وإضافتها إلى <code class="ltr-inline">S</code>.`
+        settled: settled.slice(),
+        wrongNodes: wrongNow,
+        note: wrongNow.length
+          ? `✗ تم قفل ${bestU} في S بقيمة d[${bestU}]=${dist[bestU]} بينما القيمة الحقيقية δ(${preset.start},${bestU})=${preset.expected[bestU]}!`
+          : `EXTRACT-MIN(Q) → قُفلت العقدة ${bestU} في S بقيمة d[${bestU}] = ${dist[bestU]}.`
       });
 
       for (const e of adj[bestU]) {
         const v = e.to;
         const w = e.weight;
         const cand = dist[bestU] + w;
-        let state = "skipped";
-        let relaxedNode = null;
-        let note = "";
+        const alreadySettled = settledSet.has(v);
 
-        if (settled.has(v)) {
-          if (cand < dist[v]) {
-            state = "cycle";
-            note = `✗ الحافة <code class="ltr-inline">${bestU}→${v} (${w})</code> تعطي <strong>${cand} &lt; ${dist[v]}</strong>، لكن العقدة <code class="ltr-inline">${v}</code> مقفلة داخل <code class="ltr-inline">S</code>! ديكسترا يتجاهلها بصمت.`;
-          } else {
-            note = `تجاهل <code class="ltr-inline">${bestU}→${v} (${w})</code>: العقدة <code class="ltr-inline">${v}</code> داخل <code class="ltr-inline">S</code> مسبقاً.`;
-          }
-        } else if (cand < dist[v]) {
-          const prev = fmtDist(dist[v]);
+        if (!alreadySettled && cand < dist[v]) {
+          const old = fmtDist(dist[v]);
           dist[v] = cand;
           parent[v] = bestU;
-          state = "relaxed";
-          relaxedNode = v;
-          note = `✓ <code class="ltr-inline">RELAX(${bestU}, ${v}, ${w})</code>: تحسّنت المسافة <code class="ltr-inline">d[${v}]</code> من <strong>${prev}</strong> إلى <strong>${cand}</strong>.`;
+          steps.push({
+            phase: `RELAX (${bestU}→${v})`,
+            activeEdge: edgeKey(bestU, v),
+            edgeState: "relaxed",
+            relaxedNode: v,
+            currentNode: bestU,
+            dist: cloneObj(dist),
+            parent: cloneObj(parent),
+            settled: settled.slice(),
+            wrongNodes: wrongNow,
+            note: `RELAX(${bestU}, ${v}, ${w}): ${old} > ${dist[bestU]} + (${w}) ⇒ d[${v}] = ${cand}, π[${v}] = ${bestU}.`
+          });
         } else {
-          note = `فحص <code class="ltr-inline">${bestU}→${v} (${w})</code>: <code class="ltr-inline">${fmtDist(dist[v])} ≤ ${cand}</code> — لا تغيير.`;
+          const missedNeg = alreadySettled && cand < dist[v];
+          steps.push({
+            phase: missedNeg ? `MISSED (${bestU}→${v})` : `SKIP (${bestU}→${v})`,
+            activeEdge: edgeKey(bestU, v),
+            edgeState: missedNeg ? "cycle" : "skipped",
+            relaxedNode: missedNeg ? v : null,
+            currentNode: bestU,
+            dist: cloneObj(dist),
+            parent: cloneObj(parent),
+            settled: settled.slice(),
+            wrongNodes: missedNeg ? Array.from(new Set([...wrongNow, v])) : wrongNow,
+            note: missedNeg
+              ? `✗ خطأ صامت! الحافة ${bestU}→${v} (${w}) تعطي ${cand} < ${dist[v]} لكن ${v} مقفلة في S ولن تُحدّث!`
+              : `لا تحسّن عبر ${bestU}→${v} (${w}): ${fmtDist(dist[v])} ≤ ${fmtDist(cand)}.`
+          });
         }
-
-        const curWrong = [];
-        if (preset.expected) {
-          for (const s of settled) {
-            if (dist[s] !== preset.expected[s]) curWrong.push(s);
-          }
-        }
-
-        steps.push({
-          phase: `EXTRACT ${bestU}`,
-          dist: cloneObj(dist),
-          parent: cloneObj(parent),
-          settled: Array.from(settled),
-          activeNode: bestU,
-          activeEdge: edgeKey(bestU, v),
-          edgeState: state,
-          relaxedNode,
-          wrongNodes: curWrong,
-          note
-        });
       }
     }
 
-    const finalWrong = [];
-    if (preset.expected) {
-      nodes.forEach((u) => {
-        if (dist[u] !== preset.expected[u]) finalWrong.push(u);
-      });
-    }
-
+    const finalWrong = nodes.filter((u) =>
+      preset.expected && preset.expected[u] !== undefined && dist[u] !== preset.expected[u]
+    );
     steps.push({
-      phase: "DONE",
+      phase: finalWrong.length ? "WRONG OUTPUT ✗" : (preset.hasNegativeCycle ? "UNDEFINED" : "DONE ✓"),
+      activeEdge: null,
+      edgeState: finalWrong.length ? "cycle" : "none",
+      relaxedNode: null,
+      currentNode: null,
       dist: cloneObj(dist),
       parent: cloneObj(parent),
-      settled: Array.from(settled),
-      activeNode: null,
-      activeEdge: null,
-      edgeState: null,
-      relaxedNode: null,
+      settled: settled.slice(),
       wrongNodes: finalWrong,
       note: finalWrong.length
-        ? `✗ انتهى Dijkstra بإجابة <strong>خاطئة بصمت</strong> على العقد: <code class="ltr-inline">${finalWrong.join(", ")}</code>!`
+        ? `✗ انتهى Dijkstra بصمت بإجابة خاطئة: ${finalWrong.map((u) => `d[${u}]=${dist[u]} (الصحيح ${preset.expected[u]})`).join("، ")}.`
         : preset.hasNegativeCycle
-          ? `✗ انتهى Dijkstra بدون كشف الدورة السالبة <code class="ltr-inline">2→4→3→2 (-2)</code>!`
-          : `✓ انتهى Dijkstra بنجاح — جميع المسافات <code class="ltr-inline">d[v] = δ(${preset.start}, v)</code>.`
+          ? "⚠️ يوجد دورة سالبة في الرسم؛ نتيجة Dijkstra لا معنى لها."
+          : "✓ انتهى Dijkstra بنجاح؛ جميع المسافات مطابقة تماماً للقيمة δ(s,v)."
     });
-
     return steps;
   }
 
-  function buildBellmanFordTrace(preset) {
+  /* Build Bellman-Ford trace (supports synchronous snapshot for Section 6,7 8-vertex graph!) */
+  function buildBellmanFordSteps(preset) {
     const nodes = preset.nodes.map((n) => n.id);
-    const edges = preset.edges;
     const dist = {};
     const parent = {};
     nodes.forEach((u) => { dist[u] = INF; parent[u] = null; });
     dist[preset.start] = 0;
 
     const steps = [{
-      passLabel: "INIT",
+      phase: "INIT (Iter 0)",
       passNum: 0,
       isCycleCheck: false,
       cycleDetected: false,
+      activeEdge: null,
+      edgeState: "none",
+      relaxedNode: null,
       dist: cloneObj(dist),
       parent: cloneObj(parent),
-      activeEdge: null,
-      edgeState: null,
-      relaxedNode: null,
-      note: `التهيئة: <code class="ltr-inline">d[${preset.start}] = 0</code> وباقي العقد <code class="ltr-inline">∞</code>. عدد التمريرات المطلوبة <code class="ltr-inline">|V|-1 = ${nodes.length - 1}</code> + فحص <code class="ltr-inline">|V|</code>.`
+      guaranteed: computeHopBoundGuaranteed(preset, 0),
+      note: `Iteration 0 — INITIALIZE-SINGLE-SOURCE: d[${preset.start}] = 0 وباقي العقد ∞.`
     }];
 
-    for (let pass = 1; pass <= nodes.length - 1; pass += 1) {
-      let anyChange = false;
-      for (const e of edges) {
-        const u = e.from;
-        const v = e.to;
-        const w = e.weight;
-        let state = "skipped";
-        let relaxedNode = null;
-        let note = "";
-
-        if (dist[u] !== INF && dist[u] + w < dist[v]) {
-          const prev = fmtDist(dist[v]);
-          dist[v] = dist[u] + w;
-          parent[v] = u;
-          anyChange = true;
-          state = "relaxed";
-          relaxedNode = v;
-          note = `✓ Pass ${pass} — <code class="ltr-inline">RELAX(${u}, ${v}, ${w})</code>: <code class="ltr-inline">d[${v}]</code>: ${prev} → <strong>${dist[v]}</strong>.`;
-        } else if (dist[u] === INF) {
-          note = `Pass ${pass} — تخطي <code class="ltr-inline">${u}→${v} (${w})</code>: العقدة <code class="ltr-inline">${u}</code> ما زالت <code class="ltr-inline">∞</code>.`;
-        } else {
-          note = `Pass ${pass} — فحص <code class="ltr-inline">${u}→${v} (${w})</code>: <code class="ltr-inline">${fmtDist(dist[v])} ≤ ${dist[u] + w}</code>.`;
+    const maxPasses = nodes.length - 1;
+    if (preset.synchronousTrace) {
+      // Exact slide-by-slide synchronous relaxation matching Section 6,7 pp. 51–58
+      for (let p = 1; p <= maxPasses; p++) {
+        const baseDist = cloneObj(dist);
+        const updated = [];
+        let lastEdge = null;
+        for (const e of preset.edges) {
+          if (baseDist[e.from] !== INF && baseDist[e.from] + e.weight < dist[e.to]) {
+            dist[e.to] = baseDist[e.from] + e.weight;
+            parent[e.to] = e.from;
+            updated.push(`${e.to}←${dist[e.to]}`);
+            lastEdge = edgeKey(e.from, e.to);
+          }
         }
-
+        const milestone = (preset.milestoneNote && preset.milestoneNote[p]) || "";
         steps.push({
-          passLabel: `PASS ${pass} / ${nodes.length - 1}`,
-          passNum: pass,
+          phase: `ITER ${p} / ${maxPasses}`,
+          passNum: p,
           isCycleCheck: false,
           cycleDetected: false,
+          activeEdge: lastEdge,
+          edgeState: updated.length ? "relaxed" : "skipped",
+          relaxedNode: updated.length ? updated[0].split("←")[0] : null,
+          updatedNodes: updated.map((s) => s.split("←")[0]),
           dist: cloneObj(dist),
           parent: cloneObj(parent),
-          activeEdge: edgeKey(u, v),
-          edgeState: state,
-          relaxedNode,
-          note
+          guaranteed: computeHopBoundGuaranteed(preset, p),
+          note: milestone
+            ? `${milestone} (تحديثات: ${updated.join(", ") || "لا يوجد"})`
+            : `Iteration ${p}: تحديثات = ${updated.length ? updated.join(", ") : "لا يوجد (استقرار)"}.`
         });
       }
-      if (!anyChange) {
-        steps.push({
-          passLabel: `PASS ${pass} / ${nodes.length - 1}`,
-          passNum: pass,
-          isCycleCheck: false,
-          cycleDetected: false,
-          dist: cloneObj(dist),
-          parent: cloneObj(parent),
-          activeEdge: null,
-          edgeState: null,
-          relaxedNode: null,
-          note: `لا تغييرات في التمرير ${pass} — تقاربت القيم مبكراً (ننتقل لفحص Pass |V| للتأكيد).`
-        });
+    } else {
+      for (let p = 1; p <= maxPasses; p++) {
+        let changed = false;
+        for (const e of preset.edges) {
+          const u = e.from, v = e.to, w = e.weight;
+          if (dist[u] !== INF && dist[u] + w < dist[v]) {
+            const old = fmtDist(dist[v]);
+            dist[v] = dist[u] + w;
+            parent[v] = u;
+            changed = true;
+            steps.push({
+              phase: `PASS ${p} / ${maxPasses}`,
+              passNum: p,
+              isCycleCheck: false,
+              cycleDetected: false,
+              activeEdge: edgeKey(u, v),
+              edgeState: "relaxed",
+              relaxedNode: v,
+              dist: cloneObj(dist),
+              parent: cloneObj(parent),
+              guaranteed: computeHopBoundGuaranteed(preset, p - 1),
+              note: `Pass ${p} — RELAX(${u}, ${v}, ${w}): ${old} > ${dist[u]} + (${w}) ⇒ d[${v}] = ${dist[v]}.`
+            });
+          }
+        }
+        if (!changed) {
+          steps.push({
+            phase: `PASS ${p} (Stable)`,
+            passNum: p,
+            isCycleCheck: false,
+            cycleDetected: false,
+            activeEdge: null,
+            edgeState: "skipped",
+            relaxedNode: null,
+            dist: cloneObj(dist),
+            parent: cloneObj(parent),
+            guaranteed: computeHopBoundGuaranteed(preset, p),
+            note: `Pass ${p}: لم تتغير أي مسافة (Early convergence!). ننتقل لفحص الدورات السالبة.`
+          });
+          break;
+        }
+      }
+    }
+
+    // Mandatory pass |V|: Negative-Cycle Check
+    let cycleEdge = null;
+    for (const e of preset.edges) {
+      if (dist[e.from] !== INF && dist[e.from] + e.weight < dist[e.to]) {
+        cycleEdge = e;
         break;
       }
     }
 
-    // Pass |V|: Negative-weight cycle check
-    let cycleFound = false;
-    for (const e of edges) {
-      const u = e.from;
-      const v = e.to;
-      const w = e.weight;
-      if (dist[u] !== INF && dist[u] + w < dist[v]) {
-        cycleFound = true;
-        steps.push({
-          passLabel: `PASS |V| = ${nodes.length} (CHECK)`,
-          passNum: nodes.length,
-          isCycleCheck: true,
-          cycleDetected: true,
-          dist: cloneObj(dist),
-          parent: cloneObj(parent),
-          activeEdge: edgeKey(u, v),
-          edgeState: "cycle",
-          relaxedNode: v,
-          note: `🚨 <strong>كشف دورة سالبة في Pass |V|!</strong> الحافة <code class="ltr-inline">${u}→${v} (${w})</code> ما زالت تسترخي (<code class="ltr-inline">${dist[u] + w} &lt; ${dist[v]}</code>)!`
-        });
-        break;
-      }
-    }
-
-    if (!cycleFound) {
+    if (cycleEdge) {
+      const cand = dist[cycleEdge.from] + cycleEdge.weight;
       steps.push({
-        passLabel: `PASS |V| = ${nodes.length} (CHECK)`,
+        phase: `PASS |V|=${nodes.length} — CYCLE!`,
+        passNum: nodes.length,
+        isCycleCheck: true,
+        cycleDetected: true,
+        activeEdge: edgeKey(cycleEdge.from, cycleEdge.to),
+        edgeState: "cycle",
+        relaxedNode: cycleEdge.to,
+        dist: cloneObj(dist),
+        parent: cloneObj(parent),
+        guaranteed: [],
+        note: `✗ كُشفت دورة سالبة في التمرير |V|! الحافة (${cycleEdge.from}→${cycleEdge.to}, w=${cycleEdge.weight}) خفّضت d[${cycleEdge.to}] من ${dist[cycleEdge.to]} إلى ${cand}.`
+      });
+    } else {
+      steps.push({
+        phase: `PASS |V|=${nodes.length} — OK ✓`,
         passNum: nodes.length,
         isCycleCheck: true,
         cycleDetected: false,
+        activeEdge: null,
+        edgeState: "none",
+        relaxedNode: null,
         dist: cloneObj(dist),
         parent: cloneObj(parent),
-        activeEdge: null,
-        edgeState: null,
-        relaxedNode: null,
-        note: `✓ <strong>تم التحقق (Pass |V|):</strong> لم تسترخِ أي حافة! لا توجد دورة سالبة قابلة للوصول — جميع القيم نهائية وصحيحة.`
+        guaranteed: nodes.filter((u) => dist[u] !== INF),
+        note: "✓ التمرير |V|: لم تسترخِ أي حافة — لا توجد دورة سالبة قابلة للوصول؛ جميع المسافات دقيقة!"
       });
     }
-
     return steps;
   }
 
-  /* SVG Graph Renderer for Both Race Lanes */
-  function renderLaneSvg(preset, stepData, mode) {
-    const markerId = mode === "dijk" ? "s7d" : "s7b";
+  /* Render Graph SVG inside a race lane */
+  function renderGraphSvg(preset, stepData, mode) {
     const nodeMap = {};
     preset.nodes.forEach((n) => { nodeMap[n.id] = n; });
     const edgeSet = new Set(preset.edges.map((e) => edgeKey(e.from, e.to)));
-
-    // Build SPT parent edges set
-    const sptEdges = new Set();
-    Object.keys(stepData.parent).forEach((v) => {
-      const p = stepData.parent[v];
-      if (p) sptEdges.add(edgeKey(p, v));
-    });
-
     const settledSet = new Set(stepData.settled || []);
     const wrongSet = new Set(stepData.wrongNodes || []);
+    const guarSet = new Set(stepData.guaranteed || []);
+    const updatedSet = new Set(stepData.updatedNodes || []);
 
+    const sptEdges = new Set();
+    Object.entries(stepData.parent || {}).forEach(([v, u]) => {
+      if (u !== null) sptEdges.add(edgeKey(u, v));
+    });
+
+    const markerId = `s7m-${mode}`;
     const edgeMarkup = preset.edges.map((e) => {
       const a = nodeMap[e.from];
       const b = nodeMap[e.to];
@@ -646,9 +743,8 @@ def bellman_ford_full(nodes, edges, start):
       const len = Math.hypot(dx, dy) || 1;
       const ux = dx / len;
       const uy = dy / len;
-      const r = 20;
+      const r = 19;
 
-      // Slight offset for bidirectional pairs
       const hasRev = edgeSet.has(edgeKey(e.to, e.from));
       const perpX = hasRev ? -uy * 7.5 : 0;
       const perpY = hasRev ? ux * 7.5 : 0;
@@ -672,47 +768,37 @@ def bellman_ford_full(nodes, edges, start):
       const d = stepData.dist[n.id];
       const isSrc = n.id === preset.start;
       const isWrong = wrongSet.has(n.id);
-      const isRelaxed = stepData.relaxedNode === n.id;
-      const isSettled = settledSet.has(n.id);
+      const isRelaxed = stepData.relaxedNode === n.id || updatedSet.has(n.id);
+      const isSettled = settledSet.has(n.id) || guarSet.has(n.id);
 
       let fill = "#0f172a";
       let stroke = "#64748b";
-      let sw = 2.2;
+      let sw = 2.1;
       let pillBg = "#1d4ed8";
 
       if (isWrong) {
-        fill = "#4c0519";
-        stroke = "#f43f5e";
-        sw = 3;
-        pillBg = "#be123c";
+        fill = "#4c0519"; stroke = "#f43f5e"; sw = 3; pillBg = "#be123c";
       } else if (isRelaxed && stepData.edgeState === "cycle") {
-        fill = "#4c0519";
-        stroke = "#f43f5e";
-        sw = 3;
-        pillBg = "#be123c";
+        fill = "#4c0519"; stroke = "#f43f5e"; sw = 3; pillBg = "#be123c";
       } else if (isRelaxed) {
-        fill = "#0d2118";
-        stroke = "#22c55e";
-        sw = 3;
-        pillBg = "#15803d";
+        fill = "#0d2118"; stroke = "#22c55e"; sw = 2.9; pillBg = "#15803d";
       } else if (isSettled) {
-        fill = "#102833";
-        stroke = "#2dd4bf";
-        sw = 2.6;
-        pillBg = "#0f766e";
+        fill = mode === "dijk" ? "#102833" : "#0d2118";
+        stroke = mode === "dijk" ? "#2dd4bf" : "#22c55e";
+        sw = 2.5;
+        pillBg = mode === "dijk" ? "#0f766e" : "#15803d";
       } else if (isSrc) {
-        stroke = "#2dd4bf";
-        sw = 2.6;
+        stroke = "#2dd4bf"; sw = 2.6;
       }
 
       const dLabel = fmtDist(d);
-      const pw = dLabel.length >= 2 ? 32 : 26;
+      const pw = dLabel.length >= 2 ? 30 : 24;
       return `
         <g>
-          <circle cx="${n.x}" cy="${n.y}" r="19" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />
-          <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="13.5" font-weight="800">${n.id}</text>
-          <rect x="${n.x - pw / 2}" y="${n.y - 36}" width="${pw}" height="16" rx="8" fill="${pillBg}" />
-          <text x="${n.x}" y="${n.y - 24.5}" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="10" font-weight="800">${dLabel}</text>
+          <circle cx="${n.x}" cy="${n.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />
+          <text x="${n.x}" y="${n.y + 4.5}" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="13" font-weight="800">${n.id}</text>
+          <rect x="${n.x - pw / 2}" y="${n.y - 34}" width="${pw}" height="15" rx="7.5" fill="${pillBg}" />
+          <text x="${n.x}" y="${n.y - 23}" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800">${dLabel}</text>
         </g>
       `;
     }).join("");
@@ -733,21 +819,25 @@ def bellman_ford_full(nodes, edges, start):
   function renderDistTable(preset, stepData, mode) {
     const settledSet = new Set(stepData.settled || []);
     const wrongSet = new Set(stepData.wrongNodes || []);
+    const guarSet = new Set(stepData.guaranteed || []);
+
     const rows = preset.nodes.map((n) => {
       const id = n.id;
       const d = fmtDist(stepData.dist[id]);
       const p = stepData.parent[id] || "NIL";
       const cls = wrongSet.has(id)
         ? "is-wrong"
-        : stepData.relaxedNode === id
+        : (stepData.relaxedNode === id)
           ? (stepData.edgeState === "cycle" ? "is-wrong" : "is-relaxed")
-          : settledSet.has(id)
-            ? "is-settled"
-            : "";
+          : guarSet.has(id)
+            ? "is-inv-locked"
+            : settledSet.has(id)
+              ? "is-settled"
+              : "";
       const exp = preset.expected && preset.expected[id] !== undefined ? String(preset.expected[id]) : (preset.hasNegativeCycle ? "−∞" : "—");
       const status = mode === "dijk"
         ? (settledSet.has(id) ? (wrongSet.has(id) ? "LOCKED ✗" : "S") : "Q")
-        : (stepData.isCycleCheck ? (stepData.cycleDetected ? "CYCLE!" : "OK") : `P${stepData.passNum}`);
+        : (stepData.isCycleCheck ? (stepData.cycleDetected ? "CYCLE!" : "OK ✓") : (guarSet.has(id) ? "LOCKED ✓" : `P${stepData.passNum}`));
       return `<tr><td class="is-settled">${id}</td><td class="${cls}">${d}</td><td>${p}</td><td>${exp}</td><td>${status}</td></tr>`;
     }).join("");
 
@@ -759,22 +849,112 @@ def bellman_ford_full(nodes, edges, start):
     `;
   }
 
-  function buildMarkup() {
+  /* Module A SVG: Triangle {A-B: W, B-C: W/2, A-C: 2W} */
+  function renderSubdivisionSvg(W) {
+    const ab = W;
+    const bc = W >= 2 ? W / 2 : 0.5;
+    const ac = 2 * W;
+    const showDots = W === 1 ? 0 : (W === 10 ? 4 : 5);
+
+    // Draw evenly spaced yellow dummy dots along each edge
+    function edgeDots(x1, y1, x2, y2, count) {
+      if (count <= 0) return "";
+      const out = [];
+      for (let i = 1; i <= count; i++) {
+        const t = i / (count + 1);
+        out.push(`<circle cx="${(x1 + (x2 - x1) * t).toFixed(1)}" cy="${(y1 + (y2 - y1) * t).toFixed(1)}" r="5" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/>`);
+      }
+      return out.join("");
+    }
+
+    const waveCount = W === 1 ? 1 : (W === 10 ? 3 : (W === 100 ? 4 : 6));
+    let waves = "";
+    for (let i = 1; i <= waveCount; i++) {
+      const f = i / (waveCount + 1);
+      const wx = 58 + f * 220;
+      const qx = wx + 22;
+      const topY = 148 - f * 78;
+      const botY = 148 + f * 76;
+      const op = (0.35 + f * 0.6).toFixed(2);
+      waves += `<path d="M ${wx.toFixed(1)} ${topY.toFixed(1)} Q ${qx.toFixed(1)} 148 ${wx.toFixed(1)} ${botY.toFixed(1)}" fill="none" stroke="#f43f5e" stroke-width="${(1.6 + f * 1.6).toFixed(1)}" stroke-opacity="${op}"/>`;
+    }
+
+    const label = W === 1
+      ? "W=1: لا توجد عقد وهمية تقريباً"
+      : `BFS expands ${formatInt(W)} empty levels before touching B!`;
+
+    return `
+      <svg viewBox="0 0 430 270" width="430" height="270" role="img" aria-label="Weighted BFS subdivision triangle">
+        <rect x="0" y="0" width="430" height="270" rx="10" fill="#080e1a"/>
+        <!-- Edges -->
+        <line x1="58" y1="148" x2="312" y2="54" stroke="#64748b" stroke-width="2.2" ${W > 10 ? 'stroke-dasharray="6 4"' : ""}/>
+        <line x1="312" y1="54" x2="372" y2="214" stroke="#64748b" stroke-width="2.2" ${W > 10 ? 'stroke-dasharray="6 4"' : ""}/>
+        <line x1="58" y1="148" x2="372" y2="214" stroke="#64748b" stroke-width="2.2" ${W > 10 ? 'stroke-dasharray="6 4"' : ""}/>
+
+        ${edgeDots(58, 148, 312, 54, showDots)}
+        ${edgeDots(312, 54, 372, 214, Math.max(0, showDots - 1))}
+        ${edgeDots(58, 148, 372, 214, showDots)}
+
+        <!-- Red BFS Frontier Waves -->
+        ${waves}
+
+        <!-- Weight Labels -->
+        <rect x="118" y="66" width="128" height="20" rx="5" fill="#17233b" stroke="#fbbf24" stroke-opacity="0.5"/>
+        <text x="182" y="80" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800">A–B: ${formatInt(ab)}</text>
+
+        <rect x="330" y="122" width="90" height="20" rx="5" fill="#17233b" stroke="#fbbf24" stroke-opacity="0.5"/>
+        <text x="375" y="136" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="10" font-weight="800">B–C: ${bc === 0.5 ? "0.5" : formatInt(bc)}</text>
+
+        <rect x="148" y="198" width="136" height="20" rx="5" fill="#17233b" stroke="#fbbf24" stroke-opacity="0.5"/>
+        <text x="216" y="212" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800">A–C: ${formatInt(ac)}</text>
+
+        <!-- Real Vertices -->
+        <g font-family="ui-monospace, monospace" font-size="14" font-weight="800" text-anchor="middle">
+          <circle cx="58" cy="148" r="19" fill="#0d2a2b" stroke="#2dd4bf" stroke-width="2.6"/><text x="58" y="153" fill="#f8fafc">A</text>
+          <circle cx="312" cy="54" r="19" fill="#13223b" stroke="#64748b" stroke-width="2.4"/><text x="312" y="59" fill="#f8fafc">B</text>
+          <circle cx="372" cy="214" r="19" fill="#13223b" stroke="#64748b" stroke-width="2.4"/><text x="372" y="219" fill="#f8fafc">C</text>
+        </g>
+
+        <!-- Bottom Frontier Badge -->
+        <rect x="24" y="238" width="382" height="22" rx="6" fill="${W >= 100 ? "#4c0519" : "#17233b"}" stroke="${W >= 100 ? "#f43f5e" : "#334155"}"/>
+        <text x="215" y="253" text-anchor="middle" fill="${W >= 100 ? "#fecdd3" : "#cbd5e1"}" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">${label}</text>
+      </svg>
+    `;
+  }
+
+  function buildMarkup(app) {
     return `
       <!-- Hero Banner -->
       <section class="hero-card">
-        <span class="eyebrow-tag" dir="ltr">STAGE 7 / 9 • ALGO7.PDF • DIJKSTRA (1959) • BELLMAN (1958) • CLRS CH. 22/24</span>
-        <h1 class="hero-title">أقصر مسار من مصدر واحد: <span class="ltr-inline">Relaxation, Dijkstra &amp; Bellman-Ford</span></h1>
+        <span class="eyebrow-tag" dir="ltr">STAGE 7 / 9 • ALGO7.PDF • SECTION 6,7.PDF (PP. 19–60) • DIJKSTRA (1959) • BELLMAN (1958)</span>
+        <h1 class="hero-title">أقصر مسار من مصدر واحد: <span class="ltr-inline">Weighted BFS Trap, Dijkstra &amp; Bellman-Ford</span></h1>
         <p class="hero-subtitle">
-          يتعلّم هذا القسم وزن المسار <code class="ltr-inline">w(p)</code> وأقصر مسافة <code class="ltr-inline">δ(u,v)</code>،
-          والعملية الأساسية <code class="ltr-inline">RELAX(u,v,w)</code>،
-          ولماذا يُحقق <code class="ltr-inline">Dijkstra</code> كفاءة <code class="ltr-inline">O((V+E) log V)</code> عبر <code class="ltr-inline">min-heap</code> لكنه <strong>يخطئ بصمت</strong> عند وجود أوزان سالبة،
-          وكيف يعالج <code class="ltr-inline">Bellman-Ford</code> الأوزان السالبة ويكشف الدورات السالبة في زمن <code class="ltr-inline">O(|V||E|)</code>.
+          تُبيّن هذه المرحلة لماذا ينهار تحويل الرسم الموزون إلى حواف وحدة لتشغيل <code class="ltr-inline">BFS</code> عند كِبَر الأوزان،
+          وتعرّف وزن المسار <code class="ltr-inline">w(p)</code> والمسافة القصوى <code class="ltr-inline">δ(s,v)</code>،
+          وتشرح الأساسين <code class="ltr-inline">INITIALIZE-SINGLE-SOURCE</code> و<code class="ltr-inline">RELAX(u,v,w)</code>،
+          وتقارن جشع <code class="ltr-inline">Dijkstra</code> (ومخاطر الأوزان السالبة) مع إثبات صحة <code class="ltr-inline">Bellman-Ford</code> عبر <strong>ثابت الحلقة (Loop Invariant)</strong>.
         </p>
-        <div class="stat-chips" style="margin-top:12px;">
-          <span class="stat-chip">Dijkstra: <strong>O((V+E) log V)</strong> heap / <strong>O(V²)</strong> naive</span>
-          <span class="stat-chip">Bellman-Ford: <strong>O(|V||E|)</strong></span>
-          <span class="stat-chip">OSPFv2 (RFC 2328) vs. RIPv2 (RFC 2453)</span>
+        <div class="s7-concept-grid">
+          <div class="s7-concept-card">
+            <h3><span class="ltr-inline">w(p) vs. δ(s, v)</span></h3>
+            <p>وزن المسار <code class="ltr-inline">w(p)</code> هو مجموع أوزان حوافه، و<code class="ltr-inline">δ(s,v)</code> هو الحد الأدنى لـ <code class="ltr-inline">w(p)</code> بين <em>كل</em> المسارات من <code class="ltr-inline">s</code> إلى <code class="ltr-inline">v</code>.</p>
+          </div>
+          <div class="s7-concept-card">
+            <h3><span class="ltr-inline">INITIALIZE-SINGLE-SOURCE</span></h3>
+            <p>يضبط <code class="ltr-inline">d[s] = 0</code> و<code class="ltr-inline">d[v] = ∞</code> و<code class="ltr-inline">π[v] = NIL</code> لكل العُقد في زمن <code class="ltr-inline">O(V)</code>.</p>
+          </div>
+          <div class="s7-concept-card">
+            <h3><span class="ltr-inline">RELAX(u, v, w)</span></h3>
+            <p>إذا كان <code class="ltr-inline">d[v] &gt; d[u] + w(u,v)</code> يحدّث التقدير والأب في زمن ثابت <code class="ltr-inline">O(1)</code>.</p>
+          </div>
+          <div class="s7-concept-card">
+            <h3><span class="ltr-inline">Heap vs. Naive</span></h3>
+            <p><code class="ltr-inline">EXTRACT-MIN</code> عبر <span class="ltr-inline">binary heap</span> يعطي <code class="ltr-inline">Dijkstra O((V+E) log V)</code>، مقابل مسح مصفوفة التقديرات بالكامل في كل خطوة عند النسخة الساذجة <code class="ltr-inline">O(V²)</code>.</p>
+          </div>
+          <div class="s7-concept-card">
+            <h3><span class="ltr-inline">OSPFv2 vs. RIPv2</span></h3>
+            <p><code class="ltr-inline">Dijkstra O((V+E) log V)</code> في RFC 2328؛ و<code class="ltr-inline">Bellman-Ford O(|V||E|)</code> في RFC 2453.</p>
+          </div>
         </div>
       </section>
 
@@ -786,38 +966,62 @@ def bellman_ford_full(nodes, edges, start):
           في الشريحة 16 من المحاضرة، أعاد الرسم البياني على اليسار استخدام أوزان رسم <code class="ltr-inline">Dijkstra</code> بالخطأ
           (<code class="ltr-inline">10, 5, 1, 2, 3, 9, 4, 6, 7</code>)،
           بينما استخدم جدول التتبع على اليمين أوزان <code class="ltr-inline">Bellman-Ford</code> الصحيحة
-          (<code class="ltr-inline">6, 7, -4, -3, -2, 8, 5, 9, 7, 2</code>) التي تُنتج <code class="ltr-inline">s=0, y=7, x=4, t=2, z=-2</code>.
-          استُخدم الرسم الصحيح أدناه في الشكل <code class="ltr-inline">Figure 7.4</code> وفي ملف المختبر <code class="ltr-inline">seed_graphs.json</code>.
+          (<code class="ltr-inline">6, 7, −4, −3, −2, 8, 5, 9, 7, 2</code>) التي تُنتج <code class="ltr-inline">s=0, y=7, x=4, t=2, z=−2</code>.
+          استُخدمت الأوزان الصحيحة في المحاكي أدناه وفي <code class="ltr-inline">seed_graphs.json</code>.
         </div>
       </section>
 
-      <!-- 4 Source-Grounded Figures -->
+      <!-- 4 Source-Cited Figures -->
       <section class="card" aria-labelledby="s7-figs-title">
         <div class="card-header">
           <div>
-            <span class="eyebrow-tag" dir="ltr">SOURCE-GROUNDED FIGURES • ALGO7.PDF &amp; CLRS</span>
-            <h2 id="s7-figs-title" class="card-title">الأشكال المرجعية الدقيقة من المحاضرة (<code class="ltr-inline">Algo7.pdf</code>)</h2>
+            <span class="eyebrow-tag" dir="ltr">SOURCE-GROUNDED FIGURES • ALGO7.PDF &amp; SECTION 6,7.PDF</span>
+            <h2 id="s7-figs-title" class="card-title">الأشكال المرجعية الموثقة من المحاضرات والسكاشن</h2>
           </div>
         </div>
         <div class="figures-grid">
-          ${renderFigure("assets/stage7/fig7_1_relaxation.svg", "RELAX primitive two cases", "Figure 7.1 — Edge Relaxation Primitive RELAX(u,v,w) (Source: Algo7.pdf, Section 7, p. 6).")}
-          ${renderFigure("assets/stage7/fig7_2_dijkstra_clrs.svg", "CLRS Dijkstra execution and shortest path tree", "Figure 7.2 — CLRS Dijkstra Execution & Shortest-Path Tree (Source: Algo7.pdf, Section 7, pp. 8–9).")}
-          ${renderFigure("assets/stage7/fig7_3_negative_edge_and_cycle.svg", "Negative edge Dijkstra killer and negative weight cycle", "Figure 7.3 — Negative-Edge Counterexample & Negative-Weight Cycle (Source: Algo7.pdf, Section 7, pp. 12, 19).")}
-          ${renderFigure("assets/stage7/fig7_4_bellman_ford_clrs.svg", "CLRS Bellman-Ford 4-pass convergence", "Figure 7.4 — CLRS Bellman-Ford 4-Pass Convergence (Source: Algo7.pdf, Section 7, p. 15).")}
+          ${app.renderFigure("assets/stage7/fig7_1_weighted_bfs_subdivision_trap.svg", "Edge-Subdivision BFS and 100-level empty frontier trap", "Figure 7.1 — Edge-Subdivision BFS & Why Weight-Dependent Runtime Fails (Source: Section 6,7.pdf, pp. 24, 27–31).")}
+          ${app.renderFigure("assets/stage7/fig7_2_relaxation_and_dijkstra.svg", "RELAX primitive and CLRS Dijkstra shortest-path tree", "Figure 7.2 — RELAX(u,v,w) Primitive & CLRS Dijkstra Execution (Sources: Algo7.pdf, pp. 6, 8–9; Section 6,7.pdf, p. 38).")}
+          ${app.renderFigure("assets/stage7/fig7_3_negative_edge_and_cycles.svg", "Negative-edge Dijkstra killer and negative-weight cycles", "Figure 7.3 — Negative-Edge Trap & Negative-Weight Cycles (Sources: Algo7.pdf, pp. 12, 19; Section 6,7.pdf, pp. 34, 49).")}
+          ${app.renderFigure("assets/stage7/fig7_4_bellman_ford_loop_invariant.svg", "Bellman-Ford 8-vertex 7-iteration trace and loop invariant", "Figure 7.4 — Bellman-Ford 7-Iteration Trace & Loop Invariant Convergence (Source: Section 6,7.pdf, pp. 51–59).")}
         </div>
       </section>
 
-      <!-- Interactive Race Visualizer -->
+      <!-- MODULE A: Weighted-BFS Subdivision Stress Visualizer -->
+      <section class="card" aria-labelledby="s7-mod-a-title">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow-tag" dir="ltr">MODULE A • SECTION 6,7.PDF SLIDES 22–31</span>
+            <h2 id="s7-mod-a-title" class="card-title">محاكي انفجار تقسيم الحواف في <span class="ltr-inline">Weighted-BFS</span></h2>
+            <p class="card-desc">
+              حرّك مقياس الوزن <code class="ltr-inline">W</code> على المثلث <code class="ltr-inline">{A–B: W, B–C: W/2, A–C: 2W}</code> لملاحظة عدد العُقد الوهمية
+              <code class="ltr-inline">3.5W − 3</code> وموجات <code class="ltr-inline">BFS</code> الفارغة مقابل ثبات استخراجات <code class="ltr-inline">Dijkstra</code> عند <strong>3 فقط</strong>!
+            </p>
+          </div>
+        </div>
+        <div class="s7-subdiv-wrap">
+          <div class="s7-subdiv-controls">
+            <label for="s7-w-slider" style="font-weight:700;font-size:0.92rem;">مقياس وزن الحواف (<span class="ltr-inline">W</span>): <span id="s7-w-label" class="ltr-inline" style="color:var(--accent-primary);">100</span></label>
+            <input id="s7-w-slider" class="s7-range-input" type="range" min="0" max="4" step="1" value="2" aria-label="اختر مقياس الوزن W" />
+            <div class="s7-scale-row" id="s7-scale-btns">
+              ${W_SCALES.map((w, idx) => `<button type="button" class="s7-scale-btn${idx === 2 ? " is-active" : ""}" data-s7-widx="${idx}">W = ${formatInt(w)}</button>`).join("")}
+            </div>
+            <div class="s7-kpi-grid" id="s7-subdiv-kpis"></div>
+            <p id="s7-subdiv-verdict" class="card-desc" style="margin:0;"></p>
+          </div>
+          <div class="s7-subdiv-stage" id="s7-subdiv-svg-wrap"></div>
+        </div>
+      </section>
+
+      <!-- MODULE B: Dijkstra vs. Bellman-Ford Side-by-Side Race & Loop-Invariant Tracker -->
       <section class="card" aria-labelledby="s7-race-title">
         <div class="card-header">
           <div>
-            <span class="eyebrow-tag" dir="ltr">INTERACTIVE PLAYGROUND • SIDE-BY-SIDE RACE VISUALIZER</span>
-            <h2 id="s7-race-title" class="card-title">سباق مباشر: <span class="ltr-inline">Dijkstra vs. Bellman-Ford</span></h2>
+            <span class="eyebrow-tag" dir="ltr">MODULE B • 6-PRESET SYNCHRONIZED RACE &amp; LOOP-INVARIANT TRACKER</span>
+            <h2 id="s7-race-title" class="card-title">سباق مباشر: <span class="ltr-inline">Dijkstra vs. Bellman-Ford</span> + مُتتبّع ثابت الحلقة</h2>
             <p class="card-desc">
-              اختر أي رسم من رسوم <code class="ltr-inline">Algo7.pdf</code> الخمسة وشاهد التحديثات المتزامنة.
-              اللون <strong style="color:var(--success);">الأخضر</strong> = استرخاء ناجح،
-              <strong>الرمادي</strong> = تم تخطيها،
-              و<strong style="color:var(--danger);">الأحمر</strong> = خطأ قفل صامت أو دورة سالبة مكتشفة.
+              يتضمن جميع الرسوم الـ 6 من <code class="ltr-inline">Algo7.pdf</code> و<code class="ltr-inline">Section 6,7.pdf</code> بما فيها رسم الـ 8 عُقد <code class="ltr-inline">{S, A..G}</code>
+              الذي يُثبت تقارب ثابت الحلقة تمريرًا بتمرير!
             </p>
           </div>
         </div>
@@ -832,6 +1036,7 @@ def bellman_ford_full(nodes, edges, start):
         </div>
 
         <div id="s7-silent-alert" class="s7-silent-alert" hidden aria-live="assertive"></div>
+        <div id="s7-invariant-badge" class="s7-invariant-badge" style="margin-top:10px;" aria-live="polite"></div>
 
         <div class="s7-controls-bar">
           <div class="s7-step-controls">
@@ -845,7 +1050,6 @@ def bellman_ford_full(nodes, edges, start):
         </div>
 
         <div class="s7-race-grid">
-          <!-- Dijkstra Lane -->
           <article id="s7-lane-dijk" class="s7-lane">
             <div class="s7-lane-head">
               <h3 class="s7-lane-title">Dijkstra (Greedy Min-PQ)</h3>
@@ -857,10 +1061,9 @@ def bellman_ford_full(nodes, edges, start):
             <div class="s7-step-note" id="s7-dijk-note"></div>
           </article>
 
-          <!-- Bellman-Ford Lane -->
           <article id="s7-lane-bf" class="s7-lane">
             <div class="s7-lane-head">
-              <h3 class="s7-lane-title">Bellman-Ford (|V|-1 Passes + Check)</h3>
+              <h3 class="s7-lane-title">Bellman-Ford (|V|−1 Passes + Check)</h3>
               <span id="s7-bf-phase" class="s7-lane-badge is-bf">INIT</span>
             </div>
             <div class="s7-svg-stage"><svg id="s7-bf-svg" viewBox="0 0 430 300"></svg></div>
@@ -869,17 +1072,33 @@ def bellman_ford_full(nodes, edges, start):
             <div class="s7-step-note" id="s7-bf-note"></div>
           </article>
         </div>
+
+        <!-- Loop Invariant Proof Summary -->
+        <div class="s7-proof-grid">
+          <div class="s7-proof-box">
+            <h4>1. أساس الاستقراء (<span class="ltr-inline">Base: i = 0</span>)</h4>
+            <p>قبل أي تكرار، <code class="ltr-inline">d[s] = 0</code> هو أقصر مسار من 0 حواف، وجميع العقد الأخرى <code class="ltr-inline">∞</code>.</p>
+          </div>
+          <div class="s7-proof-box">
+            <h4>2. خطوة الصيانة (<span class="ltr-inline">Maintenance: i−1 → i</span>)</h4>
+            <p>لأي أقصر مسار من ≤ <code class="ltr-inline">i</code> حافة ينتهي بالحافة <code class="ltr-inline">(u,v)</code>، قيمة <code class="ltr-inline">d[u]</code> دقيقة مسبقاً، واسترخاء <code class="ltr-inline">RELAX(u,v,w)</code> يُثبّت <code class="ltr-inline">d[v] = δ(s,v)</code>.</p>
+          </div>
+          <div class="s7-proof-box">
+            <h4>3. الإنهاء والفحص (<span class="ltr-inline">Termination: |V|−1 &amp; |V|</span>)</h4>
+            <p>بدون دورات سالبة، أطول مسار بسيط له ≤ <code class="ltr-inline">|V|−1</code> حافة؛ وأي تحسّن في التمرير <code class="ltr-inline">|V|</code> يبرهن وجود دورة سالبة.</p>
+          </div>
+        </div>
       </section>
 
-      <!-- Side-by-Side Working vs. Failing Panel -->
+      <!-- Side-by-Side Working vs. Failing Panel (3 Failing Cases) -->
       <section class="card" aria-labelledby="s7-contrast-title">
         <div class="card-header">
           <div>
-            <span class="eyebrow-tag" dir="ltr">WORKING VS. FAILING • SILENT WRONG ANSWERS &amp; NEGATIVE CYCLES</span>
-            <h2 id="s7-contrast-title" class="card-title">مقارنة التنفيذ الآمن مع الأعطال الخوارزمية الحقيقية</h2>
+            <span class="eyebrow-tag" dir="ltr">WORKING VS. FAILING • 1 PRODUCTION PATTERN VS. 3 REAL FAILURES</span>
+            <h2 id="s7-contrast-title" class="card-title">مقارنة التنفيذ السليم مع الأعطال الثلاثة الحتمية</h2>
           </div>
         </div>
-        ${renderWorkingVsFailing()}
+        ${app.renderWorkingVsFailing(WF_CONFIG)}
       </section>
 
       <!-- Real Runtime Lab Command Bridge -->
@@ -887,8 +1106,8 @@ def bellman_ford_full(nodes, edges, start):
         <div class="card-header">
           <div>
             <span class="eyebrow-tag" dir="ltr">REAL RUNTIME LAB • LAB/STAGE7_SHORTEST_PATHS/</span>
-            <h2 id="s7-lab-title" class="card-title">جسر المختبر الحقيقي (<code class="ltr-inline">Python / Docker</code>)</h2>
-            <p class="card-desc">تحقق فعلياً من فشل ديكسترا الصامت وتناقص المسافات إلى <code class="ltr-inline">-∞</code> في بيئة Python حقيقية، ثم تأكد من اجتياز الاختبارات الـ 6 في <code class="ltr-inline">fixed_demo.py</code>.</p>
+            <h2 id="s7-lab-title" class="card-title">جسر المختبر الحقيقي (<code class="ltr-inline">Python / 128MB Docker</code>)</h2>
+            <p class="card-desc">اختبر الأعطال الثلاثة الحقيقية على وقت تشغيل Python فعلي، ثم تحقّق من نجاح جميع الاختبارات الـ 8 في <code class="ltr-inline">fixed_demo.py</code>.</p>
           </div>
         </div>
         <div class="lab-command-list">
@@ -899,108 +1118,138 @@ def bellman_ford_full(nodes, edges, start):
                   <input type="checkbox" data-s7-lab-id="${item.id}" />
                   <span>${item.title}</span>
                 </label>
-                <span class="eyebrow-tag" style="font-size:0.7rem;" dir="ltr">${item.fileLabel}</span>
+                <span class="lab-file-pill" dir="ltr">${item.fileLabel}</span>
               </div>
               <div class="cmd-row">
-                <pre><code>${item.cmdDocker}</code></pre>
-                <button type="button" class="btn btn-secondary btn-compact" data-s7-copy='${item.cmdDocker}'>نسخ Docker</button>
+                <code class="cmd-text">${item.cmdDocker}</code>
+                <button type="button" class="btn btn-secondary btn-compact" data-s7-copy='${item.cmdDocker}'>نسخ</button>
               </div>
               <div class="cmd-row">
-                <pre><code>${item.cmdLocal}</code></pre>
-                <button type="button" class="btn btn-secondary btn-compact" data-s7-copy='${item.cmdLocal}'>نسخ Python</button>
+                <code class="cmd-text">${item.cmdLocal}</code>
+                <button type="button" class="btn btn-secondary btn-compact" data-s7-copy="${item.cmdLocal}">نسخ</button>
               </div>
             </div>
           `).join("")}
         </div>
       </section>
 
-      <!-- Verified Sources Reference Card -->
-      <section class="card" aria-labelledby="s7-src-title">
+      <!-- 3-Question Micro-Check Gate -->
+      <section class="card" aria-labelledby="s7-quiz-title">
         <div class="card-header">
           <div>
-            <span class="eyebrow-tag" dir="ltr">VERIFIED PAPERS, RFCS &amp; DOCS</span>
-            <h2 id="s7-src-title" class="card-title">مراجع المرحلة 7 الموثّقة</h2>
+            <span class="eyebrow-tag" dir="ltr">MICRO-CHECK GATE • UNLOCKS STAGE 8 (GREEDY &amp; HUFFMAN)</span>
+            <h2 id="s7-quiz-title" class="card-title">بوابة التحقق السريع (3 أسئلة حاسمة)</h2>
+            <p class="card-desc">اجتز الأسئلة الثلاثة لفتح المرحلة 8 تلقائياً وحفظ تقدّمك في <code class="ltr-inline">CurriculumState.microChecks["7"]</code>.</p>
+          </div>
+        </div>
+        <div id="s7-micro-check-mount"></div>
+      </section>
+
+      <!-- Verified Source References -->
+      <section class="card" aria-labelledby="s7-sources-title">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow-tag" dir="ltr">VERIFIED REFERENCES • ZERO FABRICATION</span>
+            <h2 id="s7-sources-title" class="card-title">المصادر الرسمية والأوراق البحثية</h2>
           </div>
         </div>
         <div class="s7-source-grid">
           ${SOURCES_LIST.map((s) => `
             <div class="s7-source-card">
-              <span class="eyebrow-tag" style="font-size:0.68rem;" dir="ltr">${s.tag}</span>
-              <strong style="font-size:0.88rem;" dir="ltr">${s.label}</strong>
-              <a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.url}</a>
+              <a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label}</a>
+              <span class="eyebrow-tag" style="margin:0;width:fit-content;">${s.tag}</span>
             </div>
           `).join("")}
         </div>
       </section>
-
-      <!-- Micro-Check Gate (Unlocks Stage 8) -->
-      <section class="card" aria-labelledby="s7-quiz-title">
-        <div class="card-header">
-          <div>
-            <span class="eyebrow-tag" dir="ltr">MICRO-CHECK GATE • PASS ≥ 2 / 3 TO UNLOCK STAGE 8</span>
-            <h2 id="s7-quiz-title" class="card-title">بوابة التحقق السريع للمرحلة 7</h2>
-            <p class="card-desc">اجتز 2 من 3 أسئلة لفتح المرحلة الثامنة (<code class="ltr-inline">Algo8_Greedy_Huffman.pdf</code>: الأسلوب الجشع وترميز هوفمان) تلقائياً.</p>
-          </div>
-        </div>
-        <div class="quiz-questions">
-          ${MICRO_CHECK.map((q) => `
-            <article class="quiz-card" data-s7-q="${q.id}">
-              <h3 class="quiz-q-title">${q.prompt}</h3>
-              <div class="quiz-options">
-                ${q.options.map((opt) => `
-                  <label class="quiz-option">
-                    <input type="radio" name="s7_${q.id}" value="${opt.key}" />
-                    <span>${opt.text}</span>
-                  </label>
-                `).join("")}
-              </div>
-              <div class="quiz-feedback" hidden></div>
-            </article>
-          `).join("")}
-        </div>
-        <div class="quiz-actions">
-          <button type="button" id="s7-submit-quiz" class="btn btn-primary">تصحيح الإجابات</button>
-          <button type="button" id="s7-go-stage8" class="btn btn-accent-outline" hidden>الانتقال إلى المرحلة 8 ←</button>
-        </div>
-        <div id="s7-quiz-result" class="quiz-result-banner" hidden aria-live="polite"></div>
-      </section>
     `;
   }
 
-  function renderStage7(container, app) {
-    container.innerHTML = buildMarkup();
+  function renderStage7(container) {
+    const app = window.LabApp;
+    container.innerHTML = buildMarkup(app);
 
-    let activePresetId = "slide12_neg_edge";
+    /* Module A: Weighted-BFS Subdivision Stress Visualizer */
+    const slider = container.querySelector("#s7-w-slider");
+    const wLabel = container.querySelector("#s7-w-label");
+    const kpiBox = container.querySelector("#s7-subdiv-kpis");
+    const verdict = container.querySelector("#s7-subdiv-verdict");
+    const svgWrap = container.querySelector("#s7-subdiv-svg-wrap");
+
+    function updateSubdiv(idx) {
+      const W = W_SCALES[Math.max(0, Math.min(W_SCALES.length - 1, Number(idx)))];
+      slider.value = String(idx);
+      wLabel.textContent = formatInt(W);
+      container.querySelectorAll("[data-s7-widx]").forEach((b) => {
+        b.classList.toggle("is-active", Number(b.dataset.s7Widx) === Number(idx));
+      });
+
+      const dummyCount = W === 1 ? 0 : Math.round(3.5 * W - 3);
+      const approxMemMB = (dummyCount * 240) / (1024 * 1024); // Python dict/list entry rough overhead
+      const memText = approxMemMB < 1 ? `${(approxMemMB * 1024).toFixed(1)} KB` : `${approxMemMB.toFixed(1)} MB`;
+
+      kpiBox.innerHTML = `
+        <div class="s7-kpi-box ${W >= 10000 ? "is-danger" : ""}">
+          <span class="s7-kpi-label">العُقد الوهمية (3.5W − 3)</span>
+          <span class="s7-kpi-value" style="color:${W >= 10000 ? "var(--danger)" : "var(--warning)"};">${formatInt(dummyCount)}</span>
+        </div>
+        <div class="s7-kpi-box ${W >= 100 ? "is-danger" : ""}">
+          <span class="s7-kpi-label">مستويات BFS الفارغة قبل B</span>
+          <span class="s7-kpi-value" style="color:${W >= 100 ? "var(--danger)" : "var(--text-primary)"};">${formatInt(W)}</span>
+        </div>
+        <div class="s7-kpi-box ${approxMemMB >= 100 ? "is-danger" : ""}">
+          <span class="s7-kpi-label">ذاكرة تقديرية (Python adj)</span>
+          <span class="s7-kpi-value">${memText}</span>
+        </div>
+        <div class="s7-kpi-box is-good">
+          <span class="s7-kpi-label">سحبات Dijkstra (ثابتة!)</span>
+          <span class="s7-kpi-value" style="color:var(--success);">3 pops</span>
+        </div>
+      `;
+
+      verdict.innerHTML = W >= 1000000
+        ? `<strong style="color:var(--danger);">انهيار OOM حتمي!</strong> ~${formatInt(dummyCount)} عقدة وهمية لمثلث من 3 عقد فقط، بينما <code class="ltr-inline">Dijkstra</code> يحلّها في <code class="ltr-inline">3</code> سحبات بأقل من <code class="ltr-inline">0.1 ms</code>.`
+        : W >= 100
+          ? `<strong style="color:var(--warning);">هدر واضح:</strong> تتوسع جبهة <code class="ltr-inline">BFS</code> عبر <code class="ltr-inline">${formatInt(W)}</code> مستوى فارغ دون تغيير واحد (Section 6,7 Slide 31).`
+          : `عند الأوزان الصغيرة يبدو التقسيم مقبولاً، لكنه يظل معتمداً على قيمة <code class="ltr-inline">W</code> لا على <code class="ltr-inline">|V|</code>!`;
+
+      svgWrap.innerHTML = renderSubdivisionSvg(W);
+    }
+
+    slider.addEventListener("input", () => updateSubdiv(slider.value));
+    container.querySelectorAll("[data-s7-widx]").forEach((btn) => {
+      btn.addEventListener("click", () => updateSubdiv(btn.dataset.s7Widx));
+    });
+    updateSubdiv(2);
+
+    /* Module B: 6-Preset Race & Loop Invariant Visualizer */
+    let activePreset = GRAPH_PRESETS.slide12_neg_edge;
     let dijkSteps = [];
     let bfSteps = [];
     let stepIdx = 0;
     let playTimer = null;
+
+    const alertEl = container.querySelector("#s7-silent-alert");
+    const invBadgeEl = container.querySelector("#s7-invariant-badge");
+    const counterEl = container.querySelector("#s7-step-counter");
+    const laneDijk = container.querySelector("#s7-lane-dijk");
+    const laneBf = container.querySelector("#s7-lane-bf");
+    const dijkPhase = container.querySelector("#s7-dijk-phase");
+    const bfPhase = container.querySelector("#s7-bf-phase");
+    const dijkSvg = container.querySelector("#s7-dijk-svg");
+    const bfSvg = container.querySelector("#s7-bf-svg");
+    const dijkStrip = container.querySelector("#s7-dijk-strip");
+    const bfStrip = container.querySelector("#s7-bf-strip");
+    const dijkTable = container.querySelector("#s7-dijk-table");
+    const bfTable = container.querySelector("#s7-bf-table");
+    const dijkNote = container.querySelector("#s7-dijk-note");
+    const bfNote = container.querySelector("#s7-bf-note");
 
     const prevBtn = container.querySelector("#s7-prev-btn");
     const playBtn = container.querySelector("#s7-play-btn");
     const nextBtn = container.querySelector("#s7-next-btn");
     const endBtn = container.querySelector("#s7-end-btn");
     const resetBtn = container.querySelector("#s7-reset-btn");
-    const stepCounter = container.querySelector("#s7-step-counter");
-    const silentAlert = container.querySelector("#s7-silent-alert");
-
-    const dijkLane = container.querySelector("#s7-lane-dijk");
-    const dijkPhase = container.querySelector("#s7-dijk-phase");
-    const dijkSvg = container.querySelector("#s7-dijk-svg");
-    const dijkStrip = container.querySelector("#s7-dijk-strip");
-    const dijkTable = container.querySelector("#s7-dijk-table");
-    const dijkNote = container.querySelector("#s7-dijk-note");
-
-    const bfLane = container.querySelector("#s7-lane-bf");
-    const bfPhase = container.querySelector("#s7-bf-phase");
-    const bfSvg = container.querySelector("#s7-bf-svg");
-    const bfStrip = container.querySelector("#s7-bf-strip");
-    const bfTable = container.querySelector("#s7-bf-table");
-    const bfNote = container.querySelector("#s7-bf-note");
-
-    function maxSteps() {
-      return Math.max(dijkSteps.length, bfSteps.length, 1);
-    }
 
     function stopPlay() {
       if (playTimer) {
@@ -1010,76 +1259,81 @@ def bellman_ford_full(nodes, edges, start):
       playBtn.textContent = "تشغيل";
     }
 
+    function maxSteps() {
+      return Math.max(dijkSteps.length, bfSteps.length);
+    }
+
     function renderStep() {
-      const preset = GRAPH_PRESETS[activePresetId];
       const total = maxSteps();
-      const dStep = dijkSteps[Math.min(stepIdx, dijkSteps.length - 1)];
-      const bStep = bfSteps[Math.min(stepIdx, bfSteps.length - 1)];
+      const dIdx = Math.min(stepIdx, dijkSteps.length - 1);
+      const bIdx = Math.min(stepIdx, bfSteps.length - 1);
+      const dData = dijkSteps[dIdx];
+      const bData = bfSteps[bIdx];
 
-      stepCounter.textContent = `Step ${stepIdx + 1} / ${total}`;
-      prevBtn.disabled = stepIdx <= 0;
-      nextBtn.disabled = stepIdx >= total - 1;
+      counterEl.textContent = `Step ${stepIdx + 1} / ${total}`;
 
-      const dHasWrong = (dStep.wrongNodes || []).length > 0 || (dStep.edgeState === "cycle");
-      dijkLane.className = `s7-lane${dHasWrong ? " is-corrupted" : (dStep.phase === "DONE" ? " is-ok" : "")}`;
-      dijkPhase.className = `s7-lane-badge ${dHasWrong ? "is-danger" : "is-dijk"}`;
-      dijkPhase.textContent = dHasWrong ? "WRONG ANSWER ✗" : dStep.phase;
-      dijkSvg.setAttribute("viewBox", preset.viewBox);
-      dijkSvg.innerHTML = renderLaneSvg(preset, dStep, "dijk");
-      dijkStrip.innerHTML = `<span style="color:var(--text-muted);">S =</span> ${dStep.settled.length ? dStep.settled.map((v) => `<span class="s7-chip">${v}</span>`).join("") : "<span>∅</span>"}`;
-      dijkTable.innerHTML = renderDistTable(preset, dStep, "dijk");
-      dijkNote.innerHTML = dStep.note;
-
-      bfLane.className = `s7-lane${bStep.cycleDetected ? " is-corrupted" : (bStep.isCycleCheck ? " is-ok" : "")}`;
-      bfPhase.className = `s7-lane-badge ${bStep.cycleDetected ? "is-danger" : "is-bf"}`;
-      bfPhase.textContent = bStep.cycleDetected ? "NEGATIVE CYCLE!" : bStep.passLabel;
-      bfSvg.setAttribute("viewBox", preset.viewBox);
-      bfSvg.innerHTML = renderLaneSvg(preset, bStep, "bf");
-      bfStrip.innerHTML = bStep.cycleDetected
-        ? `<span class="s7-chip is-cycle">Pass |V|=${preset.nodes.length}: NEGATIVE CYCLE DETECTED!</span>`
-        : `<span class="s7-chip is-pass">${bStep.passLabel}</span> <span style="color:var(--text-muted);">|E|=${preset.edges.length} edges/pass</span>`;
-      bfTable.innerHTML = renderDistTable(preset, bStep, "bf");
-      bfNote.innerHTML = bStep.note;
-
-      // Silent wrong answer crimson banner specifically triggered on Preset #2 (and warning on #4)
-      if (preset.id === "slide12_neg_edge" && (dHasWrong || dStep.settled.includes("2"))) {
-        silentAlert.hidden = false;
-        silentAlert.innerHTML = `
-          <strong>🚨 SILENT WRONG ANSWER DETECTED!</strong>
-          في هذا الرسم (<code class="ltr-inline">1→2: 3, 1→3: 5, 3→4: 2, 4→2: -10</code>)،
-          أقفل <code class="ltr-inline">Dijkstra</code> العقدة <code class="ltr-inline">2</code> نهائياً داخل المجموعة <code class="ltr-inline">S</code>
-          بقيمة <code class="ltr-inline">d[2] = 3</code> <strong>قبل</strong> اكتشاف المسار الأرخص
-          <code class="ltr-inline">1 → 3 → 4 → 2</code> ذي التكلفة الحقيقية <strong><code class="ltr-inline">-3</code></strong>!
-          شاهد على اليسار كيف يلتقط <code class="ltr-inline">Bellman-Ford</code> القيمة الصحيحة <code class="ltr-inline">-3</code>.
+      const hasSilentWrong = activePreset.id === "slide12_neg_edge" && dData.wrongNodes && dData.wrongNodes.length > 0;
+      alertEl.hidden = !hasSilentWrong;
+      if (hasSilentWrong) {
+        alertEl.innerHTML = `
+          <span aria-hidden="true" style="font-size:1.25rem;">🚨</span>
+          <div>
+            <strong>SILENT WRONG ANSWER DETECTED!</strong>
+            قام <code class="ltr-inline">Dijkstra</code> بقفل العقدة <code class="ltr-inline">2</code> بقيمة خاطئة <code class="ltr-inline">d[2] = 3</code>
+            قبل اكتشاف المسار الأرخص <code class="ltr-inline">1 → 3 → 4 → 2 = −3</code>!
+          </div>
         `;
-      } else if (preset.id === "slide19_neg_cycle" && bStep.cycleDetected) {
-        silentAlert.hidden = false;
-        silentAlert.innerHTML = `
-          <strong>🚨 دورة سالبة مكتشفة (<span class="ltr-inline">Algo7.pdf Slide 19</span>):</strong>
-          الدورة <code class="ltr-inline">2 → 4 → 3 → 2</code> تساوي <code class="ltr-inline">5 + 3 + (-10) = -2 &lt; 0</code>.
-          لا يمكن لأي خوارزمية إيجاد أقصر مسار لأن المسافات تتناقص بلا نهاية (<code class="ltr-inline">-∞</code>)،
-          وقد كشفها <code class="ltr-inline">Bellman-Ford</code> في التمرير <code class="ltr-inline">|V| = 4</code> بينما عجز <code class="ltr-inline">Dijkstra</code> عن كشفها!
-        `;
-      } else if (preset.id === "slide12_neg_edge") {
-        silentAlert.hidden = false;
-        silentAlert.innerHTML = `
-          <strong>⚠ تحذير مسبق — اضغط "التالي" أو "تشغيل":</strong>
-          هذا هو فخ الشريحة 12 الشهير؛ راقب لحظة سحب العقدة <code class="ltr-inline">2</code> بقيمة <code class="ltr-inline">3</code> في <code class="ltr-inline">Dijkstra</code>!
-        `;
-      } else {
-        silentAlert.hidden = true;
       }
+
+      /* Loop Invariant Badge */
+      if (bData.cycleDetected) {
+        invBadgeEl.className = "s7-invariant-badge is-cycle";
+        invBadgeEl.innerHTML = `<strong>✗ تم كشف دورة سالبة (Pass |V|):</strong> <span>لا يمكن تثبيت ثابت الحلقة — المسافات غير معرّفة (<span class="ltr-inline">−∞</span>).</span>`;
+      } else {
+        const guarList = bData.guaranteed || [];
+        const iterLabel = bData.isCycleCheck ? `Pass |V| (${activePreset.nodes.length}) — Verified` : `Iteration i = ${bData.passNum}`;
+        invBadgeEl.className = "s7-invariant-badge";
+        invBadgeEl.innerHTML = `
+          <span><strong>✓ Loop Invariant (${iterLabel}):</strong> العُقد المضمونة رياضياً (أقصر مسار ≤ ${bData.isCycleCheck ? activePreset.nodes.length - 1 : bData.passNum} حواف):</span>
+          <div class="s7-invariant-nodes">
+            ${guarList.length ? guarList.map((u) => `<span class="s7-inv-pill">${u}=${fmtDist(bData.dist[u])}</span>`).join("") : `<span class="s7-chip">—</span>`}
+          </div>
+        `;
+      }
+
+      laneDijk.classList.toggle("is-corrupted", hasSilentWrong || (dData.wrongNodes && dData.wrongNodes.length > 0));
+      laneDijk.classList.toggle("is-ok", !hasSilentWrong && dIdx === dijkSteps.length - 1 && !activePreset.hasNegativeEdge);
+      dijkPhase.textContent = dData.phase;
+      dijkPhase.className = `s7-lane-badge ${dData.wrongNodes && dData.wrongNodes.length ? "is-danger" : "is-dijk"}`;
+      dijkSvg.innerHTML = renderGraphSvg(activePreset, dData, "dijk");
+      dijkStrip.innerHTML = `
+        <span class="s7-chip">S = { ${dData.settled.join(", ") || "∅"} }</span>
+        <span class="s7-chip">${activePreset.source}</span>
+      `;
+      dijkTable.innerHTML = renderDistTable(activePreset, dData, "dijk");
+      dijkNote.textContent = dData.note;
+
+      laneBf.classList.toggle("is-corrupted", bData.cycleDetected);
+      laneBf.classList.toggle("is-ok", bData.isCycleCheck && !bData.cycleDetected);
+      bfPhase.textContent = bData.phase;
+      bfPhase.className = `s7-lane-badge ${bData.cycleDetected ? "is-danger" : "is-bf"}`;
+      bfSvg.innerHTML = renderGraphSvg(activePreset, bData, "bf");
+      bfStrip.innerHTML = `
+        <span class="s7-chip ${bData.cycleDetected ? "is-cycle" : "is-pass"}">${bData.isCycleCheck ? `Pass |V| = ${activePreset.nodes.length}` : `Pass ${bData.passNum} / ${activePreset.nodes.length - 1}`}</span>
+        <span class="s7-chip">${activePreset.synchronousTrace ? "Synchronous Snapshot" : "In-Place Relaxation"}</span>
+      `;
+      bfTable.innerHTML = renderDistTable(activePreset, bData, "bf");
+      bfNote.textContent = bData.note;
     }
 
     function selectPreset(id) {
       stopPlay();
-      activePresetId = id;
-      const preset = GRAPH_PRESETS[id];
-      dijkSteps = buildDijkstraTrace(preset);
-      bfSteps = buildBellmanFordTrace(preset);
+      activePreset = GRAPH_PRESETS[id] || GRAPH_PRESETS.slide12_neg_edge;
+      dijkSteps = buildDijkstraSteps(activePreset);
+      bfSteps = buildBellmanFordSteps(activePreset);
       stepIdx = 0;
       container.querySelectorAll("[data-s7-preset]").forEach((btn) => {
-        btn.classList.toggle("is-active", btn.dataset.s7Preset === id);
+        btn.classList.toggle("is-active", btn.dataset.s7Preset === activePreset.id);
       });
       renderStep();
     }
@@ -1087,7 +1341,6 @@ def bellman_ford_full(nodes, edges, start):
     container.querySelectorAll("[data-s7-preset]").forEach((btn) => {
       btn.addEventListener("click", () => selectPreset(btn.dataset.s7Preset));
     });
-
     prevBtn.addEventListener("click", () => { stopPlay(); if (stepIdx > 0) { stepIdx -= 1; renderStep(); } });
     nextBtn.addEventListener("click", () => { stopPlay(); if (stepIdx < maxSteps() - 1) { stepIdx += 1; renderStep(); } });
     endBtn.addEventListener("click", () => { stopPlay(); stepIdx = maxSteps() - 1; renderStep(); });
@@ -1106,22 +1359,10 @@ def bellman_ford_full(nodes, edges, start):
       }, 650);
     });
 
-    /* Working vs Failing Tabs */
-    const failBody = container.querySelector("#s7-failing-body");
-    function renderFailTab(key) {
-      const item = FAIL_CASES[key] || FAIL_CASES.dijkstra_neg;
-      container.querySelectorAll("[data-s7-fail]").forEach((b) => b.classList.toggle("is-active", b.dataset.s7Fail === key));
-      failBody.innerHTML = `
-        <h3 style="margin:0;font-size:0.96rem;">${item.title}</h3>
-        <pre class="code-block">${item.code.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>
-        <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">${item.desc}</p>
-      `;
-    }
-    container.querySelectorAll("[data-s7-fail]").forEach((b) => {
-      b.addEventListener("click", () => renderFailTab(b.dataset.s7Fail));
-    });
+    /* Bind Working vs. Failing 3-tab panel */
+    app.bindWorkingVsFailing(container, WF_CONFIG.idPrefix, WF_CONFIG.failTabs);
 
-    /* Lab Copy & Verification Checkboxes */
+    /* Lab Copy & Checkboxes -> update labChecklist & labVerified["7"] */
     container.querySelectorAll("[data-s7-copy]").forEach((btn) => {
       btn.addEventListener("click", () => app.copyText(btn.dataset.s7Copy));
     });
@@ -1132,80 +1373,34 @@ def bellman_ford_full(nodes, edges, start):
       cb.addEventListener("change", () => {
         const latest = app.getState();
         const nextChecklist = { ...latest.labChecklist, [id]: cb.checked };
-        const bothDone = Boolean(nextChecklist.s7_broken && nextChecklist.s7_fixed);
-        const nextLabVerified = { ...(latest.labVerified || {}), "7": bothDone };
+        const allDone = LAB_ITEMS.every((item) => Boolean(nextChecklist[item.id]));
+        const nextLabVerified = { ...(latest.labVerified || {}), "7": allDone };
         app.updateState({ labChecklist: nextChecklist, labVerified: nextLabVerified });
       });
     });
 
-    /* Micro-Check Gate (Unlocks Stage 8) */
-    const submitBtn = container.querySelector("#s7-submit-quiz");
-    const goStage8Btn = container.querySelector("#s7-go-stage8");
-    const resultBanner = container.querySelector("#s7-quiz-result");
-
-    function showPass(score) {
-      resultBanner.hidden = false;
-      resultBanner.className = "quiz-result-banner passed";
-      resultBanner.innerHTML = `<span><strong>🎉 أحسنت! نتيجتك ${score} / 3</strong> — اجتزت بوابة التحقق وتم فتح المرحلة 8 (الأسلوب الجشع وترميز هوفمان) تلقائياً!</span>`;
-      goStage8Btn.hidden = false;
-    }
-
-    if (initState.completedMicroChecks && initState.completedMicroChecks["stage-7"]) {
-      showPass(initState.stageScores["stage-7"] ?? 3);
-    }
-
-    goStage8Btn.addEventListener("click", () => app.navigateTo("stage-8"));
-
-    submitBtn.addEventListener("click", () => {
-      let score = 0;
-      let unanswered = 0;
-
-      MICRO_CHECK.forEach((q) => {
-        const card = container.querySelector(`[data-s7-q="${q.id}"]`);
-        const checked = container.querySelector(`input[name="s7_${q.id}"]:checked`);
-        const feedback = card.querySelector(".quiz-feedback");
-        card.classList.remove("is-correct", "is-wrong");
-
-        if (!checked) {
-          unanswered += 1;
-          feedback.hidden = false;
-          feedback.className = "quiz-feedback wrong";
-          feedback.textContent = "اختر إجابة لهذا السؤال أولاً قبل التصحيح.";
-          return;
-        }
-
-        const ok = checked.value === q.answer;
-        if (ok) score += 1;
-        card.classList.add(ok ? "is-correct" : "is-wrong");
-        feedback.hidden = false;
-        feedback.className = `quiz-feedback ${ok ? "correct" : "wrong"}`;
-        feedback.textContent = ok ? q.explainOk : q.explainNo;
-      });
-
-      if (unanswered > 0) {
-        app.showToast("أكمل الإجابة على جميع الأسئلة الثلاثة ثم اضغط تصحيح.");
-        return;
-      }
-
-      const passed = score >= 2;
-      app.completeMicroCheck("stage-7", score, passed);
-
-      if (passed) {
-        showPass(score);
-      } else {
-        resultBanner.hidden = false;
-        resultBanner.className = "quiz-result-banner failed";
-        resultBanner.innerHTML = `<span><strong>نتيجتك ${score} / 3</strong> — تحتاج إلى 2/3 على الأقل لفتح المرحلة 8. راجع الملاحظات ثم أعد المحاولة.</span>`;
-      }
+    /* Micro-Check Gate (via window.LabApp.renderMicroCheck + mirrors microChecks["7"]) */
+    const mcMount = container.querySelector("#s7-micro-check-mount");
+    app.renderMicroCheck(mcMount, "stage-7", MICRO_CHECK, {
+      passLabel: "ممتاز! تم فتح المرحلة 8 (الأسلوب الجشع وترميز هوفمان).",
+      nextStageId: "stage-8",
+      nextLabel: "الانتقال إلى المرحلة 8"
     });
+    const submitMc = mcMount.querySelector("[data-mc-submit]");
+    if (submitMc) {
+      submitMc.addEventListener("click", () => {
+        const latest = app.getState();
+        const passed = Boolean(latest.completedMicroChecks && latest.completedMicroChecks["stage-7"]);
+        const nextMicroChecks = { ...(latest.microChecks || {}), "7": passed };
+        app.updateState({ microChecks: nextMicroChecks });
+      });
+    }
 
-    /* Initialize */
-    selectPreset("slide12_neg_edge");
-    renderFailTab("dijkstra_neg");
+    selectPreset("sec67_8vertex_invariant");
   }
 
   window.LabApp.registerStage("stage-7", {
-    title: "أقصر مسار: ديكسترا وبيلمان-فورد",
+    title: "أقصر مسار: فشل BFS الموزون، ديكسترا، وبيلمان-فورد",
     render: renderStage7
   });
 })();
