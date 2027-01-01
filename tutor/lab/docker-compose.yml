@@ -1,0 +1,13 @@
+services:
+  daa-lab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /lab
+    volumes:
+      - .:/lab
+    # Enforces a realistic 512 MB cap so algorithmic memory/time bugs manifest clearly.
+    # Note: The modern Compose Spec also documents deploy.resources.limits.memory.
+    mem_limit: 512m
+    environment:
+      - PYTHONUNBUFFERED=1
