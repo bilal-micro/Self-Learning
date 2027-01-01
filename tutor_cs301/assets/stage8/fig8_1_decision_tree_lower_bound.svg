@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-labelledby="t81 d81">
+  <title id="t81">Figure 8.1 — Comparison-Sort Decision Tree Model and Omega(n lg n) Lower Bound</title>
+  <desc id="d81">Complete decision tree for n=3 comparison sorting showing all 6 permutations as leaves, with the path for (2,3,1) highlighted, paired with the binary tree height lower bound derivation.</desc>
+  <defs>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="430" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="26" y="34" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700" fill="#0f172a">Figure 8.1 — Comparison-Sort Decision Tree (n = 3) &amp; Ω(n lg n) Lower Bound</text>
+  <text x="26" y="54" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Highlighted execution path sorts input ⟨a₁, a₂, a₃⟩ = ⟨9, 4, 6⟩ → permutation ⟨2, 3, 1⟩ (Source: Algorithms Lecture 6.pdf, pp. 9–11* / CLRS §8.1)</text>
+
+  <!-- Left Panel: Decision Tree -->
+  <rect x="20" y="70" width="548" height="338" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="38" y="94" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" fill="#334155">Decision Tree for n = 3  (3! = 6 Leaves, Height h = 3)</text>
+
+  <!-- Edges: Normal -->
+  <line x1="294" y1="138" x2="180" y2="200" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-gray)"/>
+  <line x1="164" y1="234" x2="90" y2="338" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-gray)"/>
+  <line x1="184" y1="234" x2="196" y2="278" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-gray)"/>
+  <line x1="186" y1="308" x2="152" y2="338" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-gray)"/>
+  <line x1="208" y1="308" x2="232" y2="338" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-gray)"/>
+  <line x1="422" y1="234" x2="500" y2="338" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-gray)"/>
+  <line x1="398" y1="308" x2="438" y2="338" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-gray)"/>
+
+  <!-- Edges: Highlighted path for <2,3,1>: a1>a2, a1>a3, a2<=a3 -->
+  <line x1="312" y1="138" x2="404" y2="200" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-em)"/>
+  <line x1="398" y1="234" x2="372" y2="278" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-em)"/>
+  <line x1="364" y1="308" x2="334" y2="338" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-em)"/>
+
+  <!-- Edge Labels -->
+  <text x="218" y="164" font-family="ui-monospace, Consolas, monospace" font-size="11" fill="#475569">≤</text>
+  <text x="366" y="164" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" fill="#059669">&gt;</text>
+  <text x="115" y="280" font-family="ui-monospace, Consolas, monospace" font-size="11" fill="#475569">≤</text>
+  <text x="198" y="260" font-family="ui-monospace, Consolas, monospace" font-size="11" fill="#475569">&gt;</text>
+  <text x="158" y="324" font-family="ui-monospace, Consolas, monospace" font-size="10.5" fill="#475569">≤</text>
+  <text x="224" y="324" font-family="ui-monospace, Consolas, monospace" font-size="10.5" fill="#475569">&gt;</text>
+  <text x="372" y="258" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" fill="#059669">≤</text>
+  <text x="468" y="280" font-family="ui-monospace, Consolas, monospace" font-size="11" fill="#475569">&gt;</text>
+  <text x="336" y="324" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700" fill="#059669">≤</text>
+  <text x="424" y="324" font-family="ui-monospace, Consolas, monospace" font-size="10.5" fill="#475569">&gt;</text>
+
+  <!-- Internal Nodes (Comparisons) -->
+  <g font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" text-anchor="middle">
+    <ellipse cx="300" cy="126" rx="44" ry="18" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+    <text x="300" y="130" fill="#065f46">1 : 2</text>
+
+    <ellipse cx="174" cy="218" rx="40" ry="17" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+    <text x="174" y="222" fill="#0f172a">2 : 3</text>
+
+    <ellipse cx="410" cy="218" rx="40" ry="17" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+    <text x="410" y="222" fill="#065f46">1 : 3</text>
+
+    <ellipse cx="196" cy="294" rx="38" ry="16" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+    <text x="196" y="298" fill="#0f172a">1 : 3</text>
+
+    <ellipse cx="378" cy="294" rx="38" ry="16" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+    <text x="378" y="298" fill="#065f46">2 : 3</text>
+  </g>
+
+  <!-- Leaf Nodes (6 Permutations) -->
+  <g font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700" text-anchor="middle">
+    <rect x="44" y="344" width="76" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="82" y="364" fill="#334155">⟨1,2,3⟩</text>
+
+    <rect x="128" y="344" width="70" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="163" y="364" fill="#334155">⟨1,3,2⟩</text>
+
+    <rect x="206" y="344" width="70" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="241" y="364" fill="#334155">⟨3,1,2⟩</text>
+
+    <rect x="294" y="344" width="78" height="32" rx="6" fill="#059669" stroke="#047857" stroke-width="2"/>
+    <text x="333" y="364" fill="#ffffff">⟨2,3,1⟩ ✓</text>
+
+    <rect x="392" y="344" width="70" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="427" y="364" fill="#334155">⟨3,2,1⟩</text>
+
+    <rect x="470" y="344" width="76" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="508" y="364" fill="#334155">⟨2,1,3⟩</text>
+  </g>
+  <text x="294" y="396" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10.5" fill="#64748b">Path for ⟨9, 4, 6⟩: a₁&gt;a₂ (9&gt;4) → a₁&gt;a₃ (9&gt;6) → a₂≤a₃ (4≤6) → Leaf ⟨2, 3, 1⟩ = ⟨4, 6, 9⟩</text>
+
+  <!-- Right Panel: Lower Bound Proof -->
+  <rect x="584" y="70" width="316" height="338" rx="12" fill="#0f172a" stroke="#1e293b"/>
+  <text x="604" y="96" font-family="ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700" fill="#34d399">Theorem 8.1 — Lower Bound Proof</text>
+  <text x="604" y="114" font-family="system-ui, sans-serif" font-size="11" fill="#94a3b8">Every comparison sort must satisfy:</text>
+
+  <g font-family="ui-monospace, Consolas, monospace" font-size="12" fill="#e2e8f0">
+    <rect x="602" y="130" width="280" height="44" rx="8" fill="#1e293b"/>
+    <text x="614" y="149" fill="#38bdf8" font-size="10.5">1. Distinct outputs (permutations)</text>
+    <text x="614" y="166" font-weight="700">n!  ≤  l  (reachable leaves)</text>
+
+    <rect x="602" y="186" width="280" height="44" rx="8" fill="#1e293b"/>
+    <text x="614" y="205" fill="#38bdf8" font-size="10.5">2. Binary tree of height h</text>
+    <text x="614" y="222" font-weight="700">l   ≤  2ʰ  (max leaves)</text>
+
+    <rect x="602" y="242" width="280" height="46" rx="8" fill="#1e293b"/>
+    <text x="614" y="261" fill="#fbbf24" font-size="10.5">3. Combine &amp; take log₂</text>
+    <text x="614" y="278" font-weight="700">n! ≤ 2ʰ  ⇒  h ≥ lg(n!)</text>
+
+    <rect x="602" y="300" width="280" height="52" rx="8" fill="#064e3b" stroke="#059669"/>
+    <text x="614" y="320" fill="#a7f3d0" font-size="10.5">4. Stirling: n! &gt; (n/e)ⁿ</text>
+    <text x="614" y="340" font-weight="700" fill="#ffffff">h ≥ n lg n − n lg e = Ω(n lg n)</text>
+  </g>
+
+  <text x="604" y="378" font-family="system-ui, sans-serif" font-size="10.5" fill="#fca5a5">⚡ To beat Ω(n lg n), we must NOT sort</text>
+  <text x="604" y="394" font-family="system-ui, sans-serif" font-size="10.5" fill="#fca5a5">   by pairwise comparisons alone!</text>
+</svg>

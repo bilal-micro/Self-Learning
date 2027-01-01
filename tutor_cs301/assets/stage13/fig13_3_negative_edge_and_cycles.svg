@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390" role="img" aria-labelledby="fig133-t fig133-d" direction="ltr">
+  <title id="fig133-t">Figure 13.3 — Negative-Edge Trap &amp; Negative-Weight Cycles</title>
+  <desc id="fig133-d">Three-panel SVG reproducing Algo7.pdf Slide 12 Dijkstra negative-edge killer, Algo7.pdf Slide 19 negative cycle (-2), and Section 6,7.pdf Slides 34 and 49 negative cycle {A,B,C,D,E} (5+3-10=-2).</desc>
+  <defs>
+    <linearGradient id="bg73s" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1222"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <marker id="arr73-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr73-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="390" rx="16" fill="url(#bg73s)" stroke="#25344f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="28" y="30" fill="#f43f5e" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.8">FIGURE 13.3  •  WHERE GREEDY FAILS &amp; WHEN SHORTEST PATHS ARE UNDEFINED (−∞)</text>
+  <text x="28" y="56" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20.5" font-weight="700">Negative-Edge Trap &amp; Negative-Weight Cycles</text>
+  <text x="952" y="52" text-anchor="end" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5">Sources: Algo7.pdf pp. 12, 19; Section 6,7.pdf pp. 34, 49</text>
+
+  <!-- PANEL (a): Algo7 Slide 12 Negative-Edge Dijkstra Killer -->
+  <g transform="translate(24, 76)">
+    <rect x="0" y="0" width="298" height="290" rx="12" fill="#080e1a" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.4"/>
+    <text x="14" y="24" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">(a) Algo7 Slide 12 — No Cycle</text>
+    <text x="14" y="40" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="10">Dijkstra FAILS silently!</text>
+
+    <!-- Edges -->
+    <line x1="88" y1="96" x2="206" y2="96" stroke="#64748b" stroke-width="2.4" marker-end="url(#arr73-g)"/>
+    <line x1="68" y1="116" x2="68" y2="180" stroke="#64748b" stroke-width="2.4" marker-end="url(#arr73-g)"/>
+    <line x1="88" y1="200" x2="206" y2="200" stroke="#64748b" stroke-width="2.4" marker-end="url(#arr73-g)"/>
+    <line x1="226" y1="180" x2="226" y2="116" stroke="#f43f5e" stroke-width="3.2" marker-end="url(#arr73-r)"/>
+
+    <!-- Weights -->
+    <rect x="136" y="75" width="22" height="16" rx="4" fill="#17233b"/><text x="147" y="87" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700">3</text>
+    <rect x="40" y="140" width="22" height="16" rx="4" fill="#17233b"/><text x="51" y="152" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700">5</text>
+    <rect x="136" y="206" width="22" height="16" rx="4" fill="#17233b"/><text x="147" y="218" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700">2</text>
+    <rect x="236" y="140" width="32" height="17" rx="4" fill="#4c0519" stroke="#f43f5e"/><text x="252" y="152" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="800">−10</text>
+
+    <!-- Nodes -->
+    <g font-family="ui-monospace, Menlo, monospace" text-anchor="middle" font-weight="800">
+      <circle cx="68" cy="96" r="18" fill="#0d2a2b" stroke="#2dd4bf" stroke-width="2.4"/><text x="68" y="101" fill="#f8fafc" font-size="13">1</text>
+      <rect x="52" y="60" width="32" height="15" rx="7.5" fill="#0f766e"/><text x="68" y="71" fill="#fff" font-size="9.5">0</text>
+
+      <circle cx="226" cy="96" r="18" fill="#4c0519" stroke="#f43f5e" stroke-width="2.6"/><text x="226" y="101" fill="#fecdd3" font-size="13">2</text>
+      <rect x="192" y="59" width="68" height="16" rx="8" fill="#be123c"/><text x="226" y="70" fill="#fff" font-size="9.2">3✗ vs −3✓</text>
+
+      <circle cx="68" cy="200" r="18" fill="#13223b" stroke="#64748b" stroke-width="2"/><text x="68" y="205" fill="#f8fafc" font-size="13">3</text>
+      <circle cx="226" cy="200" r="18" fill="#13223b" stroke="#64748b" stroke-width="2"/><text x="226" y="205" fill="#f8fafc" font-size="13">4</text>
+    </g>
+
+    <rect x="14" y="234" width="270" height="44" rx="7" fill="#2d0a16" stroke="#f43f5e" stroke-opacity="0.5"/>
+    <text x="149" y="253" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, Menlo, monospace" font-size="10.2" font-weight="700">Locks d[2]=3 before visiting 3→4</text>
+    <text x="149" y="269" text-anchor="middle" fill="#86efac" font-family="ui-monospace, Menlo, monospace" font-size="10.2">True: 1→3→4→2 = 5+2−10 = −3</text>
+  </g>
+
+  <!-- PANEL (b): Algo7 Slide 19 Negative Cycle -->
+  <g transform="translate(338, 76)">
+    <rect x="0" y="0" width="298" height="290" rx="12" fill="#080e1a" stroke="#f43f5e" stroke-opacity="0.55" stroke-width="1.4"/>
+    <text x="14" y="24" fill="#fda4af" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">(b) Algo7 Slide 19 — Negative Cycle</text>
+    <text x="14" y="40" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="10">Cycle 2→4→3→2 sum = −2</text>
+
+    <!-- Non-cycle edges -->
+    <line x1="88" y1="96" x2="206" y2="96" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr73-g)"/>
+    <line x1="68" y1="116" x2="68" y2="180" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr73-g)"/>
+    <!-- Cycle edges -->
+    <line x1="210" y1="110" x2="84" y2="188" stroke="#f43f5e" stroke-width="3.2" marker-end="url(#arr73-r)"/>
+    <line x1="88" y1="200" x2="206" y2="200" stroke="#f43f5e" stroke-width="3.2" marker-end="url(#arr73-r)"/>
+    <line x1="226" y1="180" x2="226" y2="116" stroke="#f43f5e" stroke-width="3.2" marker-end="url(#arr73-r)"/>
+
+    <!-- Weights -->
+    <rect x="136" y="75" width="22" height="16" rx="4" fill="#17233b"/><text x="147" y="87" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700">4</text>
+    <rect x="40" y="140" width="22" height="16" rx="4" fill="#17233b"/><text x="51" y="152" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700">5</text>
+    <rect x="128" y="138" width="24" height="16" rx="4" fill="#4c0519" stroke="#f43f5e"/><text x="140" y="150" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="800">5</text>
+    <rect x="136" y="206" width="24" height="16" rx="4" fill="#4c0519" stroke="#f43f5e"/><text x="148" y="218" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="800">3</text>
+    <rect x="236" y="140" width="32" height="17" rx="4" fill="#4c0519" stroke="#f43f5e"/><text x="252" y="152" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="800">−10</text>
+
+    <!-- Nodes -->
+    <g font-family="ui-monospace, Menlo, monospace" text-anchor="middle" font-weight="800">
+      <circle cx="68" cy="96" r="18" fill="#0d2a2b" stroke="#2dd4bf" stroke-width="2.4"/><text x="68" y="101" fill="#f8fafc" font-size="13">1</text>
+      <circle cx="226" cy="96" r="18" fill="#4c0519" stroke="#f43f5e" stroke-width="2.4"/><text x="226" y="101" fill="#fecdd3" font-size="13">2</text>
+      <circle cx="68" cy="200" r="18" fill="#4c0519" stroke="#f43f5e" stroke-width="2.4"/><text x="68" y="205" fill="#fecdd3" font-size="13">4</text>
+      <circle cx="226" cy="200" r="18" fill="#4c0519" stroke="#f43f5e" stroke-width="2.4"/><text x="226" y="205" fill="#fecdd3" font-size="13">3</text>
+    </g>
+
+    <rect x="14" y="234" width="270" height="44" rx="7" fill="#2d0a16" stroke="#f43f5e" stroke-opacity="0.5"/>
+    <text x="149" y="253" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="10.8" font-weight="700">5 + 3 − 10 = −2 &lt; 0</text>
+    <text x="149" y="269" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, Menlo, monospace" font-size="10">Pass |V| detects decay → NO shortest path</text>
+  </g>
+
+  <!-- PANEL (c): Section 6,7.pdf Slides 34 & 49 {A,B,C,D,E} Negative Cycle -->
+  <g transform="translate(652, 76)">
+    <rect x="0" y="0" width="304" height="290" rx="12" fill="#080e1a" stroke="#f43f5e" stroke-opacity="0.55" stroke-width="1.4"/>
+    <text x="14" y="24" fill="#fda4af" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">(c) Section 6,7 pp. 34, 49 — {A..E}</text>
+    <text x="14" y="40" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="10">Cycle D→E→C→D sum = −2</text>
+
+    <!-- Non-cycle edges -->
+    <line x1="56" y1="138" x2="112" y2="96" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr73-g)"/>
+    <line x1="56" y1="160" x2="112" y2="196" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr73-g)"/>
+    <line x1="146" y1="88" x2="216" y2="88" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr73-g)"/>
+
+    <!-- Negative cycle D -> E -> C -> D -->
+    <line x1="236" y1="108" x2="236" y2="180" stroke="#f43f5e" stroke-width="3.2" marker-end="url(#arr73-r)"/>
+    <line x1="216" y1="200" x2="146" y2="200" stroke="#f43f5e" stroke-width="3.2" marker-end="url(#arr73-r)"/>
+    <line x1="140" y1="186" x2="220" y2="104" stroke="#f43f5e" stroke-width="3.2" marker-end="url(#arr73-r)"/>
+
+    <!-- Weights -->
+    <rect x="68" y="99" width="20" height="15" rx="4" fill="#17233b"/><text x="78" y="110" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="10.2" font-weight="700">1</text>
+    <rect x="68" y="180" width="24" height="15" rx="4" fill="#17233b"/><text x="80" y="191" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="10.2" font-weight="700">10</text>
+    <rect x="171" y="67" width="20" height="15" rx="4" fill="#17233b"/><text x="181" y="78" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace" font-size="10.2" font-weight="700">1</text>
+    <rect x="245" y="138" width="22" height="16" rx="4" fill="#4c0519" stroke="#f43f5e"/><text x="256" y="150" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="800">5</text>
+    <rect x="171" y="206" width="22" height="16" rx="4" fill="#4c0519" stroke="#f43f5e"/><text x="182" y="218" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="800">3</text>
+    <rect x="150" y="135" width="32" height="16" rx="4" fill="#4c0519" stroke="#f43f5e"/><text x="166" y="147" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="10.2" font-weight="800">−10</text>
+
+    <!-- Nodes -->
+    <g font-family="ui-monospace, Menlo, monospace" text-anchor="middle" font-weight="800" font-size="13">
+      <circle cx="42" cy="148" r="17" fill="#0d2a2b" stroke="#2dd4bf" stroke-width="2.4"/><text x="42" y="153" fill="#f8fafc">A</text>
+      <circle cx="128" cy="88" r="17" fill="#13223b" stroke="#64748b" stroke-width="2"/><text x="128" y="93" fill="#f8fafc">B</text>
+      <circle cx="236" cy="88" r="17" fill="#4c0519" stroke="#f43f5e" stroke-width="2.4"/><text x="236" y="93" fill="#fecdd3">D</text>
+      <circle cx="128" cy="200" r="17" fill="#4c0519" stroke="#f43f5e" stroke-width="2.4"/><text x="128" y="205" fill="#fecdd3">C</text>
+      <circle cx="236" cy="200" r="17" fill="#4c0519" stroke="#f43f5e" stroke-width="2.4"/><text x="236" y="205" fill="#fecdd3">E</text>
+    </g>
+
+    <rect x="14" y="234" width="276" height="44" rx="7" fill="#2d0a16" stroke="#f43f5e" stroke-opacity="0.5"/>
+    <text x="152" y="253" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700">D→E(5)→C(3)→D(−10) = −2</text>
+    <text x="152" y="269" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, Menlo, monospace" font-size="10">δ(A, E) = −∞  •  Bellman-Ford returns False</text>
+  </g>
+</svg>

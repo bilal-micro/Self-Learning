@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 430" width="1020" height="430" role="img" aria-label="Figure 9.2 BST Successor, Trailing-Pointer Insertion and 3-Case Deletion">
+  <defs>
+    <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrAm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrRd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <style>
+    .bg { fill: #f8fafc; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 12; }
+    .title { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 16px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 12.2px; font-weight: 700; fill: #1e293b; }
+    .label { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; fill: #475569; }
+    .nt { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .n-base { fill: #f1f5f9; stroke: #475569; stroke-width: 1.7; }
+    .n-root { fill: #e0f2fe; stroke: #0284c7; stroke-width: 2; }
+    .n-ok { fill: #d1fae5; stroke: #059669; stroke-width: 2.1; }
+    .n-am { fill: #fef3c7; stroke: #d97706; stroke-width: 2.1; }
+    .n-rd { fill: #fee2e2; stroke: #dc2626; stroke-width: 2.1; stroke-dasharray: 3 2; }
+    .e { stroke: #64748b; stroke-width: 1.6; fill: none; }
+    .e-climb { stroke: #d97706; stroke-width: 2.2; stroke-dasharray: 5 3; fill: none; }
+    .e-new { stroke: #059669; stroke-width: 2.3; fill: none; }
+    .e-del { stroke: #dc2626; stroke-width: 1.8; stroke-dasharray: 4 3; fill: none; }
+  </style>
+
+  <rect width="1020" height="430" class="bg"/>
+  <text x="20" y="28" class="title">Figure 9.2 — BST Successor, Trailing-Pointer Insertion &amp; Case-3 Deletion (TRANSPLANT)</text>
+  <text x="1000" y="28" text-anchor="end" class="label">Source: Algorithms Lecture 9.pdf (pp. 19–20, 31, 43–46)</text>
+
+  <!-- PANEL 1: TREE-SUCCESSOR climbing path -->
+  <rect x="16" y="44" width="318" height="368" class="panel"/>
+  <text x="30" y="68" class="subtitle">Panel A — TREE-SUCCESSOR (Case 2 Climb)</text>
+  <text x="30" y="86" class="label">No right child → climb until x is a left child</text>
+
+  <!-- Edges -->
+  <line x1="185" y1="126" x2="115" y2="176" class="e"/>
+  <line x1="185" y1="126" x2="265" y2="176" class="e"/>
+  <line x1="115" y1="176" x2="65" y2="230" class="e"/>
+  <line x1="115" y1="176" x2="165" y2="230" class="e"/>
+  <line x1="165" y1="230" x2="215" y2="286" class="e"/>
+  <line x1="215" y1="286" x2="170" y2="338" class="e"/>
+  <line x1="265" y1="176" x2="245" y2="230" class="e"/>
+  <line x1="265" y1="176" x2="295" y2="230" class="e"/>
+
+  <!-- Climb Arrows -->
+  <path d="M 200 280 Q 178 260 169 246" class="e-climb" marker-end="url(#arrAm)"/>
+  <path d="M 152 222 Q 130 206 122 192" class="e-climb" marker-end="url(#arrAm)"/>
+  <path d="M 122 162 Q 145 140 168 130" class="e-climb" marker-end="url(#arrAm)"/>
+
+  <!-- Nodes -->
+  <circle cx="185" cy="126" r="17" class="n-ok"/><text x="185" y="126" class="nt">15</text>
+  <circle cx="115" cy="176" r="16" class="n-base"/><text x="115" y="176" class="nt">6</text>
+  <circle cx="265" cy="176" r="16" class="n-base"/><text x="265" y="176" class="nt">18</text>
+  <circle cx="65" cy="230" r="15" class="n-base"/><text x="65" y="230" class="nt">3</text>
+  <circle cx="165" cy="230" r="16" class="n-base"/><text x="165" y="230" class="nt">7</text>
+  <circle cx="245" cy="230" r="14" class="n-base"/><text x="245" y="230" class="nt">17</text>
+  <circle cx="295" cy="230" r="14" class="n-base"/><text x="295" y="230" class="nt">20</text>
+  <circle cx="215" cy="286" r="17" class="n-am"/><text x="215" y="286" class="nt">13</text>
+  <circle cx="170" cy="338" r="15" class="n-root"/><text x="170" y="338" class="nt">9</text>
+
+  <!-- Direct successor note 9 -> 13 -->
+  <path d="M 183 329 L 204 301" stroke="#0284c7" stroke-width="2" stroke-dasharray="3 2" fill="none"/>
+  <rect x="30" y="362" width="290" height="38" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="42" y="378" class="label" fill="#92400e">SUCC(13): 13 → 7 → 6 → 15 (stop: 6=15.L)</text>
+  <text x="42" y="393" class="label" fill="#0369a1">SUCC(9):  9 → 13 (stop: 9=13.L)</text>
+
+  <!-- PANEL 2: TREE-INSERT(13) trailing pointer y -->
+  <rect x="350" y="44" width="318" height="368" class="panel"/>
+  <text x="364" y="68" class="subtitle">Panel B — TREE-INSERT(13) (Trailing y)</text>
+  <text x="364" y="86" class="label">Walk x to NIL while keeping y = parent(x)</text>
+
+  <line x1="508" y1="126" x2="438" y2="178" class="e"/>
+  <line x1="508" y1="126" x2="585" y2="178" class="e"/>
+  <line x1="438" y1="178" x2="395" y2="232" class="e"/>
+  <line x1="438" y1="178" x2="480" y2="232" class="e"/>
+  <line x1="585" y1="178" x2="545" y2="232" class="e"/>
+  <line x1="585" y1="178" x2="625" y2="232" class="e"/>
+  <line x1="545" y1="232" x2="515" y2="294" class="e-new" marker-end="url(#arrEm)"/>
+
+  <!-- Path highlight -->
+  <path d="M 508 144 Q 558 144 574 162" class="e-climb" marker-end="url(#arrAm)"/>
+  <path d="M 578 194 Q 560 202 553 216" class="e-climb" marker-end="url(#arrAm)"/>
+
+  <circle cx="508" cy="126" r="17" class="n-base"/><text x="508" y="126" class="nt">12</text>
+  <circle cx="438" cy="178" r="16" class="n-base"/><text x="438" y="178" class="nt">5</text>
+  <circle cx="585" cy="178" r="16" class="n-base"/><text x="585" y="178" class="nt">18</text>
+  <circle cx="395" cy="232" r="14" class="n-base"/><text x="395" y="232" class="nt">2</text>
+  <circle cx="480" cy="232" r="14" class="n-base"/><text x="480" y="232" class="nt">9</text>
+  <circle cx="545" cy="232" r="17" class="n-am"/><text x="545" y="232" class="nt">15</text>
+  <circle cx="625" cy="232" r="14" class="n-base"/><text x="625" y="232" class="nt">19</text>
+  <circle cx="510" cy="312" r="18" class="n-ok"/><text x="510" y="312" class="nt">13</text>
+
+  <text x="572" y="232" class="label" fill="#b45309" font-weight="700">y</text>
+  <text x="484" y="316" class="label" fill="#047857" font-weight="700">z</text>
+
+  <rect x="364" y="346" width="290" height="54" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="376" y="363" class="label" fill="#065f46">1. x = 12 → 18 → 15 → NIL  (y = 15)</text>
+  <text x="376" y="378" class="label" fill="#065f46">2. z.p = y (= 15)</text>
+  <text x="376" y="393" class="label" fill="#065f46">3. 13 &lt; 15 ⇒ y.left = z (= 13)  O(h)</text>
+
+  <!-- PANEL 3: Task 3 Case-3 TREE-DELETE(5) -->
+  <rect x="684" y="44" width="320" height="368" class="panel"/>
+  <text x="698" y="68" class="subtitle">Panel C — Task 3: Case-3 TREE-DELETE(5)</text>
+  <text x="698" y="86" class="label">Replace z=5 with y=6; re-link y.R (7) → 10.L</text>
+
+  <!-- Tree after deleting 13, 16, now deleting 5 -->
+  <line x1="820" y1="126" x2="758" y2="180" class="e-new"/>
+  <line x1="820" y1="126" x2="916" y2="180" class="e"/>
+  <line x1="758" y1="180" x2="716" y2="236" class="e"/>
+  <line x1="758" y1="180" x2="824" y2="236" class="e"/>
+  <line x1="824" y1="236" x2="800" y2="294" class="e"/>
+  <line x1="916" y1="180" x2="884" y2="236" class="e"/>
+  <line x1="916" y1="180" x2="956" y2="236" class="e"/>
+
+  <!-- Old y=6 location fading & splice arrow -->
+  <line x1="800" y1="294" x2="756" y2="334" class="e-del"/>
+  <path d="M 800 310 Q 828 334 868 334" class="e-new" marker-end="url(#arrEm)"/>
+  <circle cx="886" cy="334" r="15" class="n-ok"/><text x="886" y="334" class="nt">7</text>
+
+  <!-- Nodes -->
+  <circle cx="820" cy="126" r="17" class="n-base"/><text x="820" y="126" class="nt">15</text>
+  <circle cx="758" cy="180" r="18" class="n-ok"/><text x="758" y="180" class="nt">6</text>
+  <circle cx="916" cy="180" r="16" class="n-base"/><text x="916" y="180" class="nt">20</text>
+  <circle cx="716" cy="236" r="15" class="n-base"/><text x="716" y="236" class="nt">3</text>
+  <circle cx="824" cy="236" r="16" class="n-base"/><text x="824" y="236" class="nt">12</text>
+  <circle cx="884" cy="236" r="14" class="n-base"/><text x="884" y="236" class="nt">18</text>
+  <circle cx="956" cy="236" r="14" class="n-base"/><text x="956" y="236" class="nt">23</text>
+  <circle cx="800" cy="294" r="16" class="n-am"/><text x="800" y="294" class="nt">10</text>
+  <circle cx="744" cy="338" r="14" class="n-rd"/><text x="744" y="338" class="nt" fill="#b91c1c">6</text>
+
+  <text x="734" y="164" class="label" fill="#047857" font-weight="700">y→z</text>
+  <text x="718" y="340" class="label" fill="#b91c1c">old</text>
+  <text x="910" y="338" class="label" fill="#047857">10.L=7</text>
+
+  <rect x="698" y="362" width="292" height="38" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="708" y="378" class="label" fill="#065f46">TRANSPLANT(6, 7) → 10.left = 7 (no orphan!)</text>
+  <text x="708" y="393" class="label" fill="#065f46">TRANSPLANT(5, 6) → 15.left = 6, 6.L=3, 6.R=12</text>
+</svg>

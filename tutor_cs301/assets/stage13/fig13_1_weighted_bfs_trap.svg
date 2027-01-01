@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420" role="img" aria-labelledby="fig131-t fig131-d" direction="ltr">
+  <title id="fig131-t">Figure 13.1 — Edge-Subdivision BFS &amp; Why Weight-Dependent Runtime Fails</title>
+  <desc id="fig131-d">Two-panel SVG reproducing Section 6,7.pdf Slides 24 and 27–31: left shows 5-node graph {A..E} subdivided into yellow dummy unit nodes finding A-C-B-D weight 4; right shows triangle {A,B,C} with weights 100, 50, 200 and red BFS frontier wasting 100 levels before reaching B.</desc>
+  <defs>
+    <linearGradient id="bg71s" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1222"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <marker id="arr71s-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="420" rx="16" fill="url(#bg71s)" stroke="#25344f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="28" y="30" fill="#f59e0b" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.8">FIGURE 13.1  •  WHY WEIGHTED BFS FAILS (PSEUDO-POLYNOMIAL SUBDIVISION)</text>
+  <text x="28" y="56" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20.5" font-weight="700">Edge-Subdivision BFS &amp; The 100-Level Empty Frontier Trap</text>
+  <text x="952" y="52" text-anchor="end" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5">Source: Section 6,7.pdf, pp. 24, 27–31</text>
+
+  <!-- LEFT PANEL: 5-node {A..E} subdivided into yellow dummy unit nodes (Slide 24) -->
+  <g transform="translate(26, 76)">
+    <rect x="0" y="0" width="462" height="316" rx="12" fill="#080e1a" stroke="#2dd4bf" stroke-opacity="0.4" stroke-width="1.4"/>
+    <text x="16" y="25" fill="#2dd4bf" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">(a) Slide 24: Subdivide Weight w into w Unit Edges (9 Dummy Nodes)</text>
+
+    <!-- Original mini-graph -->
+    <text x="92" y="49" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700">ORIGINAL WEIGHTED</text>
+    <g stroke="#64748b" stroke-width="2">
+      <line x1="30" y1="145" x2="88" y2="85"/>
+      <line x1="30" y1="145" x2="88" y2="205"/>
+      <line x1="88" y1="85" x2="88" y2="205"/>
+      <line x1="88" y1="85" x2="162" y2="85"/>
+      <line x1="88" y1="85" x2="162" y2="205"/>
+      <line x1="88" y1="205" x2="162" y2="205"/>
+      <line x1="162" y1="85" x2="162" y2="205"/>
+    </g>
+    <!-- Weights on original -->
+    <text x="50" y="109" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="800">3</text>
+    <text x="50" y="187" fill="#2dd4bf" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="800">1</text>
+    <text x="77" y="149" fill="#2dd4bf" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="800">1</text>
+    <text x="125" y="77" fill="#2dd4bf" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="800">2</text>
+    <text x="128" y="143" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="800">3</text>
+    <text x="125" y="221" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="800">4</text>
+    <text x="172" y="149" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="800">2</text>
+
+    <!-- Original nodes -->
+    <g font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="800" text-anchor="middle">
+      <circle cx="30" cy="145" r="15" fill="#13293d" stroke="#2dd4bf" stroke-width="2"/><text x="30" y="149" fill="#f8fafc">A</text>
+      <circle cx="88" cy="85" r="15" fill="#13293d" stroke="#64748b" stroke-width="2"/><text x="88" y="89" fill="#f8fafc">B</text>
+      <circle cx="88" cy="205" r="15" fill="#13293d" stroke="#64748b" stroke-width="2"/><text x="88" y="209" fill="#f8fafc">C</text>
+      <circle cx="162" cy="85" r="15" fill="#13293d" stroke="#22c55e" stroke-width="2"/><text x="162" y="89" fill="#f8fafc">D</text>
+      <circle cx="162" cy="205" r="15" fill="#13293d" stroke="#64748b" stroke-width="2"/><text x="162" y="209" fill="#f8fafc">E</text>
+    </g>
+
+    <!-- Arrow between original and subdivided -->
+    <line x1="188" y1="145" x2="218" y2="145" stroke="#f43f5e" stroke-width="4" marker-end="url(#arr71s-red)"/>
+
+    <!-- Subdivided Graph -->
+    <text x="336" y="49" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700">SUBDIVIDED (UNIT EDGES)</text>
+    <!-- Non-shortest edges -->
+    <g stroke="#64748b" stroke-width="2">
+      <line x1="242" y1="145" x2="310" y2="85"/>
+      <line x1="310" y1="85" x2="416" y2="205"/>
+      <line x1="310" y1="205" x2="416" y2="205"/>
+      <line x1="416" y1="85" x2="416" y2="205"/>
+    </g>
+    <!-- Highlighted shortest path A -> C -> B -> D (weight 4) -->
+    <g stroke="#22c55e" stroke-width="3.2">
+      <line x1="242" y1="145" x2="310" y2="205"/>
+      <line x1="310" y1="205" x2="310" y2="85"/>
+      <line x1="310" y1="85" x2="416" y2="85"/>
+    </g>
+
+    <!-- Yellow dummy nodes -->
+    <g fill="#facc15" stroke="#0f172a" stroke-width="1.5">
+      <!-- A-B (w=3 -> 2 dummies) -->
+      <circle cx="265" cy="125" r="7"/>
+      <circle cx="287" cy="105" r="7"/>
+      <!-- B-D (w=2 -> 1 dummy, on shortest path) -->
+      <circle cx="363" cy="85" r="7.5" fill="#facc15" stroke="#22c55e" stroke-width="2"/>
+      <!-- B-E (w=3 -> 2 dummies) -->
+      <circle cx="345" cy="125" r="7"/>
+      <circle cx="381" cy="165" r="7"/>
+      <!-- C-E (w=4 -> 3 dummies) -->
+      <circle cx="337" cy="205" r="7"/>
+      <circle cx="363" cy="205" r="7"/>
+      <circle cx="389" cy="205" r="7"/>
+      <!-- D-E (w=2 -> 1 dummy) -->
+      <circle cx="416" cy="145" r="7"/>
+    </g>
+
+    <!-- Real nodes -->
+    <g font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="800" text-anchor="middle">
+      <circle cx="242" cy="145" r="15" fill="#13293d" stroke="#22c55e" stroke-width="2.4"/><text x="242" y="149" fill="#f8fafc">A</text>
+      <circle cx="310" cy="85" r="15" fill="#13293d" stroke="#22c55e" stroke-width="2.4"/><text x="310" y="89" fill="#f8fafc">B</text>
+      <circle cx="310" cy="205" r="15" fill="#13293d" stroke="#22c55e" stroke-width="2.4"/><text x="310" y="209" fill="#f8fafc">C</text>
+      <circle cx="416" cy="85" r="15" fill="#0d2a1b" stroke="#22c55e" stroke-width="2.6"/><text x="416" y="89" fill="#86efac">D</text>
+      <circle cx="416" cy="205" r="15" fill="#13293d" stroke="#64748b" stroke-width="2"/><text x="416" y="209" fill="#f8fafc">E</text>
+    </g>
+
+    <!-- Summary box -->
+    <rect x="16" y="242" width="430" height="58" rx="8" fill="#0f1e2e" stroke="#2dd4bf" stroke-opacity="0.35"/>
+    <text x="28" y="264" fill="#86efac" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700">✓ Small weights work: BFS finds A → C → B → D = 1+1+2 = 4</text>
+    <text x="28" y="284" fill="#cbd5e1" font-family="ui-monospace, Menlo, monospace" font-size="10.8">Total vertices = 5 real + 9 yellow dummy = 14 (cost depends on Σw!)</text>
+  </g>
+
+  <!-- RIGHT PANEL: 3-node triangle {A, B, C} with weights 100, 50, 200 (Slides 27–31) -->
+  <g transform="translate(504, 76)">
+    <rect x="0" y="0" width="450" height="316" rx="12" fill="#080e1a" stroke="#f43f5e" stroke-opacity="0.55" stroke-width="1.4"/>
+    <text x="16" y="25" fill="#fda4af" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">(b) Slides 27–31: Triangle Scaled to (100, 50, 200) → Disaster!</text>
+
+    <!-- Tiny left comparison triangle (2, 1, 4) -->
+    <text x="64" y="49" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700">TINY (2, 1, 4)</text>
+    <g stroke="#64748b" stroke-width="1.8">
+      <line x1="28" y1="138" x2="88" y2="88"/>
+      <line x1="88" y1="88" x2="88" y2="188"/>
+      <line x1="28" y1="138" x2="88" y2="188"/>
+    </g>
+    <text x="48" y="106" fill="#cbd5e1" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700">2</text>
+    <text x="95" y="142" fill="#cbd5e1" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700">1</text>
+    <text x="48" y="176" fill="#cbd5e1" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700">4</text>
+    <g font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="800" text-anchor="middle">
+      <circle cx="28" cy="138" r="12" fill="#13293d" stroke="#2dd4bf" stroke-width="1.8"/><text x="28" y="142" fill="#f8fafc">A</text>
+      <circle cx="88" cy="88" r="12" fill="#13293d" stroke="#64748b" stroke-width="1.8"/><text x="88" y="92" fill="#f8fafc">B</text>
+      <circle cx="88" cy="188" r="12" fill="#13293d" stroke="#64748b" stroke-width="1.8"/><text x="88" y="192" fill="#f8fafc">C</text>
+    </g>
+
+    <!-- Red scaling arrow -->
+    <line x1="112" y1="138" x2="140" y2="138" stroke="#f43f5e" stroke-width="3.6" marker-end="url(#arr71s-red)"/>
+    <text x="125" y="124" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="800">×50</text>
+
+    <!-- Large subdivided triangle (100, 50, 200) -->
+    <text x="292" y="49" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700">SUBDIVIDED (347 DUMMY NODES!)</text>
+
+    <!-- Solid end segments + dashed middle segments -->
+    <line x1="168" y1="138" x2="232" y2="112" stroke="#64748b" stroke-width="2"/>
+    <line x1="232" y1="112" x2="312" y2="80" stroke="#64748b" stroke-width="2" stroke-dasharray="5 5"/>
+    <line x1="312" y1="80" x2="352" y2="64" stroke="#64748b" stroke-width="2"/>
+
+    <line x1="352" y1="64" x2="368" y2="104" stroke="#64748b" stroke-width="2"/>
+    <line x1="368" y1="104" x2="394" y2="168" stroke="#64748b" stroke-width="2" stroke-dasharray="5 5"/>
+    <line x1="394" y1="168" x2="408" y2="202" stroke="#64748b" stroke-width="2"/>
+
+    <line x1="168" y1="138" x2="256" y2="162" stroke="#64748b" stroke-width="2"/>
+    <line x1="256" y1="162" x2="348" y2="186" stroke="#64748b" stroke-width="2" stroke-dasharray="5 5"/>
+    <line x1="348" y1="186" x2="408" y2="202" stroke="#64748b" stroke-width="2"/>
+
+    <!-- Weight labels -->
+    <text x="255" y="84" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="800">A–B: 100 (99 dummy)</text>
+    <text x="394" y="130" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="800" text-anchor="middle">B–C: 50</text>
+    <text x="394" y="143" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="9" text-anchor="middle">(49 dummy)</text>
+    <text x="275" y="210" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="800" text-anchor="middle">A–C: 200 (199 dummy)</text>
+
+    <!-- Sample yellow dummy nodes -->
+    <g fill="#facc15" stroke="#0f172a" stroke-width="1.3">
+      <circle cx="192" cy="128" r="5.5"/><circle cx="212" cy="120" r="5.5"/><circle cx="232" cy="112" r="5.5"/>
+      <circle cx="315" cy="79" r="5.5"/><circle cx="333" cy="71" r="5.5"/>
+      <circle cx="362" cy="89" r="5.5"/><circle cx="395" cy="171" r="5.5"/>
+      <circle cx="194" cy="145" r="5.5"/><circle cx="215" cy="151" r="5.5"/><circle cx="236" cy="157" r="5.5"/>
+      <circle cx="256" cy="162" r="5.5"/><circle cx="352" cy="187" r="5.5"/><circle cx="378" cy="194" r="5.5"/>
+    </g>
+
+    <!-- Red expanding BFS frontier waves (Slide 29–31!) -->
+    <g fill="none" stroke="#f43f5e" stroke-linecap="round">
+      <path d="M 190 92 Q 212 138 190 184" stroke-width="1.8" stroke-opacity="0.45"/>
+      <path d="M 212 84 Q 238 138 212 192" stroke-width="2" stroke-opacity="0.65"/>
+      <path d="M 234 76 Q 268 138 234 200" stroke-width="2.4" stroke-opacity="0.82"/>
+      <path d="M 258 68 Q 300 138 258 208" stroke-width="3.2"/>
+    </g>
+    <rect x="195" y="192" width="110" height="19" rx="5" fill="#4c0519" stroke="#f43f5e" stroke-width="1"/>
+    <text x="250" y="205" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="800">BFS wave 1..100!</text>
+
+    <!-- Real nodes A, B, C -->
+    <g font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="800" text-anchor="middle">
+      <circle cx="168" cy="138" r="16" fill="#13293d" stroke="#2dd4bf" stroke-width="2.4"/><text x="168" y="143" fill="#f8fafc">A</text>
+      <circle cx="352" cy="64" r="16" fill="#13293d" stroke="#64748b" stroke-width="2.4"/><text x="352" y="69" fill="#f8fafc">B</text>
+      <circle cx="408" cy="202" r="16" fill="#13293d" stroke="#64748b" stroke-width="2.4"/><text x="408" y="207" fill="#f8fafc">C</text>
+    </g>
+
+    <!-- Warning callout (Slide 31 quote) -->
+    <rect x="16" y="242" width="418" height="58" rx="8" fill="#2d0a16" stroke="#f43f5e" stroke-opacity="0.6"/>
+    <text x="28" y="264" fill="#fda4af" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700">✗ "Nothing changes until we expand 100 empty levels!"</text>
+    <text x="28" y="284" fill="#fecdd3" font-family="ui-monospace, Menlo, monospace" font-size="10.6">Dummy nodes = 3.5W − 3 → O(Σw) OOM on real networks (Dijkstra: 3 pops!)</text>
+  </g>
+</svg>

@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="1120" height="650" role="img" aria-labelledby="fig1-2-title fig1-2-desc">
+  <title id="fig1-2-title">Figure 1.2 — Sorting Taxonomy &amp; Exact Frequency Count Derivations</title>
+  <desc id="fig1-2-desc">Two-panel diagram combining Internal vs. External Sorting taxonomy (Lecture 1, Slide 27) and exact Frequency Count F(n) and Space S(n) tables for Swap, Sum, Add_matrix, and Multiply_matrix (Algo1.pdf, pp. 5-8).</desc>
+  <defs>
+    <filter id="shadow2" x="-3%" y="-5%" width="106%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="650" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1072" height="58" rx="10" fill="#0f172a"/>
+  <text x="44" y="46" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" fill="#34d399">CS301 • FIGURE 1.2</text>
+  <text x="215" y="46" font-family="system-ui, Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Sorting Taxonomy &amp; Exact Frequency Count Derivations</text>
+  <text x="44" y="66" font-family="system-ui, Segoe UI, sans-serif" font-size="11.5" fill="#cbd5e1">Sources: CS301 Lecture 1 p. 27 (prompt-specified; local PDF missing) • Algo1.pdf pp. 5–8 (verified locally)</text>
+
+  <!-- PANEL 1: Sorting Taxonomy -->
+  <rect x="24" y="96" width="1072" height="214" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#shadow2)"/>
+  <text x="44" y="122" font-family="system-ui, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Panel A — Internal vs. External Sorting Taxonomy (Lecture 1, Slide 27*)</text>
+
+  <!-- Root -->
+  <rect x="460" y="132" width="200" height="36" rx="8" fill="#0f172a"/>
+  <text x="560" y="154.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Sorting Algorithms</text>
+
+  <!-- Branches -->
+  <path d="M 520 168 L 520 184 L 290 184 L 290 198" fill="none" stroke="#059669" stroke-width="2.2"/>
+  <path d="M 600 168 L 600 184 L 830 184 L 830 198" fill="none" stroke="#d97706" stroke-width="2.2"/>
+
+  <!-- Internal Sorting Card -->
+  <rect x="44" y="198" width="492" height="94" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="64" y="222" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#065f46">Internal Sorting (Main Memory / RAM)</text>
+  <text x="518" y="222" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" fill="#059669">Dataset fits in RAM</text>
+
+  <rect x="62" y="236" width="142" height="44" rx="7" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <text x="133" y="254" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Insertion</text>
+  <text x="133" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#475569">Insertion, Shell</text>
+
+  <rect x="219" y="236" width="142" height="44" rx="7" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <text x="290" y="254" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Selection</text>
+  <text x="290" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#475569">Selection, Heap Sort</text>
+
+  <rect x="376" y="236" width="142" height="44" rx="7" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <text x="447" y="254" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Exchange</text>
+  <text x="447" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#475569">Bubble, Quick Sort</text>
+
+  <!-- External Sorting Card -->
+  <rect x="584" y="198" width="492" height="94" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="604" y="222" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#92400e">External Sorting (Secondary Storage / Disk)</text>
+  <text x="1058" y="222" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" fill="#d97706">Exceeds RAM</text>
+
+  <rect x="602" y="236" width="106" height="44" rx="7" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="655" y="254" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Natural</text>
+  <text x="655" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#475569">Natural Merge</text>
+
+  <rect x="719" y="236" width="106" height="44" rx="7" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="772" y="254" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Merge</text>
+  <text x="772" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#475569">Merge Sort</text>
+
+  <rect x="836" y="236" width="106" height="44" rx="7" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="889" y="254" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Multi-way</text>
+  <text x="889" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#475569">k-way Merge</text>
+
+  <rect x="953" y="236" width="106" height="44" rx="7" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="1006" y="254" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Balanced</text>
+  <text x="1006" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#475569">Balanced Merge</text>
+
+  <!-- PANEL 2: Exact Frequency Count Tables (Algo1.pdf pp. 5-8) -->
+  <rect x="24" y="328" width="1072" height="272" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#shadow2)"/>
+  <text x="44" y="354" font-family="system-ui, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Panel B — Exact Frequency Count F(n) &amp; Space S(n) Derivations (Algo1.pdf, pp. 5–8 — Verified)</text>
+  <text x="1076" y="354" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#059669">Rule: x = 2*3 - (y+2) counts as 1 (NOT 4)</text>
+
+  <!-- Card 1: Swap (p.5) -->
+  <g transform="translate(44,372)">
+    <rect width="246" height="210" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect width="246" height="32" rx="10" fill="#0f172a"/>
+    <rect y="20" width="246" height="12" fill="#0f172a"/>
+    <text x="14" y="21" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#34d399">1. Swap(a, b)</text>
+    <text x="232" y="21" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#cbd5e1">p. 5</text>
+
+    <text x="14" y="58" font-family="ui-monospace, monospace" font-size="11" fill="#0f172a">temp = a;</text>
+    <text x="232" y="58" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#059669">1</text>
+    <line x1="14" y1="68" x2="232" y2="68" stroke="#e2e8f0"/>
+
+    <text x="14" y="86" font-family="ui-monospace, monospace" font-size="11" fill="#0f172a">a = b;</text>
+    <text x="232" y="86" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#059669">1</text>
+    <line x1="14" y1="96" x2="232" y2="96" stroke="#e2e8f0"/>
+
+    <text x="14" y="114" font-family="ui-monospace, monospace" font-size="11" fill="#0f172a">b = temp;</text>
+    <text x="232" y="114" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#059669">1</text>
+
+    <rect x="12" y="132" width="222" height="64" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+    <text x="22" y="152" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#065f46">F(n) = 3      → O(1)</text>
+    <text x="22" y="172" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#0f172a">S(n) = 3      → O(1)</text>
+    <text x="22" y="188" font-family="ui-monospace, monospace" font-size="9.5" fill="#475569">vars: a, b, temp (1 each)</text>
+  </g>
+
+  <!-- Card 2: Sum (p.6) -->
+  <g transform="translate(306,372)">
+    <rect width="246" height="210" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect width="246" height="32" rx="10" fill="#0f172a"/>
+    <rect y="20" width="246" height="12" fill="#0f172a"/>
+    <text x="14" y="21" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#34d399">2. Sum(arr, n)</text>
+    <text x="232" y="21" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#cbd5e1">p. 6</text>
+
+    <text x="14" y="54" font-family="ui-monospace, monospace" font-size="10.5" fill="#0f172a">s = 0;</text>
+    <text x="232" y="54" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#059669">1</text>
+    <line x1="14" y1="62" x2="232" y2="62" stroke="#e2e8f0"/>
+
+    <text x="14" y="78" font-family="ui-monospace, monospace" font-size="10.5" fill="#0f172a">for(i=0; i&lt;n; i++)</text>
+    <text x="232" y="78" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#059669">n+1</text>
+    <line x1="14" y1="86" x2="232" y2="86" stroke="#e2e8f0"/>
+
+    <text x="20" y="102" font-family="ui-monospace, monospace" font-size="10.5" fill="#0f172a">s = s + arr[i];</text>
+    <text x="232" y="102" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#059669">n</text>
+    <line x1="14" y1="110" x2="232" y2="110" stroke="#e2e8f0"/>
+
+    <text x="14" y="124" font-family="ui-monospace, monospace" font-size="10.5" fill="#0f172a">return s;</text>
+    <text x="232" y="124" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#059669">1</text>
+
+    <rect x="12" y="132" width="222" height="64" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+    <text x="22" y="152" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#065f46">F(n) = 2n + 3   → O(n)</text>
+    <text x="22" y="172" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#0f172a">S(n) = n + 3    → O(n)</text>
+    <text x="22" y="188" font-family="ui-monospace, monospace" font-size="9.5" fill="#475569">arr=n, n=1, s=1, i=1</text>
+  </g>
+
+  <!-- Card 3: Add_matrix (p.7) -->
+  <g transform="translate(568,372)">
+    <rect width="246" height="210" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect width="246" height="32" rx="10" fill="#0f172a"/>
+    <rect y="20" width="246" height="12" fill="#0f172a"/>
+    <text x="14" y="21" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#34d399">3. Add_matrix(A,B,n)</text>
+    <text x="232" y="21" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#cbd5e1">p. 7</text>
+
+    <text x="14" y="56" font-family="ui-monospace, monospace" font-size="10.2" fill="#0f172a">for(r=0; r&lt;n; r++)</text>
+    <text x="232" y="56" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#059669">n+1</text>
+    <line x1="14" y1="66" x2="232" y2="66" stroke="#e2e8f0"/>
+
+    <text x="18" y="84" font-family="ui-monospace, monospace" font-size="10.2" fill="#0f172a">for(c=0; c&lt;n; c++)</text>
+    <text x="232" y="84" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#059669">n²+n</text>
+    <line x1="14" y1="94" x2="232" y2="94" stroke="#e2e8f0"/>
+
+    <text x="22" y="112" font-family="ui-monospace, monospace" font-size="9.5" fill="#0f172a">Res[r,c]=A[r,c]+B[r,c]</text>
+    <text x="232" y="112" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#059669">n²</text>
+
+    <rect x="12" y="132" width="222" height="64" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+    <text x="22" y="152" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#065f46">F(n)=2n²+2n+1 → O(n²)</text>
+    <text x="22" y="172" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0f172a">S(n)=3n²+3    → O(n²)</text>
+    <text x="22" y="188" font-family="ui-monospace, monospace" font-size="9.3" fill="#475569">A,B,Res (3n²) + n,r,c (3)</text>
+  </g>
+
+  <!-- Card 4: Multiply_matrix (p.8) -->
+  <g transform="translate(830,372)">
+    <rect width="246" height="210" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect width="246" height="32" rx="10" fill="#0f172a"/>
+    <rect y="20" width="246" height="12" fill="#0f172a"/>
+    <text x="14" y="21" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#34d399">4. Multiply_matrix</text>
+    <text x="232" y="21" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#cbd5e1">p. 8</text>
+
+    <text x="12" y="50" font-family="ui-monospace, monospace" font-size="9.8" fill="#0f172a">for(i=0; i&lt;n; i++)</text>
+    <text x="234" y="50" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#059669">n+1</text>
+
+    <text x="16" y="68" font-family="ui-monospace, monospace" font-size="9.8" fill="#0f172a">for(j=0; j&lt;n; j++)</text>
+    <text x="234" y="68" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#059669">n²+n</text>
+
+    <text x="20" y="86" font-family="ui-monospace, monospace" font-size="9.8" fill="#0f172a">Res[i,j] = 0;</text>
+    <text x="234" y="86" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#059669">n²</text>
+
+    <text x="20" y="104" font-family="ui-monospace, monospace" font-size="9.8" fill="#0f172a">for(k=0; k&lt;n; k++)</text>
+    <text x="234" y="104" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#059669">n³+n²</text>
+
+    <text x="24" y="122" font-family="ui-monospace, monospace" font-size="9.3" fill="#0f172a">Res[i,j]+=A[i,k]*B[k,j]</text>
+    <text x="234" y="122" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#059669">n³</text>
+
+    <rect x="12" y="132" width="222" height="64" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+    <text x="18" y="152" font-family="ui-monospace, monospace" font-size="10.2" font-weight="700" fill="#065f46">F(n)=2n³+3n²+2n+1 → O(n³)</text>
+    <text x="18" y="172" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0f172a">S(n)=3n²+4        → O(n²)</text>
+    <text x="18" y="188" font-family="ui-monospace, monospace" font-size="9.2" fill="#475569">A,B,Res (3n²) + n,i,j,k (4)</text>
+  </g>
+
+  <!-- Caption -->
+  <text x="44" y="626" font-family="system-ui, Segoe UI, sans-serif" font-size="11.5" fill="#475569">Figure 1.2 — Sorting Taxonomy &amp; Exact Frequency Count Derivations (Sources: Lecture 1, p. 27*; Algo1.pdf, pp. 5–8).</text>
+  <text x="1076" y="626" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" fill="#d97706">*Local Lecture 1 PDF missing; Algo1.pdf counts are verified line-by-line.</text>
+</svg>

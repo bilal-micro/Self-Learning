@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 490" role="img" aria-label="Figure 11.1 Activity Selection Exchange Proof and Paradigm Comparison">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 12; }
+      .title { font-family: system-ui, -apple-system, sans-serif; font-size: 16px; font-weight: 800; fill: #0f172a; }
+      .sub { font-family: system-ui, -apple-system, sans-serif; font-size: 12px; font-weight: 600; fill: #475569; }
+      .lbl { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 700; fill: #0f172a; }
+      .sm { font-family: system-ui, -apple-system, sans-serif; font-size: 10.5px; fill: #334155; }
+      .mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; fill: #0f172a; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 3,3; }
+      .bar-other { fill: #cbd5e1; stroke: #64748b; stroke-width: 1.2; rx: 5; }
+      .bar-opt { fill: #10b981; stroke: #047857; stroke-width: 1.5; rx: 5; }
+      .bar-alt { fill: #f59e0b; stroke: #b45309; stroke-width: 1.5; rx: 5; stroke-dasharray: 4,2; }
+      .bar-text-w { font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 700; fill: #ffffff; }
+      .bar-text-d { font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 700; fill: #1e293b; }
+      .th { fill: #0f172a; }
+      .th-txt { font-family: system-ui, sans-serif; font-size: 11px; font-weight: 700; fill: #ffffff; }
+      .cell { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; }
+      .cell-alt { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; }
+      .pill { fill: #ecfdf5; stroke: #6ee7b7; stroke-width: 1; rx: 6; }
+      .pill-txt { font-family: system-ui, sans-serif; font-size: 10px; font-weight: 700; fill: #065f46; }
+    </style>
+    <marker id="arr-g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#059669" />
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1120" height="490" />
+  <text class="title" x="24" y="30">Figure 11.1 — Activity Selection Exchange Proof &amp; Paradigm Comparison</text>
+  <text class="sub" x="24" y="50">Source: Algorithms Lecture 8.pdf, pp. 16, 18, 23–24 (CS301 • CLRS Ch. 16)</text>
+
+  <!-- LEFT PANEL: Timeline & Exchange Proof -->
+  <rect class="panel" x="20" y="66" width="560" height="398" />
+  <text class="title" x="38" y="92" font-size="14">Panel A: Activities A1..A8 Timeline &amp; Exchange Argument (S' → S)</text>
+  <text class="sub" x="38" y="111">S = [1, 2, 7, 5, 10, 16, 21, 23]   |   E = [4, 9, 15, 8, 18, 17, 27, 30]</text>
+
+  <!-- Time Axis Grid (0..30 mapped to x=96..546, 15px per unit) -->
+  <g>
+    <line class="grid" x1="96" y1="126" x2="96" y2="372" /><text class="mono" x="92" y="388">0</text>
+    <line class="grid" x1="171" y1="126" x2="171" y2="372" /><text class="mono" x="167" y="388">5</text>
+    <line class="grid" x1="246" y1="126" x2="246" y2="372" /><text class="mono" x="239" y="388">10</text>
+    <line class="grid" x1="321" y1="126" x2="321" y2="372" /><text class="mono" x="314" y="388">15</text>
+    <line class="grid" x1="396" y1="126" x2="396" y2="372" /><text class="mono" x="389" y="388">20</text>
+    <line class="grid" x1="471" y1="126" x2="471" y2="372" /><text class="mono" x="464" y="388">25</text>
+    <line class="grid" x1="546" y1="126" x2="546" y2="372" /><text class="mono" x="539" y="388">30</text>
+  </g>
+
+  <!-- Rows (sorted by finish time E_i: A1, A4, A2, A3, A6, A5, A7, A8) -->
+  <!-- A1 [1,4] -->
+  <text class="lbl" x="38" y="150">A1 [1,4]</text>
+  <rect class="bar-opt" x="111" y="135" width="45" height="22" />
+  <text class="bar-text-w" x="125" y="150">A1</text>
+
+  <!-- A4 [5,8] -->
+  <text class="lbl" x="38" y="179">A4 [5,8]</text>
+  <rect class="bar-opt" x="171" y="164" width="45" height="22" />
+  <text class="bar-text-w" x="185" y="179">A4</text>
+
+  <!-- A2 [2,9] -->
+  <text class="lbl" x="38" y="208">A2 [2,9]</text>
+  <rect class="bar-other" x="126" y="193" width="105" height="22" />
+  <text class="bar-text-d" x="170" y="208">A2</text>
+
+  <!-- A3 [7,15] -->
+  <text class="lbl" x="38" y="237">A3 [7,15]</text>
+  <rect class="bar-other" x="201" y="222" width="120" height="22" />
+  <text class="bar-text-d" x="252" y="237">A3</text>
+
+  <!-- A6 [16,17] -->
+  <text class="lbl" x="38" y="266">A6 [16,17]</text>
+  <rect class="bar-opt" x="336" y="251" width="18" height="22" />
+  <text class="mono" x="359" y="266" font-weight="700" fill="#047857">A6 (E=17)</text>
+
+  <!-- A5 [10,18] -->
+  <text class="lbl" x="38" y="295">A5 [10,18]</text>
+  <rect class="bar-alt" x="246" y="280" width="120" height="22" />
+  <text class="bar-text-d" x="278" y="295">A5 (in S')</text>
+
+  <!-- Exchange arrow A5 -> A6 -->
+  <path d="M 306 280 C 315 268, 326 266, 333 263" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-g)" />
+
+  <!-- A7 [21,27] -->
+  <text class="lbl" x="38" y="324">A7 [21,27]</text>
+  <rect class="bar-opt" x="411" y="309" width="90" height="22" />
+  <text class="bar-text-w" x="448" y="324">A7</text>
+
+  <!-- A8 [23,30] -->
+  <text class="lbl" x="38" y="353">A8 [23,30]</text>
+  <rect class="bar-alt" x="441" y="338" width="105" height="22" />
+  <text class="bar-text-d" x="466" y="353">A8 (in S')</text>
+
+  <!-- Exchange arrow A8 -> A7 -->
+  <path d="M 493 338 C 482 329, 474 328, 466 326" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-g)" />
+
+  <!-- Legend & Proof Summary -->
+  <rect x="38" y="400" width="16" height="12" rx="3" fill="#10b981" stroke="#047857" />
+  <text class="sm" x="60" y="410">Greedy Optimal S = {A1, A4, A6, A7} (|S| = 4)</text>
+  <rect x="308" y="400" width="16" height="12" rx="3" fill="#f59e0b" stroke="#b45309" stroke-dasharray="3,2" />
+  <text class="sm" x="330" y="410">Other Optimal S' = {A1, A4, A5, A8}</text>
+
+  <rect x="38" y="421" width="524" height="32" rx="7" fill="#ecfdf5" stroke="#a7f3d0" />
+  <text class="sm" x="50" y="441" font-weight="700" fill="#065f46">Exchange Invariant: E(A6)=17 &lt; E(A5)=18 and E(A7)=27 &lt; E(A8)=30 ⇒ replacing keeps S valid with |S| = |S'|.</text>
+
+  <!-- RIGHT PANEL: Paradigm Comparison Table + Real-World Apps -->
+  <rect class="panel" x="598" y="66" width="502" height="398" />
+  <text class="title" x="616" y="92" font-size="14">Panel B: Greedy vs. D&amp;C vs. Dynamic Programming</text>
+  <text class="sub" x="616" y="111">Lecture 8 Slide 23–24 Comparison &amp; Real-World Internet Applications</text>
+
+  <!-- Comparison Table -->
+  <g transform="translate(616, 128)">
+    <rect class="th" x="0" y="0" width="112" height="30" />
+    <rect class="th" x="112" y="0" width="118" height="30" />
+    <rect class="th" x="230" y="0" width="118" height="30" />
+    <rect class="th" x="348" y="0" width="118" height="30" />
+    <text class="th-txt" x="10" y="19">Criterion</text>
+    <text class="th-txt" x="122" y="19">Greedy</text>
+    <text class="th-txt" x="240" y="19">Divide &amp; Conquer</text>
+    <text class="th-txt" x="358" y="19">Dynamic Prog.</text>
+
+    <!-- Row 1 -->
+    <rect class="cell" x="0" y="30" width="112" height="44" />
+    <rect class="cell" x="112" y="30" width="118" height="44" />
+    <rect class="cell" x="230" y="30" width="118" height="44" />
+    <rect class="cell" x="348" y="30" width="118" height="44" />
+    <text class="lbl" x="8" y="55">Decision Rule</text>
+    <text class="sm" x="120" y="49">Best local choice</text>
+    <text class="sm" x="120" y="64">now (commit)</text>
+    <text class="sm" x="238" y="49">Split into disjoint</text>
+    <text class="sm" x="238" y="64">subproblems</text>
+    <text class="sm" x="356" y="49">Evaluate all &amp;</text>
+    <text class="sm" x="356" y="64">store subresults</text>
+
+    <!-- Row 2 -->
+    <rect class="cell-alt" x="0" y="74" width="112" height="40" />
+    <rect class="cell-alt" x="112" y="74" width="118" height="40" />
+    <rect class="cell-alt" x="230" y="74" width="118" height="40" />
+    <rect class="cell-alt" x="348" y="74" width="118" height="40" />
+    <text class="lbl" x="8" y="98">Revisit Choice?</text>
+    <text class="sm" x="120" y="98">Never (one pass)</text>
+    <text class="sm" x="238" y="98">Combine all parts</text>
+    <text class="sm" x="356" y="98">Yes (DP table)</text>
+
+    <!-- Row 3 -->
+    <rect class="cell" x="0" y="114" width="112" height="42" />
+    <rect class="cell" x="112" y="114" width="118" height="42" />
+    <rect class="cell" x="230" y="114" width="118" height="42" />
+    <rect class="cell" x="348" y="114" width="118" height="42" />
+    <text class="lbl" x="8" y="139">Subproblems</text>
+    <text class="sm" x="120" y="133">Single remaining</text>
+    <text class="sm" x="120" y="147">subproblem</text>
+    <text class="sm" x="238" y="133">Independent</text>
+    <text class="sm" x="238" y="147">(no overlap)</text>
+    <text class="sm" x="356" y="133">Overlapping</text>
+    <text class="sm" x="356" y="147">(memoized)</text>
+
+    <!-- Row 4 -->
+    <rect class="cell-alt" x="0" y="156" width="112" height="42" />
+    <rect class="cell-alt" x="112" y="156" width="118" height="42" />
+    <rect class="cell-alt" x="230" y="156" width="118" height="42" />
+    <rect class="cell-alt" x="348" y="156" width="118" height="42" />
+    <text class="lbl" x="8" y="181">Optimality</text>
+    <text class="sm" x="120" y="175" fill="#b45309" font-weight="700">Needs proof</text>
+    <text class="sm" x="120" y="189">(GCP + OS)</text>
+    <text class="sm" x="238" y="175">Exact combine</text>
+    <text class="sm" x="238" y="189">invariant</text>
+    <text class="sm" x="356" y="175" fill="#065f46" font-weight="700">Guaranteed</text>
+    <text class="sm" x="356" y="189">(exhaustive opt)</text>
+
+    <!-- Row 5 -->
+    <rect class="cell" x="0" y="198" width="112" height="40" />
+    <rect class="cell" x="112" y="198" width="118" height="40" />
+    <rect class="cell" x="230" y="198" width="118" height="40" />
+    <rect class="cell" x="348" y="198" width="118" height="40" />
+    <text class="lbl" x="8" y="222">Typical Time</text>
+    <text class="mono" x="120" y="222" fill="#047857" font-weight="700">O(n log n)</text>
+    <text class="mono" x="238" y="222">O(n log n)</text>
+    <text class="mono" x="356" y="222">O(n²) / O(nW)</text>
+  </g>
+
+  <!-- Real-World Internet Applications -->
+  <text class="title" x="616" y="394" font-size="13">Real-World Internet Applications of Greedy Algorithms</text>
+  <g transform="translate(616, 405)">
+    <rect class="pill" x="0" y="0" width="148" height="22" /><text class="pill-txt" x="10" y="15">OSPF Routing (Dijkstra)</text>
+    <rect class="pill" x="156" y="0" width="150" height="22" /><text class="pill-txt" x="166" y="15">Huffman / DEFLATE (RFC)</text>
+    <rect class="pill" x="314" y="0" width="152" height="22" /><text class="pill-txt" x="324" y="15">STP Switching (MST)</text>
+    <rect class="pill" x="0" y="28" width="148" height="22" /><text class="pill-txt" x="10" y="43">QoS Packet Scheduling</text>
+    <rect class="pill" x="156" y="28" width="150" height="22" /><text class="pill-txt" x="166" y="43">CDN Replica Placement</text>
+    <rect class="pill" x="314" y="28" width="152" height="22" /><text class="pill-txt" x="324" y="43">Wi-Fi / 5G Channel Alloc.</text>
+  </g>
+</svg>
