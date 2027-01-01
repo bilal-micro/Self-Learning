@@ -20,6 +20,58 @@
         { "from": "D", "to": "A", "weight": 4 }
       ]
     },
+    "clrs_directed_selfloop_6": {
+      "id": "clrs_directed_selfloop_6",
+      "title": "CLRS 6-Node Directed Graph with Self-Loop at 6",
+      "source": "Section 6,7.pdf Slide 16 (CLRS Ch. 20/22)",
+      "directed": true,
+      "weighted": false,
+      "default_start": "1",
+      "self_loop_start": "6",
+      "nodes": [
+        { "id": "1", "index": 0, "x": 115, "y": 95 },
+        { "id": "2", "index": 1, "x": 265, "y": 95 },
+        { "id": "3", "index": 2, "x": 415, "y": 95 },
+        { "id": "4", "index": 3, "x": 115, "y": 245 },
+        { "id": "5", "index": 4, "x": 265, "y": 245 },
+        { "id": "6", "index": 5, "x": 415, "y": 245 }
+      ],
+      "edges": [
+        { "from": "1", "to": "2" },
+        { "from": "1", "to": "4" },
+        { "from": "2", "to": "5" },
+        { "from": "3", "to": "5" },
+        { "from": "3", "to": "6" },
+        { "from": "4", "to": "2" },
+        { "from": "5", "to": "4" },
+        { "from": "6", "to": "6" }
+      ]
+    },
+    "weighted_5node_s17": {
+      "id": "weighted_5node_s17",
+      "title": "Section 6,7 5-Node Weighted Directed Graph (∞ Matrix)",
+      "source": "Section 6,7.pdf Slide 17",
+      "directed": true,
+      "weighted": true,
+      "default_start": "5",
+      "nodes": [
+        { "id": "1", "index": 0, "x": 120, "y": 95 },
+        { "id": "2", "index": 1, "x": 270, "y": 95 },
+        { "id": "3", "index": 2, "x": 120, "y": 250 },
+        { "id": "4", "index": 3, "x": 270, "y": 250 },
+        { "id": "5", "index": 4, "x": 420, "y": 172 }
+      ],
+      "edges": [
+        { "from": "1", "to": "3", "weight": 6 },
+        { "from": "1", "to": "4", "weight": 3 },
+        { "from": "2", "to": "1", "weight": 3 },
+        { "from": "3", "to": "4", "weight": 2 },
+        { "from": "4", "to": "2", "weight": 1 },
+        { "from": "4", "to": "3", "weight": 1 },
+        { "from": "5", "to": "2", "weight": 4 },
+        { "from": "5", "to": "4", "weight": 2 }
+      ]
+    },
     "algo6_10node": {
       "id": "algo6_10node",
       "title": "Algo6 10-Node Graph {1..10}",
@@ -107,6 +159,54 @@
         { "from": "A", "to": "C" },
         { "from": "B", "to": "C" },
         { "from": "C", "to": "D" }
+      ]
+    },
+    "bipartite_s10": {
+      "id": "bipartite_s10",
+      "title": "Bipartite Graph (U/V Disjoint Sets)",
+      "source": "Section 6,7.pdf Slide 10",
+      "directed": false,
+      "weighted": false,
+      "expected_bipartite": true,
+      "default_start": "U1",
+      "nodes": [
+        { "id": "U1", "index": 0, "x": 160, "y": 75 },
+        { "id": "U2", "index": 1, "x": 160, "y": 175 },
+        { "id": "U3", "index": 2, "x": 160, "y": 275 },
+        { "id": "V1", "index": 3, "x": 380, "y": 75 },
+        { "id": "V2", "index": 4, "x": 380, "y": 175 },
+        { "id": "V3", "index": 5, "x": 380, "y": 275 }
+      ],
+      "edges": [
+        { "from": "U1", "to": "V1" },
+        { "from": "U1", "to": "V2" },
+        { "from": "U2", "to": "V2" },
+        { "from": "U2", "to": "V3" },
+        { "from": "U3", "to": "V1" },
+        { "from": "U3", "to": "V3" }
+      ]
+    },
+    "non_bipartite_odd_cycle": {
+      "id": "non_bipartite_odd_cycle",
+      "title": "5-Cycle C5 (Non-Bipartite Odd Cycle)",
+      "source": "Bipartite 2-Coloring Counterexample",
+      "directed": false,
+      "weighted": false,
+      "expected_bipartite": false,
+      "default_start": "1",
+      "nodes": [
+        { "id": "1", "index": 0, "x": 270, "y": 55 },
+        { "id": "2", "index": 1, "x": 395, "y": 140 },
+        { "id": "3", "index": 2, "x": 350, "y": 275 },
+        { "id": "4", "index": 3, "x": 190, "y": 275 },
+        { "id": "5", "index": 4, "x": 145, "y": 140 }
+      ],
+      "edges": [
+        { "from": "1", "to": "2" },
+        { "from": "2", "to": "3" },
+        { "from": "3", "to": "4" },
+        { "from": "4", "to": "5" },
+        { "from": "5", "to": "1" }
       ]
     }
   }

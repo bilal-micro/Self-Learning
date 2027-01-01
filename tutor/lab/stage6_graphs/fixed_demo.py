@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Stage 6 — Fixed Runtime Demo (Algo6.pdf: Graphs & Traversals)
+Stage 6 — Fixed Runtime Demo (Algo6.pdf + Section 6,7.pdf: Graphs & Traversals)
 
-1. Sparse Adjacency List handling V = 50,000 vertices (E = 100,000 directed / ring+chord edges)
-   in strictly < 30 MB peak Python heap memory (measured via tracemalloc).
+1. Sparse Adjacency List handling V = 50,000 vertices (E = 100,000 edges)
+   in strictly < 30 MiB peak Python heap memory (measured via tracemalloc).
 2. O(|V| + |E|) BFS using collections.deque.popleft() with shortest-hop distance tracking.
 3. Exact Pop-Checked Iterative DFS (reversed neighbor push) proven identical to Recursive DFS
-   across ALL four seed graphs in seed_graphs.json.
+   across ALL seed graphs (including the CLRS 6-node directed self-loop graph at vertex 6).
+4. Working 2-Coloring Bipartite Checker verified against Bipartite (U/V) and odd-cycle C5 graphs.
 
 Expected exit code: 0 (all assertions pass).
 """
@@ -18,7 +19,7 @@ import sys
 import time
 import tracemalloc
 from array import array
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 
 SEED_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seed_graphs.json")
@@ -94,8 +95,29 @@ def dfs_iterative_exact(adj: Dict[str, List[str]], start: str) -> List[str]:
     return order
 
 
+def check_bipartite_2color(adj: Dict[str, List[str]]) -> Tuple[bool, Dict[str, int], Optional[Tuple[str, str]]]:
+    """BFS 2-coloring across all components. Returns (is_bipartite, colors, conflict_edge)."""
+    color: Dict[str, int] = {}
+    for start in adj:
+        if start in color:
+            continue
+        color[start] = 0
+        q = collections.deque([start])
+        while q:
+            u = q.popleft()
+            for v in adj[u]:
+                if v == u:  # self-loop is an odd cycle of length 1
+                    return False, color, (u, v)
+                if v not in color:
+                    color[v] = 1 - color[u]
+                    q.append(v)
+                elif color[v] == color[u]:
+                    return False, color, (u, v)
+    return True, color, None
+
+
 def verify_seed_graphs() -> None:
-    print("=== 1. Exact BFS & Pop-Checked Iterative DFS vs. Recursive DFS (All 4 Seed Graphs) ===")
+    print("=== 1. Exact BFS & Pop-Checked Iterative DFS vs. Recursive DFS (All Seed Graphs) ===")
     graphs = load_all_graphs()
     for key, spec in graphs.items():
         adj = build_adj(spec)
@@ -105,26 +127,47 @@ def verify_seed_graphs() -> None:
         iter_order = dfs_iterative_exact(adj, start)
 
         assert iter_order == rec_order, f"{key}: iter {iter_order} != rec {rec_order}"
-        # Verify BFS distances are monotonically non-decreasing
         hops = [dist[u] for u in bfs_order]
         assert hops == sorted(hops), f"{key}: BFS level order broken: {hops}"
 
-        print(f"  [PASS] {key} (start={start}):")
-        print(f"         BFS        : {bfs_order} | hops={dist}")
-        print(f"         Rec == Iter: {iter_order}")
+        print(f"  [PASS] {key} (start={start}): BFS={bfs_order} | Rec==Iter={iter_order}")
+
+    # Explicit self-loop safety test on vertex 6 of CLRS 6-node graph
+    sl_adj = build_adj(graphs["clrs_directed_selfloop_6"])
+    sl_bfs, sl_dist = bfs_shortest_hops(sl_adj, "6")
+    assert sl_bfs == ["6"] and sl_dist == {"6": 0}, f"Self-loop BFS failed: {sl_bfs}"
+    print("  [PASS] clrs_directed_selfloop_6 (start=6): self-loop 6->6 safely terminated with ['6']!")
+
+
+def verify_bipartite_checks() -> None:
+    print("\n=== 2. 2-Coloring Bipartite Checker (U/V vs. Odd Cycle C5 & Chord) ===")
+    graphs = load_all_graphs()
+    cases = [
+        ("bipartite_s10", True),
+        ("non_bipartite_odd_cycle", False),
+        ("chord_4node", False),
+    ]
+    for key, expected in cases:
+        adj = build_adj(graphs[key])
+        ok, color, conflict = check_bipartite_2color(adj)
+        assert ok == expected, f"{key}: expected bipartite={expected}, got {ok}"
+        if ok:
+            set_u = [n for n, c in color.items() if c == 0]
+            set_v = [n for n, c in color.items() if c == 1]
+            print(f"  [PASS] {key}: Bipartite=True | U={set_u}, V={set_v}")
+        else:
+            print(f"  [PASS] {key}: Bipartite=False | conflict edge={conflict} (odd cycle detected)")
 
 
 def verify_sparse_memory_and_speed() -> None:
     v = 50_000
-    print(f"\n=== 2. Sparse Adjacency List Memory & Speed Proof (V = {v:,}, E = {2 * v:,}) ===")
+    print(f"\n=== 3. Sparse Adjacency List Memory & Speed Proof (V = {v:,}, E = {2 * v:,}) ===")
     tracemalloc.start()
     t0 = time.perf_counter()
 
-    # Compact CSR-style / array('I') adjacency list: ~4 bytes per edge target
     adj: List[array] = [array("I", [((i + 1) % v), ((i + 7) % v)]) for i in range(v)]
     build_ms = (time.perf_counter() - t0) * 1000.0
 
-    # BFS over all 50,000 vertices using collections.deque
     t1 = time.perf_counter()
     visited = bytearray(v)
     visited[0] = 1
@@ -139,7 +182,7 @@ def verify_sparse_memory_and_speed() -> None:
                 q.append(nxt)
     bfs_ms = (time.perf_counter() - t1) * 1000.0
 
-    current_bytes, peak_bytes = tracemalloc.get_traced_memory()
+    _current_bytes, peak_bytes = tracemalloc.get_traced_memory()
     tracemalloc.stop()
 
     peak_mb = peak_bytes / (1024 ** 2)
@@ -156,8 +199,9 @@ def verify_sparse_memory_and_speed() -> None:
 
 def main() -> int:
     verify_seed_graphs()
+    verify_bipartite_checks()
     verify_sparse_memory_and_speed()
-    print("\nAll Stage 6 Graph Representation & Traversal validations PASSED!")
+    print("\nAll Stage 6 Graph Representation, Bipartite & Traversal validations PASSED!")
     return 0
 
 

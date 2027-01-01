@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Stage 6 — Failing Runtime Demo (Algo6.pdf: Graphs & Traversals)
+Stage 6 — Failing Runtime Demo (Algo6.pdf + Section 6,7.pdf: Graphs & Traversals)
 
 Deterministically reproduces THREE real failures inside Docker (especially under 128 MB cap):
-  --mode oom_matrix : Allocates a 15,000 x 15,000 Python Adjacency Matrix (~1.8 GB pointers)
+  --mode oom_matrix : Allocates a 15,000 x 15,000 Python Adjacency Matrix (~1.8 GiB pointers)
                       -> triggers real OS OOMKill (exit 137) inside 128m container or MemoryError.
-  --mode no_visited : Runs BFS on a cyclic graph WITHOUT a visited set
-                      -> hits real 2-second SIGALRM timeout bouncing A -> B -> A -> B...
+  --mode no_visited : Runs BFS on the Section 6,7 Slide 16 6-node directed self-loop graph
+                      starting at vertex 6 WITHOUT a visited set -> bounces 6 -> 6 -> 6...
+                      until hitting a real 2-second SIGALRM timeout.
   --mode push_dfs   : (a) Runs Algo6 Slide 21 push-marked iterative DFS vs Recursive DFS on the
                           chord graph AND Algo6 9-node graph -> FAILS assertions proving divergence
                           and an impossible DFS order.
@@ -127,14 +128,14 @@ def mode_oom_matrix() -> int:
 
 
 def mode_no_visited() -> int:
-    print("=== Failure 2: BFS on Cyclic Graph WITHOUT visited Set ===")
-    adj = load_adj("chord_4node")
-    queue = collections.deque(["A"])
+    print("=== Failure 2: BFS on CLRS 6-Node Self-Loop Graph WITHOUT visited Set ===")
+    adj = load_adj("clrs_directed_selfloop_6")
+    queue = collections.deque(["6"])  # Self-loop 6 -> 6 (Section 6,7.pdf Slide 16)
     steps = 0
     sample: List[str] = []
 
     def handle_timeout(_signum, _frame):
-        raise TimeoutError("SIGALRM: BFS entered infinite loop without visited set!")
+        raise TimeoutError("SIGALRM: BFS entered infinite self-loop (6 -> 6 -> 6...) without visited set!")
 
     signal.signal(signal.SIGALRM, handle_timeout)
     signal.alarm(2)
@@ -149,7 +150,7 @@ def mode_no_visited() -> int:
     except TimeoutError as exc:
         signal.alarm(0)
         print(f"  First 12 popped nodes: {' -> '.join(sample)} ...")
-        print(f"  Total pops before 2s kill: {steps:,} (queue grew to {len(queue):,} items!)")
+        print(f"  Total self-loop pops before 2s kill: {steps:,} (queue len = {len(queue)})")
         print(f"  [FAIL AS EXPECTED] {exc}")
         return 1
     finally:
@@ -164,7 +165,7 @@ def mode_push_dfs() -> int:
     chord = load_adj("chord_4node")
     rec_chord = recursive_dfs(chord, "A")
     push_chord = push_marked_dfs(chord, "A", reverse_push=False)
-    print(f"  Chord Graph (A-B, A-C, B-C, C-D) — literal Slide 21 loop:")
+    print("  Chord Graph (A-B, A-C, B-C, C-D) — literal Slide 21 loop:")
     print(f"    Recursive DFS       : {rec_chord}")
     print(f"    Push-marked DFS     : {push_chord}")
     try:
@@ -177,7 +178,7 @@ def mode_push_dfs() -> int:
     rec_g9 = recursive_dfs(g9, "A")
     push_g9_rev = push_marked_dfs(g9, "A", reverse_push=True)
     ok_dfs, reason = is_valid_dfs_order(g9, push_g9_rev)
-    print(f"\n  Algo6 9-Node Graph {{A..I}} — even WITH reversed push order:")
+    print("\n  Algo6 9-Node Graph {A..I} — even WITH reversed push order:")
     print(f"    Recursive DFS       : {rec_g9}")
     print(f"    Push-marked (rev)   : {push_g9_rev}")
     print(f"    Valid DFS for ANY neighbor ordering? {ok_dfs}")
@@ -189,7 +190,6 @@ def mode_push_dfs() -> int:
 
     print("\n=== Failure 3b: Queue via list.pop(0) O(V^2) vs deque.popleft() O(V) ===")
     n = 40_000
-    # Build simple path graph 0 -> 1 -> 2 -> ... -> n-1 with small queue branching
     t0 = time.perf_counter()
     dq = collections.deque(range(n))
     while dq:

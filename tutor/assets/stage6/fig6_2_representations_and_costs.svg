@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 680" width="980" height="680" role="img" aria-labelledby="fig62-title fig62-desc" direction="ltr">
+  <title id="fig62-title">Figure 6.2 — Adjacency List vs. Matrix Representations &amp; Operation Costs</title>
+  <desc id="fig62-desc">3-part SVG reproducing (a) Algo6.pdf Slides 12 &amp; 14 Directed Weighted {A,B,C,D} List + Matrix, (b) Section 6,7.pdf Slides 16-17 CLRS 6-node Directed Graph with self-loop at vertex 6 and 5-node Weighted Matrix with infinity and 0 on diagonal, and (c) Slide 18 Complexity Comparison Table.</desc>
+  <defs>
+    <linearGradient id="bg62" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <marker id="arr62" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arr62-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arr62-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="680" rx="16" fill="url(#bg62)" stroke="#26334d" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="26" y="31" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.9">FIGURE 6.2  •  DUAL GRAPH REPRESENTATIONS &amp; OPERATION COSTS</text>
+  <text x="26" y="57" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="700">Adjacency List vs. Adjacency Matrix (Binary &amp; Weighted)</text>
+  <text x="954" y="52" text-anchor="end" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5">Algo6.pdf pp. 12, 14 • Sec 6,7 pp. 15–18</text>
+
+  <!-- ============ PART (a): Algo6.pdf Slides 12 & 14 {A,B,C,D} ============ -->
+  <g transform="translate(26, 74)">
+    <rect width="928" height="196" rx="12" fill="#080e1a" stroke="#2dd4bf" stroke-opacity="0.45" stroke-width="1.2"/>
+    <rect width="928" height="28" rx="12" fill="#17233b"/>
+    <rect y="16" width="928" height="12" fill="#17233b"/>
+    <text x="14" y="18" fill="#2dd4bf" font-family="ui-monospace, Menlo, monospace" font-size="11.2" font-weight="700">(a) Directed Weighted {A, B, C, D} — Graph, Adjacency List &amp; Matrix   [Algo6.pdf Slides 12 &amp; 14]</text>
+
+    <!-- Graph -->
+    <g transform="translate(16, 36)">
+      <g stroke="#2dd4bf" stroke-width="2.1" marker-end="url(#arr62)">
+        <line x1="65" y1="74" x2="174" y2="38"/>
+        <line x1="65" y1="84" x2="132" y2="96"/>
+        <line x1="154" y1="86" x2="184" y2="48"/>
+        <line x1="168" y1="126" x2="64" y2="89"/>
+      </g>
+      <g fill="#082f49" stroke="#2dd4bf" stroke-width="0.9">
+        <rect x="110" y="38" width="16" height="14" rx="3"/><rect x="92" y="75" width="16" height="14" rx="3"/>
+        <rect x="172" y="61" width="16" height="14" rx="3"/><rect x="108" y="109" width="16" height="14" rx="3"/>
+      </g>
+      <g fill="#99f6e4" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" text-anchor="middle">
+        <text x="118" y="49">3</text><text x="100" y="86">2</text>
+        <text x="180" y="72">1</text><text x="116" y="120">4</text>
+      </g>
+      <g fill="#0f172a" stroke="#2dd4bf" stroke-width="2.2">
+        <circle cx="50" cy="78" r="14"/><circle cx="192" cy="34" r="14"/>
+        <circle cx="148" cy="100" r="14"/><circle cx="182" cy="132" r="14"/>
+      </g>
+      <g fill="#ccfbf1" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="800" text-anchor="middle">
+        <text x="50" y="82">A</text><text x="192" y="38">B</text>
+        <text x="148" y="104">C</text><text x="182" y="136">D</text>
+      </g>
+    </g>
+
+    <!-- Adjacency List -->
+    <g transform="translate(274, 42)" font-family="ui-monospace, Menlo, monospace" font-size="11.5">
+      <text x="0" y="10" fill="#94a3b8" font-size="10.5" font-weight="700">Adjacency List  O(V + E)</text>
+      <g transform="translate(0, 22)">
+        <rect x="0" y="0" width="32" height="24" rx="4" fill="#172554" stroke="#60a5fa"/><text x="16" y="16" fill="#93c5fd" text-anchor="middle" font-weight="700">A</text>
+        <line x1="32" y1="12" x2="50" y2="12" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arr62)"/>
+        <rect x="52" y="0" width="66" height="24" rx="4" fill="#0f172a" stroke="#2dd4bf"/><text x="85" y="16" fill="#ccfbf1" text-anchor="middle">(B, 3)</text>
+        <line x1="118" y1="12" x2="136" y2="12" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arr62)"/>
+        <rect x="138" y="0" width="66" height="24" rx="4" fill="#0f172a" stroke="#2dd4bf"/><text x="171" y="16" fill="#ccfbf1" text-anchor="middle">(C, 2)</text>
+        <text x="216" y="16" fill="#64748b">→ ∅</text>
+
+        <rect x="0" y="30" width="32" height="24" rx="4" fill="#172554" stroke="#60a5fa"/><text x="16" y="46" fill="#93c5fd" text-anchor="middle" font-weight="700">B</text>
+        <text x="44" y="46" fill="#64748b">→ ∅ (sink vertex)</text>
+
+        <rect x="0" y="60" width="32" height="24" rx="4" fill="#172554" stroke="#60a5fa"/><text x="16" y="76" fill="#93c5fd" text-anchor="middle" font-weight="700">C</text>
+        <line x1="32" y1="72" x2="50" y2="72" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arr62)"/>
+        <rect x="52" y="60" width="66" height="24" rx="4" fill="#0f172a" stroke="#2dd4bf"/><text x="85" y="76" fill="#ccfbf1" text-anchor="middle">(B, 1)</text>
+        <text x="130" y="76" fill="#64748b">→ ∅</text>
+
+        <rect x="0" y="90" width="32" height="24" rx="4" fill="#172554" stroke="#60a5fa"/><text x="16" y="106" fill="#93c5fd" text-anchor="middle" font-weight="700">D</text>
+        <line x1="32" y1="102" x2="50" y2="102" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arr62)"/>
+        <rect x="52" y="90" width="66" height="24" rx="4" fill="#0f172a" stroke="#2dd4bf"/><text x="85" y="106" fill="#ccfbf1" text-anchor="middle">(A, 4)</text>
+        <text x="130" y="106" fill="#64748b">→ ∅</text>
+      </g>
+    </g>
+
+    <!-- 4x4 Matrix -->
+    <g transform="translate(612, 42)" font-family="ui-monospace, Menlo, monospace" font-size="11.5">
+      <text x="0" y="10" fill="#94a3b8" font-size="10.5" font-weight="700">Adjacency Matrix  adjMat[4][4]  (0 = no edge)</text>
+      <g transform="translate(22, 22)">
+        <g fill="#fbbf24" font-weight="700" text-anchor="middle">
+          <text x="28" y="14">A</text><text x="72" y="14">B</text><text x="116" y="14">C</text><text x="160" y="14">D</text>
+          <text x="-10" y="40">A</text><text x="-10" y="66">B</text><text x="-10" y="92">C</text><text x="-10" y="118">D</text>
+        </g>
+        <rect x="4" y="22" width="180" height="106" rx="6" fill="#0f172a" stroke="#334155"/>
+        <!-- Highlighted non-zero entries -->
+        <rect x="52" y="25" width="40" height="22" rx="3" fill="#064e3b"/><rect x="96" y="25" width="40" height="22" rx="3" fill="#064e3b"/>
+        <rect x="52" y="77" width="40" height="22" rx="3" fill="#064e3b"/>
+        <rect x="8" y="103" width="40" height="22" rx="3" fill="#064e3b"/>
+        <g text-anchor="middle" fill="#64748b">
+          <text x="28" y="40">0</text><text x="72" y="40" fill="#34d399" font-weight="700">3</text><text x="116" y="40" fill="#34d399" font-weight="700">2</text><text x="160" y="40">0</text>
+          <text x="28" y="66">0</text><text x="72" y="66">0</text><text x="116" y="66">0</text><text x="160" y="66">0</text>
+          <text x="28" y="92">0</text><text x="72" y="92" fill="#34d399" font-weight="700">1</text><text x="116" y="92">0</text><text x="160" y="92">0</text>
+          <text x="28" y="118" fill="#34d399" font-weight="700">4</text><text x="72" y="118">0</text><text x="116" y="118">0</text><text x="160" y="118">0</text>
+        </g>
+      </g>
+      <text x="230" y="92" fill="#94a3b8" font-size="10">4 non-zero</text>
+      <text x="230" y="107" fill="#64748b" font-size="10">12 zeros</text>
+    </g>
+  </g>
+
+  <!-- ============ PART (b): Section 6,7.pdf Slides 16 & 17 ============ -->
+  <!-- Left: CLRS 6-node Directed Graph with Self-Loop at 6 -->
+  <g transform="translate(26, 286)">
+    <rect width="456" height="240" rx="12" fill="#080e1a" stroke="#fb7185" stroke-opacity="0.48" stroke-width="1.2"/>
+    <rect width="456" height="28" rx="12" fill="#17233b"/>
+    <rect y="16" width="456" height="12" fill="#17233b"/>
+    <text x="12" y="18" fill="#fb7185" font-family="ui-monospace, Menlo, monospace" font-size="10.8" font-weight="700">(b1) CLRS 6-Node Directed + Self-Loop at 6  [Sec 6,7 p.16]</text>
+
+    <!-- 2x3 Graph -->
+    <g transform="translate(14, 42)">
+      <g stroke="#fbbf24" stroke-width="2" marker-end="url(#arr62-amber)">
+        <line x1="48" y1="36" x2="96" y2="36"/>        <!-- 1->2 -->
+        <line x1="34" y1="50" x2="34" y2="112"/>       <!-- 1->4 -->
+        <line x1="112" y1="50" x2="112" y2="112"/>     <!-- 2->5 -->
+        <line x1="178" y1="47" x2="124" y2="114"/>     <!-- 3->5 -->
+        <line x1="188" y1="50" x2="188" y2="112"/>     <!-- 3->6 -->
+        <line x1="46" y1="116" x2="99" y2="48"/>       <!-- 4->2 -->
+        <line x1="96" y1="126" x2="48" y2="126"/>      <!-- 5->4 -->
+      </g>
+      <!-- Self-loop at 6 -->
+      <path d="M 200 116 C 228 96, 232 152, 201 136" fill="none" stroke="#fb7185" stroke-width="2.2" marker-end="url(#arr62-rose)"/>
+      <text x="220" y="96" fill="#fb7185" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" text-anchor="middle">6→6</text>
+
+      <g fill="#0f172a" stroke="#fbbf24" stroke-width="2">
+        <circle cx="34" cy="36" r="14"/><circle cx="112" cy="36" r="14"/><circle cx="188" cy="36" r="14"/>
+        <circle cx="34" cy="126" r="14"/><circle cx="112" cy="126" r="14"/>
+        <circle cx="188" cy="126" r="14" stroke="#fb7185" stroke-width="2.4"/>
+      </g>
+      <g fill="#fef3c7" font-family="ui-monospace, Menlo, monospace" font-size="11.5" font-weight="800" text-anchor="middle">
+        <text x="34" y="40">1</text><text x="112" y="40">2</text><text x="188" y="40">3</text>
+        <text x="34" y="130">4</text><text x="112" y="130">5</text><text x="188" y="130" fill="#ffe4e6">6</text>
+      </g>
+      <text x="112" y="170" fill="#fb7185" font-size="9.8" font-family="system-ui, sans-serif" text-anchor="middle">Self-loop traps BFS/DFS if visited missing!</text>
+    </g>
+
+    <!-- 6x6 Matrix -->
+    <g transform="translate(268, 42)" font-family="ui-monospace, Menlo, monospace" font-size="10.8">
+      <text x="82" y="10" fill="#94a3b8" text-anchor="middle" font-size="10" font-weight="700">6×6 Matrix (diag[6][6] = 1)</text>
+      <g fill="#fbbf24" text-anchor="middle" font-weight="700">
+        <text x="26" y="28">1</text><text x="48" y="28">2</text><text x="70" y="28">3</text>
+        <text x="92" y="28">4</text><text x="114" y="28">5</text><text x="136" y="28">6</text>
+        <text x="8" y="48">1</text><text x="8" y="70">2</text><text x="8" y="92">3</text>
+        <text x="8" y="114">4</text><text x="8" y="136">5</text><text x="8" y="158">6</text>
+      </g>
+      <rect x="16" y="34" width="132" height="134" rx="5" fill="#0f172a" stroke="#334155"/>
+      <!-- Self-loop highlight cell (6,6) -->
+      <rect x="125" y="143" width="21" height="21" rx="3" fill="#881337"/>
+      <g text-anchor="middle" fill="#64748b">
+        <!-- r1 --> <text x="26" y="48">0</text><text x="48" y="48" fill="#34d399" font-weight="700">1</text><text x="70" y="48">0</text><text x="92" y="48" fill="#34d399" font-weight="700">1</text><text x="114" y="48">0</text><text x="136" y="48">0</text>
+        <!-- r2 --> <text x="26" y="70">0</text><text x="48" y="70">0</text><text x="70" y="70">0</text><text x="92" y="70">0</text><text x="114" y="70" fill="#34d399" font-weight="700">1</text><text x="136" y="70">0</text>
+        <!-- r3 --> <text x="26" y="92">0</text><text x="48" y="92">0</text><text x="70" y="92">0</text><text x="92" y="92">0</text><text x="114" y="92" fill="#34d399" font-weight="700">1</text><text x="136" y="92" fill="#34d399" font-weight="700">1</text>
+        <!-- r4 --> <text x="26" y="114">0</text><text x="48" y="114" fill="#34d399" font-weight="700">1</text><text x="70" y="114">0</text><text x="92" y="114">0</text><text x="114" y="114">0</text><text x="136" y="114">0</text>
+        <!-- r5 --> <text x="26" y="136">0</text><text x="48" y="136">0</text><text x="70" y="136">0</text><text x="92" y="136" fill="#34d399" font-weight="700">1</text><text x="114" y="136">0</text><text x="136" y="136">0</text>
+        <!-- r6 --> <text x="26" y="158">0</text><text x="48" y="158">0</text><text x="70" y="158">0</text><text x="92" y="158">0</text><text x="114" y="158">0</text><text x="136" y="158" fill="#fda4af" font-weight="800">1</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Right: 5-node Weighted Matrix with ∞ and 0 on diagonal (Slide 17 exact) -->
+  <g transform="translate(498, 286)">
+    <rect width="456" height="240" rx="12" fill="#080e1a" stroke="#60a5fa" stroke-opacity="0.48" stroke-width="1.2"/>
+    <rect width="456" height="28" rx="12" fill="#17233b"/>
+    <rect y="16" width="456" height="12" fill="#17233b"/>
+    <text x="12" y="18" fill="#60a5fa" font-family="ui-monospace, Menlo, monospace" font-size="10.8" font-weight="700">(b2) 5-Node Weighted Matrix (∞ = missing, 0 = self)  [Sec 6,7 p.17]</text>
+
+    <!-- 5-node weighted digraph -->
+    <g transform="translate(12, 42)">
+      <g stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arr62)">
+        <line x1="94" y1="36" x2="48" y2="36"/>     <!-- 2->1 (3) -->
+        <line x1="34" y1="50" x2="34" y2="112"/>    <!-- 1->3 (6) -->
+        <line x1="45" y1="47" x2="98" y2="114"/>    <!-- 1->4 (3) -->
+        <line x1="48" y1="122" x2="93" y2="122"/>   <!-- 3->4 (2) -->
+        <line x1="93" y1="132" x2="48" y2="132"/>   <!-- 4->3 (1) -->
+        <line x1="108" y1="112" x2="108" y2="50"/>  <!-- 4->2 (1) -->
+        <line x1="164" y1="70" x2="121" y2="44"/>   <!-- 5->2 (4) -->
+        <line x1="164" y1="90" x2="121" y2="118"/>  <!-- 5->4 (2) -->
+      </g>
+      <g fill="#93c5fd" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" text-anchor="middle">
+        <text x="72" y="29">3</text><text x="23" y="84">6</text><text x="75" y="76">3</text>
+        <text x="71" y="117">2</text><text x="71" y="145">1</text><text x="118" y="83">1</text>
+        <text x="148" y="51">4</text><text x="148" y="114">2</text>
+      </g>
+      <g fill="#0f172a" stroke="#60a5fa" stroke-width="2">
+        <circle cx="34" cy="36" r="13"/><circle cx="108" cy="36" r="13"/>
+        <circle cx="34" cy="126" r="13"/><circle cx="108" cy="126" r="13"/>
+        <circle cx="176" cy="80" r="13"/>
+      </g>
+      <g fill="#e0f2fe" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="800" text-anchor="middle">
+        <text x="34" y="40">1</text><text x="108" y="40">2</text>
+        <text x="34" y="130">3</text><text x="108" y="130">4</text><text x="176" y="84">5</text>
+      </g>
+    </g>
+
+    <!-- 5x5 Matrix with ∞ & 0 diagonal -->
+    <g transform="translate(226, 46)" font-family="ui-monospace, Menlo, monospace" font-size="11.5">
+      <text x="106" y="8" fill="#94a3b8" text-anchor="middle" font-size="10" font-weight="700">Distance / Weight Matrix</text>
+      <g fill="#60a5fa" font-weight="700" text-anchor="middle">
+        <text x="36" y="28">1</text><text x="72" y="28">2</text><text x="108" y="28">3</text><text x="144" y="28">4</text><text x="180" y="28">5</text>
+        <text x="8" y="51">1</text><text x="8" y="77">2</text><text x="8" y="103">3</text><text x="8" y="129">4</text><text x="8" y="155">5</text>
+      </g>
+      <rect x="18" y="34" width="180" height="132" rx="6" fill="#0f172a" stroke="#334155"/>
+      <!-- Diagonal 0 cells -->
+      <g fill="#1e293b">
+        <rect x="21" y="37" width="30" height="22" rx="3"/><rect x="57" y="63" width="30" height="22" rx="3"/>
+        <rect x="93" y="89" width="30" height="22" rx="3"/><rect x="129" y="115" width="30" height="22" rx="3"/>
+        <rect x="165" y="141" width="30" height="22" rx="3"/>
+      </g>
+      <g text-anchor="middle" fill="#64748b">
+        <text x="36" y="52" fill="#e2e8f0" font-weight="700">0</text><text x="72" y="52">∞</text><text x="108" y="52" fill="#34d399" font-weight="700">6</text><text x="144" y="52" fill="#34d399" font-weight="700">3</text><text x="180" y="52">∞</text>
+        <text x="36" y="78" fill="#34d399" font-weight="700">3</text><text x="72" y="78" fill="#e2e8f0" font-weight="700">0</text><text x="108" y="78">∞</text><text x="144" y="78">∞</text><text x="180" y="78">∞</text>
+        <text x="36" y="104">∞</text><text x="72" y="104">∞</text><text x="108" y="104" fill="#e2e8f0" font-weight="700">0</text><text x="144" y="104" fill="#34d399" font-weight="700">2</text><text x="180" y="104">∞</text>
+        <text x="36" y="130">∞</text><text x="72" y="130" fill="#34d399" font-weight="700">1</text><text x="108" y="130" fill="#34d399" font-weight="700">1</text><text x="144" y="130" fill="#e2e8f0" font-weight="700">0</text><text x="180" y="130">∞</text>
+        <text x="36" y="156">∞</text><text x="72" y="156" fill="#34d399" font-weight="700">4</text><text x="108" y="156">∞</text><text x="144" y="156" fill="#34d399" font-weight="700">2</text><text x="180" y="156" fill="#e2e8f0" font-weight="700">0</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ============ PART (c): Section 6,7.pdf Slide 18 Complexity Table ============ -->
+  <g transform="translate(26, 542)">
+    <rect width="928" height="106" rx="12" fill="#080e1a" stroke="#fbbf24" stroke-opacity="0.5" stroke-width="1.2"/>
+    <rect width="928" height="26" rx="12" fill="#17233b"/>
+    <rect y="14" width="928" height="12" fill="#17233b"/>
+    <text x="14" y="17" fill="#fbbf24" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700">(c) Complexity Comparison Table  [Section 6,7.pdf Slide 18 + Space Cost]</text>
+
+    <g transform="translate(16, 34)" font-family="ui-monospace, Menlo, monospace" font-size="11">
+      <rect x="0" y="0" width="896" height="24" rx="4" fill="#1e293b"/>
+      <text x="18" y="16" fill="#e2e8f0" font-weight="700">Action / Metric</text>
+      <text x="275" y="16" fill="#fbbf24" font-weight="700" text-anchor="middle">Adjacency Matrix</text>
+      <text x="485" y="16" fill="#2dd4bf" font-weight="700" text-anchor="middle">Adjacency List</text>
+      <text x="730" y="16" fill="#94a3b8" font-weight="700" text-anchor="middle">When It Wins</text>
+
+      <!-- Row 1: Adding / Removing / Initializing side-by-side compact 2-row grid -->
+      <text x="18" y="42" fill="#cbd5e1">Add Edge  •  Remove Edge</text>
+      <text x="275" y="42" fill="#34d399" text-anchor="middle" font-weight="700">O(1)  •  O(1)</text>
+      <text x="485" y="42" fill="#fde68a" text-anchor="middle" font-weight="700">O(1)  •  O(deg) ≤ O(N)</text>
+      <text x="730" y="42" fill="#94a3b8" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.2">Matrix wins edge delete / lookup</text>
+
+      <line x1="0" y1="49" x2="896" y2="49" stroke="#1e293b"/>
+
+      <text x="18" y="65" fill="#cbd5e1">Initialize  •  Space</text>
+      <text x="275" y="65" fill="#fb7185" text-anchor="middle" font-weight="700">O(N²)  •  O(V²)</text>
+      <text x="485" y="65" fill="#34d399" text-anchor="middle" font-weight="700">O(N)  •  O(V + E)</text>
+      <text x="730" y="65" fill="#94a3b8" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.2">List wins sparse graphs (E ≪ V²)</text>
+    </g>
+  </g>
+
+  <!-- Footer Caption -->
+  <text x="26" y="666" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">Figure 6.2 — Adjacency List vs. Matrix Representations &amp; Operation Costs (Sources: Algo6.pdf, pp. 12, 14; Section 6,7.pdf, pp. 15–18).</text>
+</svg>
