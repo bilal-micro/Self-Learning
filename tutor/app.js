@@ -161,6 +161,16 @@
       badgeClass: "errata",
       url: "../Algo/SRC/Algo9_MST_Prim_Kruskal.pdf",
       note: "تكتب الشريحة 4 الناتج C(7,5) − 2 = 19؛ العدد الرياضي الدقيق هو 15 (21 − 6 = 15 لأن كل دورة رباعية تشترك مع 3 حواف إضافية لتكوين مجموعات من 5 حواف)."
+    },
+    {
+      layer: 5,
+      layerLabel: "Layer 5 • تنبيهات وتدقيق (Errata)",
+      title: "Errata #5 — Section 9.pdf Slides 28–29: MST-PRIM Complexity",
+      author: "Verified against Algo9.pdf p. 11 & CLRS Ch. 23",
+      status: "Errata Notice",
+      badgeClass: "errata",
+      url: "../Algo/SRC/Section 9.pdf",
+      note: "تحلل الشريحتان 28–29 زمن MST-PRIM على أنه T(n) = V lg V، وهو خاطئ لبنية Binary Min-Heap. لأن الحلقة الداخلية تمسح 2|E| مدخلاً مع حتى |E| عملية DECREASE-KEY بزمن O(lg V)، التعقيد الصحيح هو O((V + E) lg V) = O(E lg V)."
     }
   ];
 
@@ -168,9 +178,11 @@
     currentStage: "stage-1",
     unlockedStages: ["stage-1"],
     completedMicroChecks: {},
+    microChecks: {},
     stageScores: {},
     examAttempt: null,
     labChecklist: {},
+    labVerified: {},
     freeExplore: false,
     theme: "dark"
   };
@@ -191,11 +203,15 @@
           : ["stage-1"],
         completedMicroChecks: parsed.completedMicroChecks && typeof parsed.completedMicroChecks === "object"
           ? parsed.completedMicroChecks : {},
+        microChecks: parsed.microChecks && typeof parsed.microChecks === "object"
+          ? parsed.microChecks : {},
         stageScores: parsed.stageScores && typeof parsed.stageScores === "object"
           ? parsed.stageScores : {},
         examAttempt: parsed.examAttempt || null,
         labChecklist: parsed.labChecklist && typeof parsed.labChecklist === "object"
           ? parsed.labChecklist : {},
+        labVerified: parsed.labVerified && typeof parsed.labVerified === "object"
+          ? parsed.labVerified : {},
         freeExplore: Boolean(parsed.freeExplore),
         theme: parsed.theme === "light" ? "light" : "dark"
       };
@@ -419,13 +435,14 @@
   function renderDrawerTabs() {
     const tabsEl = document.getElementById("source-layer-tabs");
     if (!tabsEl) return;
+    const errCount = SOURCE_PACK.filter((s) => s.layer === 5).length;
     const tabs = [
-      { id: "all", label: "الكل (9)" },
+      { id: "all", label: `الكل (${SOURCE_PACK.length})` },
       { id: "1", label: "Layer 1 • المنهج" },
       { id: "2", label: "Layer 2 • CLRS" },
       { id: "3", label: "Layer 3 • MIT OCW" },
       { id: "4", label: "Layer 4 • Python/Docker" },
-      { id: "5", label: "Layer 5 • Errata (3)" }
+      { id: "5", label: `Layer 5 • Errata (${errCount})` }
     ];
     tabsEl.innerHTML = "";
     tabs.forEach((t) => {

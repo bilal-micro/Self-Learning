@@ -498,6 +498,33 @@ while len(nodes) > 1:
   function renderStage8(container, app) {
     const renderFigure = (app && typeof app.renderFigure === "function") ? app.renderFigure : localRenderFigure;
     const initState = app.getState();
+    const workingCode = `def generate_codes(root):
+    if root.char is not None:
+        return {root.char: "0"}  # Single-symbol guard!
+    codes = {}
+    def walk(node, prefix):
+        if node.char is not None:
+            codes[node.char] = prefix
+            return
+        walk(node.left, prefix + "0")
+        walk(node.right, prefix + "1")
+    walk(root, "")
+    return codes
+
+assert decode(encode(s, codes), codes) == s`;
+    const failTabs = [
+      { id: "greedy_coin", label: "#1 Greedy Fail", ...FAIL_CASES.greedy_coin },
+      { id: "non_prefix", label: "#2 Non-Prefix", ...FAIL_CASES.non_prefix },
+      { id: "single_char", label: "#3 Single-Char", ...FAIL_CASES.single_char },
+      { id: "naive_resort", label: "#4 O(n² lg n)", ...FAIL_CASES.naive_resort }
+    ];
+    const wfHtml = app.renderWorkingVsFailing({
+      idPrefix: "s8-wf",
+      workingTitle: "Prefix-Free Huffman + Single-Symbol Guard (\"0\")",
+      workingCode: escapeHtml(workingCode),
+      workingDesc: "تحفظ دالة <code class=\"ltr-inline\">generate_codes</code> خاصية <span class=\"ltr-inline\">Prefix-Free</span>، وتحمي حالة <code class=\"ltr-inline\">|C| = 1</code> بترميز 1-بت مضمون الفكّ بلا أي فقدان بيانات في <span class=\"ltr-inline\">O(n lg n)</span>.",
+      failTabs: failTabs.map((t, i) => (i === 0 ? { ...t, code: escapeHtml(t.code) } : t))
+    });
 
     container.innerHTML = `
       <div class="s8-root">
@@ -700,41 +727,8 @@ while len(nodes) > 1:
         <!-- Working vs Failing Contrast -->
         <section class="card">
           <span class="eyebrow-tag" dir="ltr">WORKING VS. FAILING CONTRAST</span>
-          <h2 class="section-title">المقارنة الصارمة: ترميز سليم مقابل 3 أعطال حقيقية</h2>
-          <div class="contrast-grid">
-            <article class="contrast-card working">
-              <span class="contrast-badge working">✓ تنفيذ سليم — Production Safe</span>
-              <h3 style="margin:0;font-size:0.96rem;">Prefix-Free Huffman + Single-Symbol Guard ("0")</h3>
-              <pre class="code-block">def generate_codes(root):
-    if root.char is not None:
-        return {root.char: "0"}  # Single-symbol guard!
-    codes = {}
-    def walk(node, prefix):
-        if node.char is not None:
-            codes[node.char] = prefix
-            return
-        walk(node.left, prefix + "0")
-        walk(node.right, prefix + "1")
-    walk(root, "")
-    return codes
-
-assert decode(encode(s, codes), codes) == s</pre>
-              <p style="margin:0;font-size:0.85rem;color:var(--text-muted);">
-                تحفظ دالة <code class="ltr-inline">generate_codes</code> خاصية <span class="ltr-inline">Prefix-Free</span>، وتحمي حالة <code class="ltr-inline">|C| = 1</code> بترميز 1-بت مضمون الفكّ بلا أي فقدان بيانات.
-              </p>
-            </article>
-
-            <article class="contrast-card failing">
-              <span class="contrast-badge failing">✗ 4 حالات فشل حتمية — Failing</span>
-              <div class="s8-fail-tabs" role="tablist" aria-label="اختر حالة الفشل">
-                <button type="button" class="mini-tab is-active" data-s8-fail="greedy_coin">#1 Greedy Fail</button>
-                <button type="button" class="mini-tab" data-s8-fail="non_prefix">#2 Non-Prefix</button>
-                <button type="button" class="mini-tab" data-s8-fail="single_char">#3 Single-Char</button>
-                <button type="button" class="mini-tab" data-s8-fail="naive_resort">#4 O(n² lg n)</button>
-              </div>
-              <div id="s8-failing-body"></div>
-            </article>
-          </div>
+          <h2 class="section-title">المقارنة الصارمة: ترميز سليم مقابل 4 أنماط فشل حقيقية</h2>
+          ${wfHtml}
         </section>
 
         <!-- Real Runtime Lab Bridge -->
@@ -786,27 +780,7 @@ assert decode(encode(s, codes), codes) == s</pre>
         <section class="card">
           <span class="eyebrow-tag" dir="ltr">MICRO-CHECK GATE • UNLOCKS STAGE 9</span>
           <h2 class="section-title">بوابة التحقق السريع (3 أسئلة لفتح المرحلة 9)</h2>
-          <div class="quiz-stack">
-            ${MICRO_CHECK.map((q) => `
-              <article class="quiz-card" data-s8-q="${q.id}">
-                <p class="quiz-q">${q.prompt}</p>
-                <div class="quiz-options">
-                  ${q.options.map((opt) => `
-                    <label class="quiz-option">
-                      <input type="radio" name="s8_${q.id}" value="${opt.key}" />
-                      <span>${opt.text}</span>
-                    </label>
-                  `).join("")}
-                </div>
-                <div class="quiz-feedback" hidden></div>
-              </article>
-            `).join("")}
-          </div>
-          <div class="quiz-actions">
-            <button type="button" id="s8-submit-quiz" class="btn btn-primary">تصحيح الإجابات</button>
-            <button type="button" id="s8-go-stage9" class="btn btn-secondary" hidden>الانتقال إلى المرحلة 9 (MST) ←</button>
-          </div>
-          <div id="s8-quiz-result" class="quiz-result-banner" hidden></div>
+          <div id="s8-micro-check"></div>
         </section>
       </div>
     `;
@@ -1223,7 +1197,10 @@ assert decode(encode(s, codes), codes) == s</pre>
 
         const cur = trace.steps[stepIdx];
         stepBadge.textContent = `Step ${stepIdx + 1} / ${total}`;
-        stepNote.innerHTML = `<strong>${escapeHtml(cur.title)}</strong> — ${escapeHtml(cur.noteAr)}`;
+        const eerieNote = (activePresetId === "eerie_eyes" && stepIdx === total - 1)
+          ? " — ترتيب الفروع 0/1 في الشجرة النهائية يطابق Section 8.pdf (شريحة 27) بنفس الكلفة المثلى (84 بت)."
+          : "";
+        stepNote.innerHTML = `<strong>${escapeHtml(cur.title)}</strong> — ${escapeHtml(cur.noteAr)}${escapeHtml(eerieNote)}`;
         heapStrip.innerHTML = cur.heap.map((h) => {
           const cls = `s8-heap-chip${h.status === "extract" ? " is-extract" : ""}${h.status === "merged" ? " is-merged" : ""}`;
           return `<span class="${cls}">${escapeHtml(h.label)}</span>`;
@@ -1417,18 +1394,8 @@ assert decode(encode(s, codes), codes) == s</pre>
     });
     decResetBtn.addEventListener("click", resetDecoder);
 
-    /* ── Working vs Failing Tabs ────────────────────────────────────────── */
-    const failBody = container.querySelector("#s8-failing-body");
-    function renderFailTab(key) {
-      const item = FAIL_CASES[key] || FAIL_CASES.greedy_coin;
-      container.querySelectorAll("[data-s8-fail]").forEach((b) => b.classList.toggle("is-active", b.dataset.s8Fail === key));
-      failBody.innerHTML = `
-        <h3 style="margin:0;font-size:0.94rem;">${item.title}</h3>
-        <pre class="code-block">${escapeHtml(item.code)}</pre>
-        <p style="margin:0;font-size:0.85rem;color:var(--text-muted);">${item.desc}</p>
-      `;
-    }
-    container.querySelectorAll("[data-s8-fail]").forEach((b) => b.addEventListener("click", () => renderFailTab(b.dataset.s8Fail)));
+    /* ── Working vs Failing Tabs (via window.LabApp) ───────────────────── */
+    app.bindWorkingVsFailing(container, "s8-wf", failTabs);
 
     /* ── Lab Copy & Verification Checkboxes ─────────────────────────────── */
     container.querySelectorAll("[data-s8-copy]").forEach((btn) => {
@@ -1446,74 +1413,28 @@ assert decode(encode(s, codes), codes) == s</pre>
       });
     });
 
-    /* ── Micro-Check Gate (Unlocks Stage 9) ─────────────────────────────── */
-    const submitBtn = container.querySelector("#s8-submit-quiz");
-    const goStage9Btn = container.querySelector("#s8-go-stage9");
-    const resultBanner = container.querySelector("#s8-quiz-result");
-
-    function showPass(score) {
-      resultBanner.hidden = false;
-      resultBanner.className = "quiz-result-banner passed";
-      resultBanner.innerHTML = `<span><strong>🎉 أحسنت! نتيجتك ${score} / 3</strong> — اجتزت بوابة التحقق وتم فتح المرحلة 9 (شجرة الامتداد الصغرى: Prim &amp; Kruskal) تلقائياً!</span>`;
-      goStage9Btn.hidden = false;
-    }
-
-    if (initState.completedMicroChecks && initState.completedMicroChecks["stage-8"]) {
-      showPass(initState.stageScores["stage-8"] ?? 3);
-    }
-
-    goStage9Btn.addEventListener("click", () => app.navigateTo("stage-9"));
-
-    submitBtn.addEventListener("click", () => {
-      let score = 0;
-      let unanswered = 0;
-
-      MICRO_CHECK.forEach((q) => {
-        const card = container.querySelector(`[data-s8-q="${q.id}"]`);
-        const checked = container.querySelector(`input[name="s8_${q.id}"]:checked`);
-        const feedback = card.querySelector(".quiz-feedback");
-        card.classList.remove("is-correct", "is-wrong");
-
-        if (!checked) {
-          unanswered += 1;
-          feedback.hidden = false;
-          feedback.className = "quiz-feedback wrong";
-          feedback.textContent = "اختر إجابة لهذا السؤال أولاً قبل التصحيح.";
-          return;
-        }
-
-        const ok = checked.value === q.answer;
-        if (ok) score += 1;
-        card.classList.add(ok ? "is-correct" : "is-wrong");
-        feedback.hidden = false;
-        feedback.className = `quiz-feedback ${ok ? "correct" : "wrong"}`;
-        feedback.textContent = ok ? q.explainOk : q.explainNo;
-      });
-
-      if (unanswered > 0) {
-        app.showToast("أكمل الإجابة على جميع الأسئلة الثلاثة ثم اضغط تصحيح.");
-        return;
-      }
-
-      const passed = score >= 2;
-      const latest = app.getState();
-      const nextMicroChecks = { ...(latest.microChecks || {}), "8": { score, passed } };
-      app.updateState({ microChecks: nextMicroChecks });
-      app.completeMicroCheck("stage-8", score, passed);
-
-      if (passed) {
-        showPass(score);
-      } else {
-        resultBanner.hidden = false;
-        resultBanner.className = "quiz-result-banner failed";
-        resultBanner.innerHTML = `<span><strong>نتيجتك ${score} / 3</strong> — تحتاج إلى 2/3 على الأقل لفتح المرحلة 9. راجع الملاحظات ثم أعد المحاولة.</span>`;
-      }
+    /* ── Micro-Check Gate (via window.LabApp -> Unlocks Stage 9) ───────── */
+    const mcMount = container.querySelector("#s8-micro-check");
+    app.renderMicroCheck(mcMount, "stage-8", MICRO_CHECK, {
+      nextStageId: "stage-9",
+      nextLabel: "الانتقال إلى المرحلة 9 (MST) ←",
+      passLabel: "اجتزت بوابة التحقق وتم فتح المرحلة 9 (شجرة الامتداد الصغرى: Prim & Kruskal)!"
     });
+    const mcSubmit = mcMount.querySelector("[data-mc-submit]");
+    if (mcSubmit) {
+      mcSubmit.addEventListener("click", () => {
+        const latest = app.getState();
+        const pct = Number(latest.stageScores && latest.stageScores["stage-8"]) || 0;
+        const passed = Boolean(latest.completedMicroChecks && latest.completedMicroChecks["stage-8"]);
+        const score = Math.round((pct * MICRO_CHECK.length) / 100);
+        const nextMicroChecks = { ...(latest.microChecks || {}), "8": { score, pct, passed } };
+        app.updateState({ microChecks: nextMicroChecks });
+      });
+    }
 
     /* Initialize */
     renderCoinsCompare();
     loadPreset("algo8_msg");
-    renderFailTab("greedy_coin");
   }
 
   window.LabApp.registerStage("stage-8", {
