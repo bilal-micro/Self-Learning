@@ -162,14 +162,28 @@ def main() -> int:
     assert kt_cost == 12 and pt_cost == 12 and len(kt_edges) == 4
     print(f"  [PASS] 4. Tie-Weight 5-Node: Prim={pt_cost}, Kruskal={kt_cost} (4 edges)")
 
-    # 5. Task 3 6-vertex graph {A..F}
+    # 5. Task 3 / Section 9.pdf 6-vertex graph {A..F}
     g6 = seeds["task3_6node"]
     k6_edges, k6_cost, _ = kruskal_mst(g6["vertices"], g6["edges"])
     p6_edges, p6_cost = prim_mst(g6["vertices"], g6["edges"], g6["start"])
     assert k6_cost == 10 and p6_cost == 10 and len(k6_edges) == 5
-    print(f"  [PASS] 5. Task 3 6-Node {{A..F}}: Prim={p6_cost}, Kruskal={k6_cost} (5 edges)")
+    print(f"  [PASS] 5. Task 3 / Sec 9 6-Node {{A..F}}: Prim={p6_cost}, Kruskal={k6_cost} (5 edges)")
 
-    # 6. Task 2 cycle-property proof: min integers x=3, y=4
+    # 6. Section 9.pdf 8-vertex graph {A..H}
+    g8 = seeds["sec9_8node_AH"]
+    k8_edges, k8_cost, _ = kruskal_mst(g8["vertices"], g8["edges"])
+    p8_edges, p8_cost = prim_mst(g8["vertices"], g8["edges"], g8["start"])
+    assert k8_cost == 46 and p8_cost == 46 and len(k8_edges) == 7
+    print(f"  [PASS] 6. Sec 9 8-Node {{A..H}}: Prim={p8_cost}, Kruskal={k8_cost} (7 edges)")
+
+    # 7. Section 9.pdf 5-vertex graph {a..e} (start e)
+    g5 = seeds["sec9_5node_ae"]
+    k5_edges, k5_cost, _ = kruskal_mst(g5["vertices"], g5["edges"])
+    p5_edges, p5_cost = prim_mst(g5["vertices"], g5["edges"], g5["start"])
+    assert k5_cost == 15 and p5_cost == 15 and len(k5_edges) == 4
+    print(f"  [PASS] 7. Sec 9 5-Node {{a..e}}: Prim={p5_cost}, Kruskal={k5_cost} (4 edges)")
+
+    # 8. Task 2 cycle-property proof: min integers x=3, y=4
     t2 = seeds["task2_xy_4node"]
     orange = edge_set(t2["orange_mst_edges"])
 
@@ -183,9 +197,9 @@ def main() -> int:
     assert not is_orange_optimal(2, 4), "x=2 must break orange MST (cost becomes 8)"
     assert not is_orange_optimal(3, 3), "y=3 must break orange MST (cost becomes 8)"
     assert len(orange) == 3
-    print("  [PASS] 6. Task 2 Cycle Property: x=3, y=4 preserves MST cost=9; x=2 or y=3 breaks it!")
+    print("  [PASS] 8. Task 2 Cycle Property: x=3, y=4 preserves MST cost=9; x=2 or y=3 breaks it!")
 
-    print("\nALL 6 STAGE 9 VERIFICATION ASSERTIONS PASSED (exit 0).")
+    print("\nALL 8 STAGE 9 VERIFICATION ASSERTIONS PASSED (exit 0).")
     return 0
 
 

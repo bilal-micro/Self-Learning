@@ -91,6 +91,40 @@
     "start": "A",
     "expected_mst_cost": 10
   },
+  "sec9_8node_AH": {
+    "name": "Section 9.pdf 8-Vertex Graph {A..H} (Slides 30-36)",
+    "vertices": ["A", "B", "C", "D", "E", "F", "G", "H"],
+    "edges": [
+      ["A", "B", 3],
+      ["A", "C", 14],
+      ["B", "C", 10],
+      ["B", "F", 8],
+      ["C", "D", 6],
+      ["C", "E", 5],
+      ["D", "E", 4],
+      ["E", "F", 2],
+      ["E", "G", 9],
+      ["F", "H", 15]
+    ],
+    "start": "E",
+    "expected_mst_cost": 46
+  },
+  "sec9_5node_ae": {
+    "name": "Section 9.pdf 5-Vertex Graph {a..e} (Slides 20-25 & 41-42)",
+    "vertices": ["a", "b", "c", "d", "e"],
+    "edges": [
+      ["a", "d", 2],
+      ["c", "d", 4],
+      ["d", "e", 4],
+      ["a", "c", 5],
+      ["b", "e", 5],
+      ["c", "e", 5],
+      ["b", "d", 6],
+      ["a", "b", 9]
+    ],
+    "start": "e",
+    "expected_mst_cost": 15
+  },
   "task2_xy_4node": {
     "name": "Algo9 Task 2 Unknown Weights x, y (Slide 21)",
     "vertices": ["1", "2", "3", "4"],
