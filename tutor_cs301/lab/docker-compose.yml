@@ -1,0 +1,11 @@
+services:
+  algo-lab:
+    build: .
+    container_name: cs301-algo-lab
+    working_dir: /lab
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: "1.0"
+    volumes:
+      - ./:/lab
+    command: python3 stage1_freq_count/fixed_demo.py
