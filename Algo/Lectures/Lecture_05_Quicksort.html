@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS301 — Lecture 5: Quicksort</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --surface-2: #eef3f8;
+  --text: #1c2733;
+  --muted: #5b6b7c;
+  --border: #d8e1ea;
+  --accent: #0b7285;
+  --accent-2: #e8590c;
+  --code-bg: #0f172a;
+  --code-text: #e6edf6;
+  --inline-code-bg: #e9f1f8;
+  --inline-code-text: #0b4a6f;
+  --mark: #fff3bf;
+  --shadow: 0 8px 24px rgba(16, 42, 67, 0.08);
+}
+html[data-theme="dark"] {
+  --bg: #0d141c;
+  --surface: #121c26;
+  --surface-2: #182633;
+  --text: #e7eef6;
+  --muted: #9db0c2;
+  --border: #24384a;
+  --accent: #4dd0e1;
+  --accent-2: #ffa94d;
+  --code-bg: #0a1017;
+  --code-text: #e6edf6;
+  --inline-code-bg: #1b2c3b;
+  --inline-code-text: #8fe3f0;
+  --mark: #5c4b00;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+* { box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Cairo", "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif;
+  line-height: 1.95;
+  -webkit-font-smoothing: antialiased;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar .brand { font-weight: 800; font-size: 0.98rem; color: var(--accent); }
+.topbar .actions { display: flex; gap: 8px; }
+.topbar button {
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease;
+}
+.topbar button:hover { background: var(--border); }
+.topbar button:active { transform: scale(0.97); }
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 22px 80px;
+}
+h1, h2, h3, h4 {
+  line-height: 1.45;
+  scroll-margin-top: 78px;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  margin: 8px 0 18px;
+  color: var(--accent);
+}
+h2 {
+  font-size: clamp(1.28rem, 2.1vw, 1.7rem);
+  margin: 46px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--border);
+  color: var(--accent);
+}
+h3 {
+  font-size: clamp(1.1rem, 1.7vw, 1.32rem);
+  margin: 32px 0 10px;
+  color: var(--accent-2);
+}
+h4 { font-size: 1.05rem; margin: 24px 0 8px; }
+p, li { font-size: 1rem; }
+p { margin: 10px 0; }
+ul, ol { padding-inline-start: 1.5em; }
+li { margin: 5px 0; }
+strong { font-weight: 700; }
+a { color: var(--accent); }
+blockquote {
+  margin: 16px 0;
+  padding: 12px 18px;
+  background: var(--surface);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 10px;
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+blockquote p { margin: 6px 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--inline-code-bg);
+  color: var(--inline-code-text);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 6px;
+  padding: 1px 6px;
+  direction: ltr;
+  unicode-bidi: embed;
+  white-space: nowrap;
+}
+pre.code-block {
+  direction: ltr;
+  text-align: left;
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 18px;
+  border-radius: 12px;
+  overflow-x: auto;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  line-height: 1.65;
+  tab-size: 4;
+}
+pre.code-block code {
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 0;
+  font-size: 0.88rem;
+  white-space: pre;
+  unicode-bidi: normal;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  font-size: 0.95rem;
+}
+thead th {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  text-align: start;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--border);
+}
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
+td code, th code { white-space: normal; }
+.math-inline, .math-display, mjx-container {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.math-inline { display: inline-block; }
+.math-display {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 14px 0;
+  text-align: center;
+}
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 18px 0 26px;
+  box-shadow: var(--shadow);
+}
+.toc summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 1.02rem;
+}
+.toc ul { list-style: none; padding: 8px 0 0; margin: 0; columns: 2; column-gap: 28px; }
+.toc li { break-inside: avoid; margin: 4px 0; }
+.toc-h2 { font-weight: 700; }
+.toc-h3 { padding-inline-start: 14px; font-size: 0.92rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+@media (max-width: 720px) {
+  body { line-height: 1.85; }
+  main { padding: 18px 14px 64px; }
+  .toc ul { columns: 1; }
+  table { display: block; overflow-x: auto; white-space: normal; }
+}
+@media print {
+  .topbar, .toc, .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  main { max-width: none; padding: 0; }
+  table, blockquote, pre.code-block { box-shadow: none; break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
+
+pre.code-block.rtl-code {
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: plaintext;
+  font-family: "Cairo", "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif;
+}
+</style>
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="brand">CS301 · Lecture 5 — Quicksort</div>
+  <div class="actions">
+    <button type="button" id="themeBtn" aria-label="تبديل الوضع الليلي">🌙 ليلي</button>
+    <button type="button" onclick="window.print()">🖨️ طباعة</button>
+  </div>
+</header>
+<main>
+<nav class="toc" aria-label="فهرس المحتويات"><details open><summary>فهرس المحتويات</summary><ul>
+<li class="toc-h2"><a href="#sec-1">1. الصورة الكبيرة وخريطة المحاضرة</a></li>
+<li class="toc-h3"><a href="#sec-2">1.1 ما المشكلة الأساسية التي تعالجها هذه المحاضرة؟</a></li>
+<li class="toc-h3"><a href="#sec-3">1.2 كيف ترتبط هذه المحاضرة بباقي المنهج؟</a></li>
+<li class="toc-h3"><a href="#sec-4">1.3 قائمة الموضوعات الفرعية التي ستتقنها بنهاية الملف</a></li>
+<li class="toc-h2"><a href="#sec-5">2. قاموس المصطلحات المضبوطة</a></li>
+<li class="toc-h2"><a href="#sec-6">3. الشرح التفصيلي للمفاهيم والخوارزميات</a></li>
+<li class="toc-h3"><a href="#sec-7">3.1 الفكرة الجوهرية لـ Quicksort</a></li>
+<li class="toc-h3"><a href="#sec-8">3.2 خوارزمية PARTITION — النسخة الرسمية (CLRS / Lomuto)</a></li>
+<li class="toc-h3"><a href="#sec-9">3.3 خوارزمية QUICKSORT الكاملة</a></li>
+<li class="toc-h3"><a href="#sec-10">3.4 نسختا الـ Partitioning في السلايدات: Lomuto (آخر Pivot) مقابل Hoare-style (مؤشران من الطرفين)</a></li>
+<li class="toc-h3"><a href="#sec-11">3.5 تتبع مثال Partitioning Example Last Pivot (السلايد 14)</a></li>
+<li class="toc-h3"><a href="#sec-12">3.6 تتبع مثال Partitioning Example 1st Pivot (السلايد 15)</a></li>
+<li class="toc-h3"><a href="#sec-13">3.7 المثال الأول الكامل: فرز $[9,12,6,1,2,9,17]$ (السلايدات 20–22)</a></li>
+<li class="toc-h3"><a href="#sec-14">3.8 المثال الثاني الكامل: فرز $\{1,12,5,26,7,14,3,7,2\}$ (السلايدات 23–24)</a></li>
+<li class="toc-h3"><a href="#sec-15">3.9 تحليل التعقيد الكامل لـ Quicksort (السلايدات 25، 28–31)</a></li>
+<li class="toc-h3"><a href="#sec-16">3.10 اختيار الـ Pivot وPicking Better Pivot (السلايدات 18–19، 32)</a></li>
+<li class="toc-h3"><a href="#sec-17">3.11 Quicksort for Small Arrays (السلايد 33)</a></li>
+<li class="toc-h3"><a href="#sec-18">3.12 Merge Sort Vs. Quick Sort (السلايد 34)</a></li>
+<li class="toc-h3"><a href="#sec-19">3.13 Randomized Quicksort (السلايدات 35–36)</a></li>
+<li class="toc-h2"><a href="#sec-20">4. دليل الحل العملي (كيف ولماذا؟)</a></li>
+<li class="toc-h3"><a href="#sec-21">4.1 نوع المسألة 1: تتبع PARTITION(A,p,r) (Lomuto)</a></li>
+<li class="toc-h3"><a href="#sec-22">4.2 نوع المسألة 2: تتبع QUICKSORT كاملاً (شجرة الاستدعاءات)</a></li>
+<li class="toc-h3"><a href="#sec-23">4.3 نوع المسألة 3: تتبع Hoare-style (أول Pivot + مؤشران من الطرفين)</a></li>
+<li class="toc-h3"><a href="#sec-24">4.4 نوع المسألة 4: تحليل التعقيد واشتقاق الـ Recurrence</a></li>
+<li class="toc-h3"><a href="#sec-25">4.5 حل Task 20 min بالكامل (السلايد 37)</a></li>
+<li class="toc-h3"><a href="#sec-26">4.6 حل Exercise 2 (السلايد 39)</a></li>
+<li class="toc-h3"><a href="#sec-27">4.7 حل Exercise 3 (السلايد 40)</a></li>
+<li class="toc-h2"><a href="#sec-28">5. أفخاخ الامتحان والأخطاء الشائعة</a></li>
+<li class="toc-h3"><a href="#sec-29">5.1 أفخاخ مفاهيمية</a></li>
+<li class="toc-h3"><a href="#sec-30">5.2 أفخاخ التتبع والصياغة</a></li>
+<li class="toc-h3"><a href="#sec-31">5.3 أخطاء/عدم اتساق السلايدات وتصحيحها (Errata)</a></li>
+<li class="toc-h2"><a href="#sec-32">6. ورقة المراجعة السريعة قبل اللجنة (Cheat Sheet)</a></li>
+<li class="toc-h2"><a href="#sec-33">7. اختبر فهمك (10 أسئلة امتحان محلولة بالتبرير)</a></li>
+<li class="toc-h3"><a href="#sec-34">سؤال 1 (اختيار من متعدد) — تتبع PARTITION</a></li>
+<li class="toc-h3"><a href="#sec-35">سؤال 2 (اختيار من متعدد) — كل العناصر متساوية</a></li>
+<li class="toc-h3"><a href="#sec-36">سؤال 3 (صح/خطأ مع التصويب) — Randomized Quicksort</a></li>
+<li class="toc-h3"><a href="#sec-37">سؤال 4 (اختيار من متعدد) — Picking Pivot</a></li>
+<li class="toc-h3"><a href="#sec-38">سؤال 5 (مسألة قصيرة) — تتبع PARTITION</a></li>
+<li class="toc-h3"><a href="#sec-39">سؤال 6 (سؤال قصير) — تحليل تقسيم $9:1$</a></li>
+<li class="toc-h3"><a href="#sec-40">سؤال 7 (اختيار من متعدد) — طرق اختيار الـ Pivot</a></li>
+<li class="toc-h3"><a href="#sec-41">سؤال 8 (اختيار من متعدد) — Quicksort for Small Arrays</a></li>
+<li class="toc-h3"><a href="#sec-42">سؤال 9 (اختيار من متعدد) — Merge Sort مقابل Quick Sort</a></li>
+<li class="toc-h3"><a href="#sec-43">سؤال 10 (مسألة قصيرة) — دمج $k$ قوائم مرتبة</a></li>
+</ul></details></nav>
+<h1>CS301 — Lecture 5: Quicksort (Chapter 7)</h1>
+<blockquote><p><strong>ملف مرجعي مستقل بالكامل</strong> لمحاضرة <em>Analysis and Design of Algorithms (CS301)</em> — Lecture 5. المحتوى مبني حرفياً على سلايدات المحاضرة (41 سلايداً) مع شرح كامل: تعريف <code dir="ltr">Quicksort</code>، <code dir="ltr">PARTITION</code>، <code dir="ltr">Loop Invariant</code>، تتبع الأمثلة، تحليل التعقيد، اختيار الـ <code dir="ltr">Pivot</code>، <code dir="ltr">Randomized Quicksort</code>، حل <code dir="ltr">Task 20 min</code>، وحل تمارين <code dir="ltr">Exercise 2</code> و<code dir="ltr">Exercise 3</code> العملية، مع تنبيهات صريحة لأخطاء/عدم اتساق السلايدات.</p></blockquote>
+<blockquote><p><strong>ملاحظة على عنوان الـ PDF:</strong> بيانات الملف الوصفية (PDF metadata) تحمل عنوان <em>“Chapter 5: Probabilistic Analysis and Randomized Algorithms”</em>، لكن السلايد 3 ينص صراحة على <strong>Chapter 7 — Quicksort</strong>، وكل محتوى السلايدات هو <code dir="ltr">Quicksort</code>. التزمنا بعنوان المحتوى الفعلي: <strong>Quicksort</strong>.</p></blockquote>
+<hr />
+<h2 id="sec-1">1. الصورة الكبيرة وخريطة المحاضرة</h2>
+<h3 id="sec-2">1.1 ما المشكلة الأساسية التي تعالجها هذه المحاضرة؟</h3>
+<p>المحاضرة تجيب على سؤالين جوهريين في تصميم وتحليل خوارزميات الفرز:</p>
+<ol>
+<li><strong>كيف نصمم خوارزمية فرز أسرع عملياً من <code dir="ltr">Merge Sort</code> باستخدام <code dir="ltr">Divide and Conquer</code> دون الحاجة إلى مصفوفات مساعدة؟</strong> الإجابة: <strong><code dir="ltr">Quicksort</code></strong>، الذي يعتمد على:</li>
+</ol>
+<ul>
+<li>اختيار عنصر يسمى <strong><code dir="ltr">Pivot</code></strong>.</li>
+<li><strong><code dir="ltr">Partitioning</code></strong>: إعادة ترتيب المصفوفة حول الـ <code dir="ltr">Pivot</code> بحيث تكون العناصر الأصغر أو المساوية له على يساره، والعناصر الأكبر (أو المساوية حسب النسخة) على يمينه.</li>
+<li>استدعاء <code dir="ltr">Quicksort</code> recursively على الجزأين الأيسر والأيمن.</li>
+<li><strong><code dir="ltr">Combine</code></strong>: لا يوجد عمل دمج؛ لأن العناصر أصبحت في مكانها النهائي داخل المصفوفة (<code dir="ltr">in place</code>).</li>
+</ul>
+<ol>
+<li><strong>ما هو أداء <code dir="ltr">Quicksort</code> في الحالات المختلفة، وكيف نتعامل مع أسوأ حالة؟</strong> الإجابة:</li>
+</ol>
+<ul>
+<li><strong><code dir="ltr">Worst case</code></strong>: <span class="math-inline">$\Theta(n^2)$</span> عندما تكون الـ <code dir="ltr">Partitioning</code> غير متوازنة تماماً (مثل اختيار أصغر/أكبر عنصر كـ <code dir="ltr">Pivot</code> في مصفوفة مرتبة).</li>
+<li><strong><code dir="ltr">Best case</code></strong>: <span class="math-inline">$\Theta(n \lg n)$</span> عندما يقسم الـ <code dir="ltr">Pivot</code> المصفوفة إلى نصفين متساويين تقريباً.</li>
+<li><strong><code dir="ltr">Average / Expected</code></strong>: <span class="math-inline">$\Theta(n \lg n)$</span>، وهو الأقرب للـ <code dir="ltr">Best case</code>، مع ثوابت صغيرة مخفية.</li>
+<li>الحل العملي لتجنب أسوأ حالة معتمدة على ترتيب الدخل: <strong><code dir="ltr">Randomized Quicksort</code></strong> باختيار <code dir="ltr">Pivot</code> عشوائياً من المصفوفة الفرعية.</li>
+</ul>
+<h3 id="sec-3">1.2 كيف ترتبط هذه المحاضرة بباقي المنهج؟</h3>
+<table>
+<thead>
+<tr>
+<th>المحاضرات السابقة</th>
+<th>هذه المحاضرة</th>
+<th>المحاضرات اللاحقة (مواضيع Exercise)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="ltr">Insertion Sort</code> (زمن <span class="math-inline">$O(n)$</span> في المرتبة، <span class="math-inline">$\Theta(n^2)$</span> في الأسوأ)، <code dir="ltr">Merge Sort</code> (<span class="math-inline">$\Theta(n \lg n)$</span> دائماً لكنه ليس <code dir="ltr">in-place</code>)، <code dir="ltr">Recurrence</code> و<code dir="ltr">Recursion Tree</code> و<code dir="ltr">Substitution Method</code> و<code dir="ltr">Master Theorem</code>، <code dir="ltr">Asymptotic Notation</code> (<span class="math-inline">$O,\Omega,\Theta$</span>)</td>
+<td><code dir="ltr">Quicksort</code> + <code dir="ltr">Partitioning</code> + <code dir="ltr">Loop Invariant</code> + <code dir="ltr">Worst/Best/Average Analysis</code> + <code dir="ltr">Randomized Quicksort</code></td>
+<td>تمارين المحاضرة تشير إلى <code dir="ltr">Heaps</code> و<code dir="ltr">MAX-HEAPIFY</code> و<code dir="ltr">Priority Queues</code> (الفصل 6).</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code dir="ltr">Quicksort</code> هو تطبيق مباشر لـ <strong><code dir="ltr">Divide and Conquer</code></strong> لكنه يختلف عن <code dir="ltr">Merge Sort</code> في أن:</li>
+<li><strong><code dir="ltr">Divide</code></strong> ثقيلة: <code dir="ltr">PARTITION</code> يكلف <span class="math-inline">$\Theta(n)$</span>.</li>
+<li><strong><code dir="ltr">Combine</code></strong> مجانية: لا دمج بعد الإرجاع.</li>
+<li><strong><code dir="ltr">Merge Sort</code></strong> العكس: <code dir="ltr">Divide</code> شبه مجانية، و<code dir="ltr">Combine</code> تكلف <span class="math-inline">$\Theta(n)$</span>.</li>
+<li>كفاءة <code dir="ltr">Quicksort</code> تعتمد كلياً على <strong>توازن <code dir="ltr">Partitioning</code></strong>؛ وهذا يربط المحاضرة بمفهوم الـ <code dir="ltr">Recurrence Equation</code>:</li>
+</ul>
+<span class="math-display">$$T(n)=T(k)+T(n-1-k)+\Theta(n)$$</span>
+<p>حيث <span class="math-inline">$k$</span> عدد العناصر على يسار الـ <code dir="ltr">Pivot</code>.</p>
+<ul>
+<li>مفهوم <code dir="ltr">Loop Invariant</code> في <code dir="ltr">PARTITION</code> يصف مناطق المصفوفة الأربع أثناء تنفيذ الحلقة ويُستخدم لتتبع سلوك الخوارزمية خطوة بخطوة.</li>
+<li><code dir="ltr">Randomized Quicksort</code> يمهد لفكرة <strong><code dir="ltr">Randomized Algorithms</code></strong> و<code dir="ltr">Probabilistic Analysis</code> التي ستُستخدم في الفصول اللاحقة.</li>
+</ul>
+<h3 id="sec-4">1.3 قائمة الموضوعات الفرعية التي ستتقنها بنهاية الملف</h3>
+<ul>
+<li>[ ] تعريف <code dir="ltr">Quicksort</code> والفكرة الجوهرية وخطواته الخمس الأساسية.</li>
+<li>[ ] <code dir="ltr">Divide / Conquer / Combine</code> في <code dir="ltr">Quicksort</code> (السلايد 26).</li>
+<li>[ ] خوارزمية <code dir="ltr">PARTITION</code> (نسخة CLRS / Lomuto) سطراً بسطر مع الـ <code dir="ltr">Boundary Conditions</code>.</li>
+<li>[ ] <code dir="ltr">Loop Invariant</code> لـ <code dir="ltr">PARTITION</code> بشروطه الأربعة.</li>
+<li>[ ] تحليل زمن <code dir="ltr">PARTITION</code>: <span class="math-inline">$\Theta(n)$</span>، وتحليل الفراغ: <span class="math-inline">$O(1)$</span> إضافي.</li>
+<li>[ ] <code dir="ltr">QUICKSORT</code> pseudocode سطراً بسطر ونمط الـ <code dir="ltr">Recurrence</code> العام.</li>
+<li>[ ] التفرقة بين نسختي الـ <code dir="ltr">Partitioning</code> في السلايدات: <code dir="ltr">Lomuto</code> (آخر عنصر <code dir="ltr">Pivot</code>) و<code dir="ltr">Hoare-style</code> (مؤشران من الطرفين).</li>
+<li>[ ] تتبع مثال <code dir="ltr">Last Pivot</code>: المصفوفة <span class="math-inline">$[8,1,6,4,0,3,9,5]$</span>.</li>
+<li>[ ] تتبع مثال <code dir="ltr">First Pivot</code>: المصفوفة <span class="math-inline">$[4,3,6,9,2,4,3,1,2,1,8,9,3,5,6]$</span>.</li>
+<li>[ ] تتبع مثال <code dir="ltr">[9,12,6,1,2,9,17]</code> كاملاً (Partitioning + Recursive calls + Combine).</li>
+<li>[ ] تتبع مثال <code dir="ltr">{1,12,5,26,7,14,3,7,2}</code> كاملاً.</li>
+<li>[ ] تحليل أسوأ حالة <span class="math-inline">$\Theta(n^2)$</span>، وأفضل حالة <span class="math-inline">$\Theta(n \lg n)$</span>، وتقسيم <span class="math-inline">$9:1$</span> و<span class="math-inline">$O(n \lg n)$</span>.</li>
+<li>[ ] <code dir="ltr">Recursion Tree</code> لتقسيم <span class="math-inline">$9:1$</span>: المستويات الكاملة <span class="math-inline">$\log_{10} n$</span> والمستويات غير الفارغة <span class="math-inline">$\log_{10/9} n$</span>.</li>
+<li>[ ] طرق اختيار الـ <code dir="ltr">Pivot</code>: الأول، الأخير، العشوائي، الوسيط (<code dir="ltr">Median</code>) ومزايا/عيوب كل منها.</li>
+<li>[ ] <code dir="ltr">Quicksort</code> للمصفوفات الصغيرة (<code dir="ltr">Cutoff</code>) و<code dir="ltr">Insertion Sort</code> عند <span class="math-inline">$N \le 10$</span> (وحتى <span class="math-inline">$N \le 20$</span>).</li>
+<li>[ ] المقارنة بين <code dir="ltr">Merge Sort</code> و<code dir="ltr">Quick Sort</code>: التعقيد، المقارنات، النقل، <code dir="ltr">Java</code>، القوائم المترابطة.</li>
+<li>[ ] <code dir="ltr">Randomized Quicksort</code>: <code dir="ltr">RANDOMIZED-PARTITION</code> و<code dir="ltr">RANDOMIZED-QUICKSORT</code> ولماذا يحل مشكلة أسوأ حالة.</li>
+<li>[ ] حل <code dir="ltr">Task 20 min</code> كاملاً: تتبع المصفوفة <span class="math-inline">$[10,80,30,90,40,50,70,45,65,15]$</span> + زمن التشغيل عند تساوي كل العناصر.</li>
+<li>[ ] حل <code dir="ltr">Exercise 2</code>: التمرينان <code dir="ltr">6.1-1</code> و<code dir="ltr">6.1-5</code>.</li>
+<li>[ ] حل <code dir="ltr">Exercise 3</code>: التمرين <code dir="ltr">6.5-9</code>.</li>
+<li>[ ] تصحيح أخطاء السلايدات المطبعية/المنطقية وتنبيهات الامتحان.</li>
+</ul>
+<blockquote><p><strong>ملاحظة تغطية:</strong> لا تحتوي المحاضرة على <code dir="ltr">Assignment</code> منفصل؛ التكليفات العملية المغطاة في هذه النسخة هي <code dir="ltr">Task 20 min</code> و<code dir="ltr">Exercise 2</code> و<code dir="ltr">Exercise 3</code> (الأجزاء غير البرهانية)، وهي محلولة بالكامل أدناه.</p></blockquote>
+<hr />
+<h2 id="sec-5">2. قاموس المصطلحات المضبوطة</h2>
+<table>
+<thead>
+<tr>
+<th>المصطلح الإنجليزي (ثابت حرفياً)</th>
+<th>المعنى الدقيق بالعربية</th>
+<th>متى ولماذا نستخدمه في صياغة الإجابة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code dir="ltr">Quicksort</code></strong></td>
+<td>خوارزمية فرز بالفرز السريع تعتمد على <code dir="ltr">Divide and Conquer</code> والـ <code dir="ltr">Partitioning</code></td>
+<td>اسم الخوارزمية الأساسي؛ يُكتب <code dir="ltr">Quicksort</code> أو <code dir="ltr">QUICKSORT</code> حسب السياق (النص/الـ Pseudocode)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Pivot</code></strong></td>
+<td>العنصر المحوري الذي تُقسَّم حوله المصفوفة</td>
+<td>نقول: “اختر <code dir="ltr">pivot</code> ثم <code dir="ltr">partition</code> حوله”؛ في <code dir="ltr">PARTITION</code> الرسمية <code dir="ltr">pivot</code> هو <span class="math-inline">$x=A[r]$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Partitioning</code></strong></td>
+<td>عملية إعادة ترتيب المصفوفة الفرعية حول الـ <code dir="ltr">Pivot</code></td>
+<td>تصف الخطوة <code dir="ltr">Divide</code> في <code dir="ltr">Quicksort</code>؛ تُكتب دالة <code dir="ltr">PARTITION(A,p,r)</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">PARTITION</code></strong></td>
+<td>إجراء التقسيم (عادة نسخة CLRS / Lomuto التي تختار <span class="math-inline">$A[r]$</span>)</td>
+<td>إذا طلب الامتحان تتبع <code dir="ltr">PARTITION</code> فاستخدم pseudocode السلايد 12 (آخر عنصر <code dir="ltr">pivot</code>)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">RANDOMIZED-PARTITION</code></strong></td>
+<td>نسخة <code dir="ltr">PARTITION</code> التي تختار <code dir="ltr">Pivot</code> عشوائياً</td>
+<td>في <code dir="ltr">Randomized Quicksort</code>؛ نبدل <span class="math-inline">$A[r]$</span> مع عنصر عشوائي ثم نستدعي <code dir="ltr">PARTITION</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">QUICKSORT</code></strong></td>
+<td>الإجراء التكراري الرئيسي للفرز</td>
+<td><code dir="ltr">QUICKSORT(A,p,r)</code>؛ الاستدعاء الأولي <code dir="ltr">QUICKSORT(A,1,n)</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">RANDOMIZED-QUICKSORT</code></strong></td>
+<td>الإجراء التكراري الذي يستدعي <code dir="ltr">RANDOMIZED-PARTITION</code></td>
+<td>للإجابة على أسئلة <code dir="ltr">Randomized Quicksort</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Divide and Conquer</code></strong></td>
+<td>فرّق تسُد: <code dir="ltr">Divide</code> ثم <code dir="ltr">Conquer</code> ثم <code dir="ltr">Combine</code></td>
+<td>لوصف نمط الخوارزمية؛ التزم بالأسماء الثلاثة باللغة الإنجليزية</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Divide</code></strong></td>
+<td>خطوة التقسيم في <code dir="ltr">Quicksort</code></td>
+<td><code dir="ltr">Partition A[p..r]</code> إلى <span class="math-inline">$A[p..q-1]$</span> و<span class="math-inline">$A[q+1..r]$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Conquer</code></strong></td>
+<td>خطوة حل المسائل الفرعية recursively</td>
+<td>استدعاء <code dir="ltr">QUICKSORT</code> على كل جزء</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Combine</code></strong></td>
+<td>خطوة دمج الحلول</td>
+<td>في <code dir="ltr">Quicksort</code>: <strong>لا عمل</strong> (<code dir="ltr">No work is needed</code>)؛ المصفوفة مرتبة <code dir="ltr">in place</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">In-place</code></strong></td>
+<td>خوارزمية لا تستخدم ذاكرة إضافية بمقدار <span class="math-inline">$\Theta(n)$</span></td>
+<td><code dir="ltr">Quicksort</code> يعد <code dir="ltr">in-place</code> لأن <code dir="ltr">PARTITION</code> يعمل بـ <span class="math-inline">$O(1)$</span> ذاكرة إضافية (لكن انتبه لذاكرة الـ recursion stack)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Loop Invariant</code></strong></td>
+<td>حلقة ثابتة (خاصية صحيحة قبل/خلال/بعد الحلقة)</td>
+<td>لوصف حالة المناطق الأربع في المصفوفة أثناء تنفيذ <code dir="ltr">PARTITION</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Base Case</code></strong></td>
+<td>حالة التوقف في الـ recursion</td>
+<td>في <code dir="ltr">QUICKSORT</code>: إذا <span class="math-inline">$p \ge r$</span> (مصفوفة فارغة أو عنصر واحد) لا تفعل شيئاً</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Recursive call</code></strong></td>
+<td>الاستدعاء الذاتي للدالة</td>
+<td><code dir="ltr">QUICKSORT(A,p,q-1)</code> و<code dir="ltr">QUICKSORT(A,q+1,r)</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Subarray</code></strong></td>
+<td>المصفوفة الفرعية من <span class="math-inline">$p$</span> إلى <span class="math-inline">$r$</span></td>
+<td>نكتبها <span class="math-inline">$A[p..r]$</span> بفهرسة <code dir="ltr">1-based indexing</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">1-based indexing</code></strong></td>
+<td>فهرسة تبدأ من 1</td>
+<td>كل الخوارزميات في المحاضرة تستخدم <span class="math-inline">$A[1..n]$</span> و<span class="math-inline">$p,q,r$</span> بفهرسة 1</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Pseudocode</code></strong></td>
+<td>الكود الوصفي الخوارزمي</td>
+<td>تُكتب به الخوارزمية في الامتحان بـ <code dir="ltr">QUICKSORT</code>/<code dir="ltr">PARTITION</code> الرسمية</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">exchange</code> / <code dir="ltr">swap</code></strong></td>
+<td>تبادل قيمتي عنصرين</td>
+<td>يُكتب <code dir="ltr">exchange A[i] with A[j]</code>؛ لا تستخدم <code dir="ltr">=</code> للتبديل</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Balanced partitioning</code></strong></td>
+<td>تقسيم متوازن: جزآن متقاربان في الحجم</td>
+<td>أفضل حالة وتقسيم <span class="math-inline">$n/2$</span> أو <span class="math-inline">$9:1$</span>؛ تؤدي إلى <span class="math-inline">$O(n \lg n)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Unbalanced partitioning</code></strong></td>
+<td>تقسيم غير متوازن: جزء كبير وجزء صغير/فارغ</td>
+<td>أسوأ حالة: <span class="math-inline">$0$</span> و<span class="math-inline">$n-1$</span>؛ تؤدي إلى <span class="math-inline">$\Theta(n^2)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Worst-case running time</code></strong></td>
+<td>زمن أسوأ حالة</td>
+<td>لـ <code dir="ltr">Quicksort</code>: <span class="math-inline">$\Theta(n^2)$</span> عند التقسيم غير المتوازن تماماً</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Best-case running time</code></strong></td>
+<td>زمن أفضل حالة</td>
+<td>لـ <code dir="ltr">Quicksort</code>: <span class="math-inline">$\Theta(n \lg n)$</span> عند التقسيم المتوازن تماماً</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Average-case running time</code></strong></td>
+<td>متوسط الزمن على توزيع افتراضات الدخل</td>
+<td>يفترض عادةً أن جميع permutations الدخل متساوية الاحتمال</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Expected running time</code></strong></td>
+<td>الزمن المتوقع على عشوائية الخوارزمية نفسها</td>
+<td>لـ <code dir="ltr">Randomized Quicksort</code>: <span class="math-inline">$\Theta(n \lg n)$</span> في الحالة القياسية/العناصر المتمايزة (أما مع Lomuto وكل العناصر متساوية فيصبح <span class="math-inline">$\Theta(n^2)$</span>؛ راجع Task 2)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Randomized algorithm</code></strong></td>
+<td>خوارزمية تعتمد على أرقام/قرارات عشوائية</td>
+<td><code dir="ltr">Randomized Quicksort</code>؛ لحماية الأداء من ترتيبات الدخل السيئة</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Random sampling</code></strong></td>
+<td>اختيار عنصر عشوائي من المصفوفة كـ <code dir="ltr">Pivot</code></td>
+<td>البديل الأرخص عن <code dir="ltr">random permutation</code> الكاملة</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Random permutation</code></strong></td>
+<td>تبديل عشوائي كامل لعناصر المصفوفة</td>
+<td>طريقة بديلة للنظر في <code dir="ltr">Randomized Quicksort</code> لكنها مكلفة <span class="math-inline">$O(n)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Median</code></strong></td>
+<td>الوسيط: عنصر نصف القيم أكبر منه ونصفها أصغر</td>
+<td><code dir="ltr">Pivot</code> مثالي يقسم المصفوفة نصفين؛ لكن إيجاده صعب/مكلف</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Cutoff</code></strong></td>
+<td>حد التبديل إلى <code dir="ltr">Insertion Sort</code> للمصفوفات الصغيرة</td>
+<td><code dir="ltr">Quicksort</code> للمصفوفات الصغيرة (<span class="math-inline">$N\le 20$</span>، cutoff جيد <span class="math-inline">$N=10$</span>)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Merge Sort</code></strong></td>
+<td>خوارزمية الفرز بالدمج</td>
+<td>للمقارنة: <span class="math-inline">$\Theta(n \lg n)$</span> دائماً، يحتاج <span class="math-inline">$O(n)$</span> ذاكرة إضافية</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Insertion Sort</code></strong></td>
+<td>خوارزمية الفرز بالإدراج</td>
+<td>للمقارنة: <span class="math-inline">$O(n)$</span> على دخل مرتب، <span class="math-inline">$\Theta(n^2)$</span> في الأسوأ؛ تُستخدم للمصفوفات الصغيرة</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Heap</code></strong></td>
+<td>شجرة ثنائية شبه كاملة تحقق خاصية الـ heap</td>
+<td>ترد في <code dir="ltr">Exercise 2</code> و<code dir="ltr">Exercise 3</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Min-Heap</code> / <code dir="ltr">Max-Heap</code></strong></td>
+<td>heap يحقق <span class="math-inline">$A[\text{parent}] \le A[\text{child}]$</span> / <span class="math-inline">$A[\text{parent}] \ge A[\text{child}]$</span></td>
+<td>في <code dir="ltr">6.1-5</code> (مصفوفة مرتبة تصاعدياً هي <code dir="ltr">min-heap</code>)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Height</code> (heap)</strong></td>
+<td>عدد الحواف على أطول مسار نزولي من الجذر إلى ورقة</td>
+<td>في <code dir="ltr">6.1-1</code>: أقل/أكبر عدد عناصر لارتفاع <span class="math-inline">$h$</span> هما <span class="math-inline">$2^h$</span> و<span class="math-inline">$2^{h+1}-1$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Priority Queue</code></strong></td>
+<td>طابور أولوية يدعم <code dir="ltr">INSERT</code>, <code dir="ltr">EXTRACT-MIN</code>, <code dir="ltr">DECREASE-KEY</code></td>
+<td>في <code dir="ltr">6.5-9</code>: دمج <span class="math-inline">$k$</span> قوائم مرتبة في <span class="math-inline">$O(n\lg k)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Stable Sort</code></strong></td>
+<td>فرز يحافظ على الترتيب النسبي للعناصر المتساوية</td>
+<td>ليست مذكورة في السلايدات؛ <code dir="ltr">Quicksort</code> (بهذه النسخة) ليس stable (معلومة إضافية فقط)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-6">3. الشرح التفصيلي للمفاهيم والخوارزميات</h2>
+<h3 id="sec-7">3.1 الفكرة الجوهرية لـ <code dir="ltr">Quicksort</code></h3>
+<h4>3.1.1 التعريف الرسمي (السلايد 4)</h4>
+<p><code dir="ltr">Quicksort</code> هي خوارزمية فرز تعمل على مجموعة (<code dir="ltr">collection</code>) عن طريق:</p>
+<ol>
+<li>اختيار عنصر يسمى <strong><code dir="ltr">pivot point</code></strong>.</li>
+<li><strong><code dir="ltr">partitioning</code></strong> المجموعة حول الـ <code dir="ltr">pivot</code>، بحيث تكون العناصر <strong>الأصغر</strong> من الـ <code dir="ltr">pivot</code> <strong>قبله</strong>، والعناصر <strong>الأكبر</strong> منه <strong>بعده</strong>.</li>
+<li>تكرار اختيار <code dir="ltr">pivot</code> وتقسيم المجموعة إلى قوائم أحادية العنصر (<code dir="ltr">single-element lists</code>) حتى تنتهي، ثم تجميعها معاً لتكوين قائمة مرتبة واحدة.</li>
+</ol>
+<h4>3.1.2 الخطوات الأربع المرسومة (السلايدات 5–7)</h4>
+<pre class="code-block rtl-code" dir="rtl"><code>(1) ابدأ بمجموعة غير مرتبة (unsorted collection)
+        [ ][ ][ ][ ][ ][ ][ ]
+
+(2) اختر عنصراً ليكون الـ pivot
+        [ ][ ][ ][ ][ ][ ][pivot]
+
+(3) باستخدام الـ pivot، قسّم المجموعة إلى جزأين:
+        [ أقل من pivot ]  [ pivot ]  [ أكبر من pivot ]
+    - العناصر الأصغر تنتقل إلى اليسار/الأمام
+    - العناصر الأكبر تنتقل إلى اليمين/الخلف
+
+(4) استمر في اختيار pivot وتقسيم كل جزء recursively
+    حتى تصبح كل العناصر مرتبة بالنسبة للـ pivot الأصلي وما بعده.</code></pre>
+<blockquote><p><strong><code dir="ltr">Partitioning at various levels</code> (السلايد 11):</strong> بعد التقسيم عند المستوى الأول تصبح المصفوفة مقسمة إلى جزأين حول الـ pivot؛ بعد معالجة كل جزء recursively تصبح أربعة أجزاء، ثم ثمانية، وهكذا. هذا الرسم يوضح كيف تنكمش المشكلة إلى مصفوفات فرعية أصغر في كل مستوى، وهو الأساس الذي يجعل <code dir="ltr">Quicksort</code> أسرع من الخوارزميات التربيعية عند توازن التقسيم.</p></blockquote>
+<h4>3.1.3 الفكرة الأساسية الخمس (السلايد 9)</h4>
+<ol>
+<li>اختر عنصر <code dir="ltr">pivot</code> سمّه <span class="math-inline">$p$</span> من المصفوفة.</li>
+<li><strong><code dir="ltr">Partition step</code></strong>:</li>
+</ol>
+<ul>
+<li>انقل كل الأعداد الأصغر من أو المساوية لـ <span class="math-inline">$p$</span> (<span class="math-inline">$\le p$</span>) إلى القسم الأيسر.</li>
+<li>انقل كل الأعداد الأكبر من <span class="math-inline">$p$</span> (<span class="math-inline">$&gt; p$</span>) إلى القسم الأيمن.</li>
+</ul>
+<ol>
+<li>ضع الـ <code dir="ltr">pivot</code> <span class="math-inline">$p$</span> في موضعه النهائي في الترتيب (في الوسط) (<code dir="ltr">final sorted index</code>).</li>
+<li>استدعِ <code dir="ltr">Quicksort</code> recursively على القسم الأيسر.</li>
+<li>استدعِ <code dir="ltr">Quicksort</code> recursively على القسم الأيمن.</li>
+</ol>
+<blockquote><p><strong>ملاحظة السلايد 9:</strong> في كل <code dir="ltr">recursive call</code> يقل حجم المصفوفة بعنصر واحد على الأقل، وهذا يمنع <strong><code dir="ltr">infinite loops</code></strong> تماماً. <strong>تنبيه دقة (erratum):</strong> عبارة السلايد “completely preventing infinite loops and stack overflow” مبالغ فيها؛ الـ recursion فعلاً تنتهي دائماً لأن الـ pivot يُستبعد من الاستدعاءات، لكن <strong>عمق الـ recursion</strong> في أسوأ حالة يمكن أن يصل إلى <span class="math-inline">$n$</span> (تقسيم <span class="math-inline">$0$</span> و<span class="math-inline">$n-1$</span>)، وهذا قد يسبب <code dir="ltr">stack overflow</code> عملياً للمصفوفات الضخمة. الصحيح أن نقول: الخوارزمية <strong>تتوقف دائماً</strong> ولا تدخل في حلقة لا نهائية، لكنها قد تحتاج <span class="math-inline">$O(n)$</span> stack space في الأسوأ.</p></blockquote>
+<h4>3.1.4 <code dir="ltr">Divide and Conquer</code> في <code dir="ltr">Quicksort</code> (السلايد 26)</h4>
+<p>لفرز المصفوفة الفرعية <span class="math-inline">$A[p..r]$</span>:</p>
+<ul>
+<li><strong><code dir="ltr">Divide</code></strong>: قسّم <span class="math-inline">$A[p..r]$</span> إلى مصفوفتين فرعيتين (قد تكون إحداهما فارغة) <span class="math-inline">$A[p..q-1]$</span> و<span class="math-inline">$A[q+1..r]$</span> بحيث:</li>
+<li>كل عنصر في <span class="math-inline">$A[p..q-1]$</span> يحقق <span class="math-inline">$x \le A[q]$</span> للـ pivot <span class="math-inline">$x=A[q]$</span> (أي كل عنصر في الجزء الأيسر <span class="math-inline">$\le A[q]$</span>).</li>
+<li><span class="math-inline">$A[q] \le$</span> كل عنصر في <span class="math-inline">$A[q+1..r]$</span> (أي كل عنصر في الجزء الأيمن <span class="math-inline">$\ge A[q]$</span>).</li>
+<li>تُنفَّذ خطوة <code dir="ltr">Divide</code> بإجراء <code dir="ltr">PARTITION</code> الذي يعيد الفهرس <span class="math-inline">$q$</span> الذي يفصل بين المصفوفتين.</li>
+<li><strong><code dir="ltr">Conquer</code></strong>: رتّب المصفوفتين الفرعيتين باستدعاءين recursively لـ <code dir="ltr">QUICKSORT</code>.</li>
+<li><strong><code dir="ltr">Combine</code></strong>: <strong>لا حاجة لأي عمل</strong> لدمج المصفوفتين الفرعيتين، لأنهما مرتبتان <code dir="ltr">in place</code> (الترتيب يحدث داخل نفس المصفوفة).</li>
+</ul>
+<p><strong>لماذا تكون <code dir="ltr">Combine</code> مجانية؟</strong> لأن <code dir="ltr">PARTITION</code> لا ينشئ مصفوفتين منفصلتين؛ هو فقط يعيد ترتيب العناصر داخل <span class="math-inline">$A[p..r]$</span> نفسها حول الـ <code dir="ltr">pivot</code>، وبعد فرز الجزأين بشكل مستقل تكون المصفوفة كلها مرتبة تلقائياً دون خطوة دمج كما في <code dir="ltr">Merge Sort</code>.</p>
+<hr />
+<h3 id="sec-8">3.2 خوارزمية <code dir="ltr">PARTITION</code> — النسخة الرسمية (CLRS / Lomuto)</h3>
+<h4>3.2.1 الـ <code dir="ltr">Pseudocode</code> (السلايد 12)</h4>
+<pre class="code-block" dir="ltr"><code>PARTITION(A, p, r)
+    x = A[r]                    // الـ pivot هو آخر عنصر في المصفوفة الفرعية
+    i = p - 1                   // حد نهاية منطقة العناصر &lt;= x
+    for j = p to r - 1          // افحص كل العناصر ما عدا الـ pivot
+        if A[j] &lt;= x
+            i = i + 1
+            exchange A[i] with A[j]
+    exchange A[i + 1] with A[r] // ضع الـ pivot بين المنطقتين
+    return i + 1                // الفهرس النهائي للـ pivot</code></pre>
+<blockquote><p><strong>ملاحظة على السلايد 12:</strong> نص <code dir="ltr">Base Case for Termination</code> في السلايد مقلوب/مشوَّه (mirrored text): <code dir="ltr">If the array has zero or one element deen on si ereht , eht llac otpartition method.</code> <code dir="ltr">So we need to stop eht recursive call when the than or equal to 1. array size is less.</code> <strong>التصحيح:</strong> إذا كانت المصفوفة تحتوي على <strong>صفر أو عنصر واحد</strong>، فلا حاجة لاستدعاء <code dir="ltr">PARTITION</code>. لذلك يجب إيقاف الاستدعاء التكراري عندما يكون حجم المصفوفة <strong>أقل من أو يساوي 1</strong> (<code dir="ltr">array size &lt;= 1</code>).</p></blockquote>
+<h4>3.2.2 تحليل الـ <code dir="ltr">Pseudocode</code> سطراً بسطر</h4>
+<table>
+<thead>
+<tr>
+<th>السطر</th>
+<th>الكود</th>
+<th>ماذا يفعل؟</th>
+<th>لماذا كُتب بهذه الصياغة والحدود تحديداً؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code dir="ltr">x = A[r]</code></td>
+<td>يختار آخر عنصر في <span class="math-inline">$A[p..r]$</span> كـ <code dir="ltr">pivot</code></td>
+<td>نسخة CLRS (Lomuto) تفترض أن الـ pivot في نهاية المصفوفة الفرعية؛ هذا يجعل الدمج النهائي بسيطاً: نضع الـ pivot في الفاصل <code dir="ltr">i+1</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code dir="ltr">i = p - 1</code></td>
+<td>يهيئ <code dir="ltr">i</code> إلى ما قبل أول عنصر</td>
+<td>لكي تكون المنطقة <span class="math-inline">$A[p..i]$</span> <strong>فارغة</strong> في البداية إذا لم نجد أي عنصر <span class="math-inline">$\le x$</span>؛ لو بدأنا <span class="math-inline">$i=p$</span> لكانت المنطقة تحتوي <span class="math-inline">$A[p]$</span> دون فحصه</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code dir="ltr">for j = p to r - 1</code></td>
+<td>يمر على كل العناصر ما عدا الـ pivot</td>
+<td>الـ pivot <span class="math-inline">$A[r]$</span> لا يقارن بنفسه؛ حلقة حتى <span class="math-inline">$r-1$</span> تضمن فحص كل عنصر آخر مرة واحدة. الحد الأدنى <span class="math-inline">$p$</span> يبدأ من أول عنصر في المصفوفة الفرعية</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code dir="ltr">if A[j] &lt;= x</code></td>
+<td>يختبر هل العنصر الحالي ينتمي إلى منطقة الـ <span class="math-inline">$\le x$</span></td>
+<td>الشرط <code dir="ltr">&lt;=</code> وليس <code dir="ltr">&lt;</code> لأن العناصر المساوية للـ pivot يمكن أن توضع في اليسار؛ المهم أن يحقق <code dir="ltr">PARTITION</code> الخاصية: يسار <span class="math-inline">$\le x$</span> ويمين <span class="math-inline">$\ge x$</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code dir="ltr">i = i + 1</code></td>
+<td>يوسّع منطقة <span class="math-inline">$A[p..i]$</span> بعنصر واحد</td>
+<td><code dir="ltr">i</code> دائماً يشير إلى <strong>آخر موضع</strong> في منطقة العناصر <span class="math-inline">$\le x$</span>؛ نحرك الحد بمقدار 1 فقط بعد التأكد أن العنصر مؤهل</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code dir="ltr">exchange A[i] with A[j]</code></td>
+<td>يبدّل العنصر المؤهل مع أول عنصر في منطقة الـ <span class="math-inline">$&gt;x$</span> (وهو عند <span class="math-inline">$i+1$</span> سابقاً)</td>
+<td>يضمن بقاء منطقة <span class="math-inline">$\le x$</span> في بداية المصفوفة، ومنطقة <span class="math-inline">$&gt;x$</span> في وسطها؛ العنصر الذي كان عند <span class="math-inline">$A[i+1]$</span> (وهو <span class="math-inline">$&gt;x$</span>) ينتقل إلى الموضع <code dir="ltr">j</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code dir="ltr">exchange A[i + 1] with A[r]</code></td>
+<td>يضع الـ pivot في موضعه النهائي بين المنطقتين</td>
+<td>بعد الحلقة: <span class="math-inline">$A[p..i]\le x$</span> و<span class="math-inline">$A[i+1..r-1]&gt;x$</span> و<span class="math-inline">$A[r]=x$</span>؛ فنبدل <span class="math-inline">$A[i+1]$</span> (أول عنصر <span class="math-inline">$&gt;x$</span>) مع <span class="math-inline">$A[r]$</span> (الـ pivot) يصبح الـ pivot عند <span class="math-inline">$i+1$</span></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code dir="ltr">return i + 1</code></td>
+<td>يعيد فهرس الـ pivot النهائي <span class="math-inline">$q$</span></td>
+<td>هذا الفهرس <span class="math-inline">$q$</span> هو الفاصل بين المصفوفتين الفرعيتين في <code dir="ltr">QUICKSORT</code>: يسار <span class="math-inline">$A[p..q-1]$</span> ويمين <span class="math-inline">$A[q+1..r]$</span></td>
+</tr>
+</tbody>
+</table>
+<h4>3.2.3 الـ <code dir="ltr">Loop Invariant</code> الخاص بـ <code dir="ltr">PARTITION</code> (السلايد 13)</h4>
+<p>بعد كل تكرار للحلقة (أي قبل كل تكرار تالٍ) تكون المصفوفة مقسمة إلى <strong>أربع مناطق</strong> (بعضها قد يكون فارغاً):</p>
+<ol>
+<li>جميع العناصر في <span class="math-inline">$A[p..i]$</span> تحقق <span class="math-inline">$\le x$</span> (أي <span class="math-inline">$\le$</span> الـ pivot).</li>
+<li>جميع العناصر في <span class="math-inline">$A[i+1..j-1]$</span> تحقق <span class="math-inline">$&gt; x$</span>.</li>
+<li><span class="math-inline">$A[r] = x$</span> (الـ pivot نفسه).</li>
+<li>العناصر في <span class="math-inline">$A[j..r-1]$</span> <strong>لم تُفحص بعد</strong> (<code dir="ltr">not yet examined</code>).</li>
+</ol>
+<pre class="code-block" dir="ltr"><code>       p               i                 j                 r
+       |               |                 |                 |
+       +---+---+---+---+---+---+---+---+---+---+---+---+---+
+       |   &lt;= x        |      &gt; x        |   not examined  | x |
+       +---+---+---+---+---+---+---+---+---+---+---+---+---+
+        A[p..i]         A[i+1..j-1]       A[j..r-1]         A[r]</code></pre>
+<h4>3.2.4 تحليل التعقيد الزمني والمكاني لـ <code dir="ltr">PARTITION</code> (السلايد 17)</h4>
+<ul>
+<li><strong>الزمن:</strong> الحلقة <code dir="ltr">for j = p to r - 1</code> تعمل عدد مرات ثابتاً:</li>
+</ul>
+<span class="math-display">$$(r - 1) - p + 1 = r - p = n - 1 \text{ iterations}$$</span>
+<p>حيث <span class="math-inline">$n = r-p+1$</span> هو حجم المصفوفة الفرعية. كل تكرار يحتوي على مقارنة واحدة وعمليات ثابتة (وربما تبادل واحد). التبديل الأخير والـ return عمليتان ثابتتان.</p>
+<ul>
+<li><strong>Upper bound:</strong> <span class="math-inline">$O(n)$</span>.</li>
+<li><strong>Lower bound:</strong> <span class="math-inline">$\Omega(n)$</span> لأن الحلقة تنفذ <span class="math-inline">$n-1$</span> تكراراً بغض النظر عن قيم البيانات (لا يوجد early exit).</li>
+<li>إذن <span class="math-inline">$\Theta(n)$</span>.</li>
+<li><strong>لماذا <span class="math-inline">$\Theta(n)$</span> وليس <span class="math-inline">$O(n)$</span> فقط؟</strong> لأن عدد التكرارات معروف بدقة (<span class="math-inline">$n-1$</span>) ولا يعتمد على الدخل؛ فهو حد علوي وسفلي معاً.</li>
+<li><strong>الفراغ الإضافي:</strong> <span class="math-inline">$O(1)$</span> فقط: المتغيرات <span class="math-inline">$x, i, j$</span> وعمليات تبديل في المكان؛ لا نستخدم مصفوفة مساعدة. لهذا <code dir="ltr">PARTITION</code> هو <code dir="ltr">in-place</code>.</li>
+</ul>
+<h4>3.2.5 الحل الرباعي لـ <code dir="ltr">PARTITION</code> (How / Why This Approach / Why This Exact Step / Why This Exact Phrasing)</h4>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong></li>
+</ul>
+<ol>
+<li>اكتب المصفوفة بفهارس <code dir="ltr">1-based</code> وحدد <span class="math-inline">$p,r$</span>.</li>
+<li>عيّن <span class="math-inline">$x=A[r]$</span> و<span class="math-inline">$i=p-1$</span>.</li>
+<li>ابدأ من <span class="math-inline">$j=p$</span> حتى <span class="math-inline">$r-1$</span>: قارن <span class="math-inline">$A[j]$</span> مع <span class="math-inline">$x$</span>. إن كان <span class="math-inline">$A[j]\le x$</span> فزد <span class="math-inline">$i$</span> بواحد وبدّل <span class="math-inline">$A[i]$</span> مع <span class="math-inline">$A[j]$</span>؛ وإلا اترك <span class="math-inline">$i$</span>.</li>
+<li>بعد انتهاء الحلقة نفّذ التبديل النهائي <code dir="ltr">exchange A[i+1] with A[r]</code>.</li>
+<li>أعد <span class="math-inline">$q=i+1$</span>، وتحقق من <span class="math-inline">$A[p..q-1]\le A[q]\le A[q+1..r]$</span>.</li>
+</ol>
+<ul>
+<li><strong>ليه اخترت الحل/الطريقة دي؟ (Why This Approach):</strong> السؤال يذكر <code dir="ltr">PARTITION(A,p,r)</code> أو يعطي pseudocode يبدأ بـ <code dir="ltr">x = A[r]</code>، فهذه نسخة Lomuto التي تختار آخر عنصر pivot وتستخدم فهرس <code dir="ltr">i</code> واحداً؛ لا تستخدم مؤشرين من الطرفين (Hoare) هنا.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> <code dir="ltr">i=p-1</code> يضمن أن منطقة <span class="math-inline">$\le x$</span> تبدأ فارغة؛ الحلقة تستبعد <span class="math-inline">$A[r]$</span> لأنه الـ pivot ولا معنى لمقارنته بنفسه؛ <code dir="ltr">i=i+1</code> ثم التبديل يحافظ على المنطقتين <span class="math-inline">$\le x$</span> و<span class="math-inline">$&gt;x$</span>؛ التبديل الأخير يضع الـ pivot في الفاصل بينهما وإلا لن تكون <span class="math-inline">$A[q]$</span> في مكانها النهائي.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing/Formulation):</strong> في الامتحان اكتب الحدود صراحة <code dir="ltr">for j = p to r - 1</code>، واكتب <code dir="ltr">x = A[r]</code> لا <code dir="ltr">x = A[p]</code> (إلا إذا طلب السؤال نسخة أخرى)، واكتب <code dir="ltr">return i + 1</code> مع توضيح أنه فهرس الـ pivot، واذكر أن زمن التقسيم <span class="math-inline">$\Theta(n)$</span> لأن الحلقة <span class="math-inline">$n-1$</span> تكراراً. الصياغات الخاطئة الشائعة: نسيان <code dir="ltr">i = p - 1</code> وكتابة <code dir="ltr">i = p</code>، أو نسيان التبديل الأخير، أو إرجاع <code dir="ltr">i</code> بدل <code dir="ltr">i+1</code>، أو كتابة <span class="math-inline">$O(n)$</span> فقط بدل <span class="math-inline">$\Theta(n)$</span> عند طلب tight bound.</li>
+</ul>
+<hr />
+<h3 id="sec-9">3.3 خوارزمية <code dir="ltr">QUICKSORT</code> الكاملة</h3>
+<h4>3.3.1 الـ <code dir="ltr">Pseudocode</code> (السلايد 27)</h4>
+<pre class="code-block" dir="ltr"><code>QUICKSORT(A, p, r)
+    if p &lt; r
+        q = PARTITION(A, p, r)
+        QUICKSORT(A, p, q - 1)
+        QUICKSORT(A, q + 1, r)
+
+// Initial call:
+QUICKSORT(A, 1, n)</code></pre>
+<h4>3.3.2 تحليل الـ <code dir="ltr">Pseudocode</code> سطراً بسطر</h4>
+<table>
+<thead>
+<tr>
+<th>السطر</th>
+<th>الكود</th>
+<th>ماذا يفعل؟</th>
+<th>لماذا كُتب بهذه الصياغة والحدود تحديداً؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code dir="ltr">if p &lt; r</code></td>
+<td>يتحقق أن المصفوفة الفرعية تحتوي على عنصرين على الأقل</td>
+<td>إذا <span class="math-inline">$p=r$</span> (عنصر واحد) فهي مرتبة أصلاً؛ إذا <span class="math-inline">$p&gt;r$</span> (استدعاء فارغ من recursion) لا شيء نفعله. هذا هو <code dir="ltr">Base Case for Termination</code> ويمنع الاستدعاء اللانهائي</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code dir="ltr">q = PARTITION(A, p, r)</code></td>
+<td>يقسم <span class="math-inline">$A[p..r]$</span> ويعيد موضع الـ pivot النهائي <span class="math-inline">$q$</span></td>
+<td>بعد هذا السطر: <span class="math-inline">$A[p..q-1]\le A[q]\le A[q+1..r]$</span>؛ الـ pivot <span class="math-inline">$A[q]$</span> أصبح في مكانه النهائي</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code dir="ltr">QUICKSORT(A, p, q - 1)</code></td>
+<td>يرتب الجزء الأيسر من المصفوفة</td>
+<td>الحد <code dir="ltr">q-1</code> يستبعد الـ pivot (موضعه نهائي)؛ حجم الجزء الأيسر <span class="math-inline">$q-p$</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code dir="ltr">QUICKSORT(A, q + 1, r)</code></td>
+<td>يرتب الجزء الأيمن</td>
+<td>الحد <code dir="ltr">q+1</code> يستبعد الـ pivot أيضاً؛ حجم الجزء الأيمن <span class="math-inline">$r-q$</span>. الاستدعاءان معاً يعالجان <span class="math-inline">$n-1$</span> عنصراً (كل شيء ما عدا الـ pivot)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>الاستدعاء الأولي:</strong> <code dir="ltr">QUICKSORT(A, 1, n)</code>.</li>
+<li><strong>لماذا تنتهي الخوارزمية؟</strong> في كل استدعاء تكراري يستبعد الـ <code dir="ltr">pivot</code> من المصفوفتين الفرعيتين؛ وبالتالي مجموع أحجام الاستدعاءات الفرعية = حجم المصفوفة الأصلية <span class="math-inline">$- 1$</span>، أي أن الحجم يقل بعنصر واحد على الأقل في كل مستوى. القاعدة <span class="math-inline">$p \ge r$</span> تتوقف عند حجم 0 أو 1. (كما ذُكر، التوقف مضمون، لكن العمق قد يصل إلى <span class="math-inline">$n$</span> في أسوأ حالة.)</li>
+<li><strong>الـ <code dir="ltr">Combine</code>:</strong> لا يوجد سطر دمج؛ المصفوفة مرتبة <code dir="ltr">in place</code> بعد عودة الاستدعاءين.</li>
+</ul>
+<h4>3.3.3 نمط الـ <code dir="ltr">Recurrence</code> العام لـ <code dir="ltr">Quicksort</code></h4>
+<p>لنفترض أن حجم المصفوفة الفرعية <span class="math-inline">$n = r-p+1$</span>، وأن <code dir="ltr">PARTITION</code> يعيد <span class="math-inline">$q$</span> بحيث يكون حجم الجزء الأيسر <span class="math-inline">$k = q-p$</span> وحجم الجزء الأيمن <span class="math-inline">$n-1-k$</span>. زمن <code dir="ltr">PARTITION</code> هو <span class="math-inline">$\Theta(n)$</span> دائماً. إذن:</p>
+<span class="math-display">$$T(n) = T(k) + T(n-1-k) + \Theta(n), \quad 0 \le k \le n-1$$</span>
+<ul>
+<li>إذا كان <span class="math-inline">$k \approx n/2$</span>: تقسيم متوازن <span class="math-inline">$\Rightarrow$</span> <code dir="ltr">Best case</code> / <code dir="ltr">Average</code> سلوك قريب منه.</li>
+<li>إذا كان <span class="math-inline">$k=0$</span> أو <span class="math-inline">$k=n-1$</span>: تقسيم غير متوازن تماماً <span class="math-inline">$\Rightarrow$</span> <code dir="ltr">Worst case</code>.</li>
+<li><strong>ملاحظة صياغة:</strong> لا تكتب <span class="math-inline">$T(n)=2T(n/2)+\Theta(n)$</span> إلا في حالة التوازن؛ الصيغة العامة هي <span class="math-inline">$T(n)=T(k)+T(n-1-k)+\Theta(n)$</span>.</li>
+</ul>
+<h4>3.3.4 التعقيد الزمني والمكاني لـ <code dir="ltr">QUICKSORT</code> (ملخص)</h4>
+<table>
+<thead>
+<tr>
+<th>الحالة</th>
+<th>الـ Recurrence</th>
+<th>الزمن</th>
+<th>سبب الحالة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code dir="ltr">Worst case</code></strong></td>
+<td><span class="math-inline">$T(n)=T(n-1)+T(0)+\Theta(n)$</span></td>
+<td><span class="math-inline">$\Theta(n^2)$</span></td>
+<td>الـ pivot هو أصغر/أكبر عنصر في كل مرة: جزء بحجم <span class="math-inline">$0$</span> وجزء بحجم <span class="math-inline">$n-1$</span>؛ يحدث في المصفوفة المرتبة/المعكوسة مع اختيار أول/آخر عنصر كـ pivot، وفي حالة تساوي كل العناصر مع نسخة Lomuto</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Best case</code></strong></td>
+<td><span class="math-inline">$T(n)=2T(n/2)+\Theta(n)$</span></td>
+<td><span class="math-inline">$\Theta(n \lg n)$</span></td>
+<td>الـ pivot يقسم المصفوفة إلى جزأين متساويين تقريباً في كل استدعاء</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Average case</code></strong> (دخل عشوائي)</td>
+<td><span class="math-inline">$T(n)$</span> بمتوسط على كل الـ permutations</td>
+<td><span class="math-inline">$\Theta(n \lg n)$</span></td>
+<td>في المتوسط تتوزع أحجام الأجزاء بشكل متوازن بما يكفي؛ الثوابت المخفية صغيرة</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Expected</code> (Randomized)</strong></td>
+<td>متوسط على عشوائية الاختيار</td>
+<td><span class="math-inline">$\Theta(n \lg n)$</span> (للعناصر المتمايزة/الحالة القياسية)</td>
+<td>اختيار pivot عشوائي يجعل التقسيم متوازناً في المتوقع مستقلاً عن ترتيب الدخل</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>الفراغ:</strong> <code dir="ltr">PARTITION</code> نفسه <span class="math-inline">$O(1)$</span> إضافي، لكن <code dir="ltr">QUICKSORT</code> يستخدم <strong>call stack</strong>:</li>
+<li><code dir="ltr">Best/Expected</code>: عمق <span class="math-inline">$\Theta(\lg n)$</span>.</li>
+<li><code dir="ltr">Worst</code>: عمق <span class="math-inline">$\Theta(n)$</span>.</li>
+<li>لذلك نقول: <code dir="ltr">in-place</code> بمعنى لا توجد مصفوفة مساعدة <span class="math-inline">$\Theta(n)$</span> كما في <code dir="ltr">Merge Sort</code>، مع الانتباه إلى ذاكرة الـ stack.</li>
+</ul>
+<h4>3.3.5 الحل الرباعي لـ <code dir="ltr">QUICKSORT</code></h4>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> للفرز: ابدأ <code dir="ltr">QUICKSORT(A,1,n)</code>؛ إذا <span class="math-inline">$p&lt;r$</span> نفّذ <code dir="ltr">PARTITION</code> وسجّل <span class="math-inline">$q$</span> والمصفوفة؛ ثم استدعِ يساراً <span class="math-inline">$(p,q-1)$</span> ويميناً <span class="math-inline">$(q+1,r)$</span>؛ كرر حتى <span class="math-inline">$p\ge r$</span>؛ الناتج النهائي هو المصفوفة بعد ترتيب جميع الاستدعاءات (بدون خطوة دمج).</li>
+<li><strong>ليه اخترت الحل/الطريقة دي؟ (Why This Approach):</strong> إذا كان السؤال “Apply quicksort” بدون تحديد pivot، فاستخدم <code dir="ltr">PARTITION</code> الرسمية في المحاضرة (آخر عنصر pivot) لأنها الـ pseudocode المعتمد، إلا إذا نصّ السؤال صراحةً على “first pivot” أو “two-pointer partition” فتتبع ذلك.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> <code dir="ltr">if p&lt;r</code> فقط عند وجود عنصرين أو أكثر؛ استدعاء <code dir="ltr">PARTITION</code> يثبت الـ pivot؛ <code dir="ltr">q-1</code> و<code dir="ltr">q+1</code> يستبعدان الـ pivot؛ وعدم وجود <code dir="ltr">Combine</code> لأن العناصر في أماكنها.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> اكتب <code dir="ltr">if p &lt; r</code> وليس <code dir="ltr">if p &lt;= r</code> (خطأ يسبب استدعاء <code dir="ltr">PARTITION</code> على مصفوفة فارغة أو عنصر واحد ثم تعمق لا نهائي/خطأ حدود)؛ اكتب <code dir="ltr">q = PARTITION(...)</code> ثم الاستدعاءين بالترتيب؛ اذكر أن الـ pivot لا يدخل في أي استدعاء فرعي؛ عند طلب التعقيد اكتب <span class="math-inline">$\Theta(n \lg n)$</span> للحالات المتوازنة و<span class="math-inline">$\Theta(n^2)$</span> للأسوأ مع السبب.</li>
+</ul>
+<hr />
+<h3 id="sec-10">3.4 نسختا الـ <code dir="ltr">Partitioning</code> في السلايدات: <code dir="ltr">Lomuto</code> (آخر <code dir="ltr">Pivot</code>) مقابل <code dir="ltr">Hoare-style</code> (مؤشران من الطرفين)</h3>
+<p>السلايدات تحتوي على <strong>وصفين مختلفين</strong> للتقسيم، ويجب التفرقة بينهما بدقة لأن الامتحان قد يخلطهما:</p>
+<h4>3.4.1 الوصف <code dir="ltr">Hoare-style</code> (السلايد 10)</h4>
+<ol>
+<li>اختر قيمة من المصفوفة (مثلاً <strong>الأولى</strong>) لتكون الـ <code dir="ltr">pivot</code>.</li>
+<li>بدءاً من الطرف الأيسر، أوجد <strong>أول عنصر <span class="math-inline">$\ge$</span> الـ pivot</strong>.</li>
+<li>بالبحث من اليمين إلى اليسار، أوجد <strong>أول عنصر <span class="math-inline">$&lt;$</span> (أو <span class="math-inline">$\le$</span> حسب التتبع) الـ pivot</strong>.</li>
+<li>بدّل (<code dir="ltr">Interchange/swap</code>) هذين العنصرين.</li>
+<li>كرر البحث من حيث توقفت حتى ينتهي التقسيم.</li>
+</ol>
+<blockquote><p><strong>تنبيه عدم اتساق في السلايدات:</strong> نص السلايد 10 يقول “first element that is <strong>less than</strong> the pivot” للبحث من اليمين، لكن تتبع السلايد 15 (<code dir="ltr">4 3 6 9 2 4 3 1 2 1 8 9 3 5 6</code>) وتتبع السلايدات 23–24 (<code dir="ltr">{1,12,5,26,7,14,3,7,2}</code>) يتوقفان على عنصر <strong>مساوٍ</strong> للـ pivot (مثال السلايد 23: <code dir="ltr">26 ≥ 7 ≥ 7, swap 26 and 7</code>؛ والسلايد 24: <code dir="ltr">7 ≥ 7 ≥ 3, swap 7 and 3</code>). لتصور نفس نتائج التتبع كما في السلايدات، استخدم: - من اليسار: توقف عند أول <span class="math-inline">$A[i] \ge \text{pivot}$</span> (تقدّم ما دام <span class="math-inline">$A[i] &lt; \text{pivot}$</span>). - من اليمين: توقف عند أول <span class="math-inline">$A[j] \le \text{pivot}$</span> (تقدّم ما دام <span class="math-inline">$A[j] &gt; \text{pivot}$</span>).</p><p>وهذا يفسر وجود التكرارات المساوية حول الـ pivot. إن أردت اتباع نص السلايد 10 حرفياً (توقف عند <span class="math-inline">$&lt;$</span> من اليمين) فستحصل على تتبع مختلف عند وجود قيم مساوية للـ pivot؛ المهم أن تذكر القاعدة التي تستخدمها وتلتزم بها.</p></blockquote>
+<h4>3.4.2 النسخة الرسمية <code dir="ltr">Lomuto</code> (السلايد 12)</h4>
+<ul>
+<li>الـ <code dir="ltr">pivot</code> هو <strong>آخر عنصر</strong> <span class="math-inline">$A[r]$</span>.</li>
+<li>مسح واحد من اليسار (<span class="math-inline">$j=p$</span> إلى <span class="math-inline">$r-1$</span>) مع مؤشر <code dir="ltr">i</code> يحدد نهاية منطقة <span class="math-inline">$\le x$</span>.</li>
+<li>بعد الحلقة تبديل نهائي بين <span class="math-inline">$A[i+1]$</span> و<span class="math-inline">$A[r]$</span>، وإرجاع <span class="math-inline">$i+1$</span>.</li>
+</ul>
+<h4>3.4.3 جدول المقارنة بين النسختين</h4>
+<table>
+<thead>
+<tr>
+<th>الوجه</th>
+<th><code dir="ltr">Hoare-style</code> (سلايد 10/15/23)</th>
+<th><code dir="ltr">Lomuto / CLRS PARTITION</code> (سلايد 12)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>موضع الـ pivot الافتراضي</td>
+<td>أول عنصر (أو منتصف/أي عنصر في الأمثلة)</td>
+<td>آخر عنصر <span class="math-inline">$A[r]$</span></td>
+</tr>
+<tr>
+<td>طريقة المسح</td>
+<td>مؤشران: من اليسار ومن اليمين</td>
+<td>مؤشر واحد <span class="math-inline">$j$</span> للأمام + مؤشر <code dir="ltr">i</code> للحدود</td>
+</tr>
+<tr>
+<td>ماذا يحدث عند التبادل</td>
+<td>يبدل العنصر الكبير من اليسار بالصغير من اليمين</td>
+<td>يبدل أول عنصر <span class="math-inline">$&gt;x$</span> (عند <span class="math-inline">$i+1$</span>) بالعنصر المؤهل <span class="math-inline">$A[j]$</span></td>
+</tr>
+<tr>
+<td>هل الـ pivot يوضع في موضع نهائي في كل تتبع؟</td>
+<td>ليس بالضرورة؛ في أمثلة السلايد قد يبقى الـ pivot داخل أحد الجزأين (مثل <code dir="ltr">7</code> في مثال 23–24)</td>
+<td>نعم؛ التبديل الأخير يضع <span class="math-inline">$A[r]$</span> في <span class="math-inline">$q=i+1$</span></td>
+</tr>
+<tr>
+<td>توزيع العناصر المساوية</td>
+<td>حسب شرط التوقف (غالباً <span class="math-inline">$\le$</span> يميناً و<span class="math-inline">$\ge$</span> يساراً)</td>
+<td>العناصر <span class="math-inline">$\le x$</span> تذهب لليسار (بما فيها المساوية)، والـ <span class="math-inline">$&gt;x$</span> لليمين</td>
+</tr>
+<tr>
+<td>هل هي الـ pseudocode المعتمدة للامتحان؟</td>
+<td>تُستخدم عند طلب “first pivot / two-pointer” كما في الأمثلة</td>
+<td><strong>نعم</strong> عند طلب <code dir="ltr">PARTITION(A,p,r)</code> أو <code dir="ltr">QUICKSORT</code> الرسمي</td>
+</tr>
+<tr>
+<td>التعقيد</td>
+<td><span class="math-inline">$\Theta(n)$</span> للمسح (حسب التنفيذ)</td>
+<td><span class="math-inline">$\Theta(n)$</span></td>
+</tr>
+</tbody>
+</table>
+<h4>3.4.4 الحل الرباعي للتمييز بين النسختين</h4>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> اقرأ اسم الإجراء في السؤال: إذا كُتب <code dir="ltr">PARTITION(A,p,r)</code> أو ظهر <code dir="ltr">x=A[r]</code> فاستخدم Lomuto؛ إذا كُتب “choose first element as pivot” أو “scan from both ends” فاستخدم Hoare-style. إذا لم يُحدد، الأفضل استخدام الـ pseudocode الرسمي للسلايد 12 مع ذكر ذلك.</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> لأن النتيجتين قد تختلفان في ترتيب العناصر الوسيطة وفي موضع الـ pivot؛ اختيار الخوارزمية الخاطئة يعطي تتبعاً غير مطابق للسلايد أو للسؤال.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> في Lomuto <code dir="ltr">i</code> يعزل منطقة <span class="math-inline">$\le x$</span> عن منطقة <span class="math-inline">$&gt;x$</span> بمسح أحادي؛ في Hoare-style المؤشران يقاربان من الطرفين ويتبادلان لتقليل الحركات وتحقيق تقسيم حول قيمة pivot دون الحاجة لموضعه النهائي.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> في الامتحان اكتب بوضوح: “باستخدام نسخة <code dir="ltr">PARTITION</code> من السلايد 12 حيث الـ pivot <span class="math-inline">$A[r]$</span>…” أو “باستخدام two-pointer partitioning حيث يبدأ المؤشران…”؛ لا تخلط شرط <code dir="ltr">&lt;=</code> مع <code dir="ltr">&lt;</code> في نفس التتبع، واذكر حدود المؤشرات (<span class="math-inline">$i$</span> يبدأ من <span class="math-inline">$p-1$</span> في Lomuto، أو من <span class="math-inline">$p+1$</span> بعد الـ pivot في Hoare-style).</li>
+</ul>
+<h3 id="sec-11">3.5 تتبع مثال <code dir="ltr">Partitioning Example Last Pivot</code> (السلايد 14)</h3>
+<p>المصفوفة (من الشكل المرجعي في CLRS):</p>
+<span class="math-display">$$A = [8,\;1,\;6,\;4,\;0,\;3,\;9,\;5], \quad p=1,\; r=8$$</span>
+<p>الـ <code dir="ltr">pivot</code> حسب نسخة <code dir="ltr">PARTITION</code>: <span class="math-inline">$x = A[r] = A[8] = 5$</span>. نبدأ <span class="math-inline">$i = p-1 = 0$</span>.</p>
+<table>
+<thead>
+<tr>
+<th><span class="math-inline">$j$</span></th>
+<th><span class="math-inline">$A[j]$</span> قبل الفحص</th>
+<th><span class="math-inline">$A[j] \le 5$</span>؟</th>
+<th><span class="math-inline">$i$</span> بعد</th>
+<th>التبديل</th>
+<th>المصفوفة بعد التبديل</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><span class="math-inline">$0$</span></td>
+<td>—</td>
+<td><code dir="ltr">[8, 1, 6, 4, 0, 3, 9, 5]</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>8</td>
+<td>لا (<span class="math-inline">$8&gt;5$</span>)</td>
+<td>0</td>
+<td>لا شيء</td>
+<td><code dir="ltr">[8, 1, 6, 4, 0, 3, 9, 5]</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>نعم (<span class="math-inline">$1\le5$</span>)</td>
+<td>1</td>
+<td><code dir="ltr">A[1] ↔ A[2]</code> (8↔1)</td>
+<td><code dir="ltr">[1, 8, 6, 4, 0, 3, 9, 5]</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>6</td>
+<td>لا (<span class="math-inline">$6&gt;5$</span>)</td>
+<td>1</td>
+<td>لا شيء</td>
+<td><code dir="ltr">[1, 8, 6, 4, 0, 3, 9, 5]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>نعم (<span class="math-inline">$4\le5$</span>)</td>
+<td>2</td>
+<td><code dir="ltr">A[2] ↔ A[4]</code> (8↔4)</td>
+<td><code dir="ltr">[1, 4, 6, 8, 0, 3, 9, 5]</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>0</td>
+<td>نعم (<span class="math-inline">$0\le5$</span>)</td>
+<td>3</td>
+<td><code dir="ltr">A[3] ↔ A[5]</code> (6↔0)</td>
+<td><code dir="ltr">[1, 4, 0, 8, 6, 3, 9, 5]</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>3</td>
+<td>نعم (<span class="math-inline">$3\le5$</span>)</td>
+<td>4</td>
+<td><code dir="ltr">A[4] ↔ A[6]</code> (8↔3)</td>
+<td><code dir="ltr">[1, 4, 0, 3, 6, 8, 9, 5]</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>9</td>
+<td>لا (<span class="math-inline">$9&gt;5$</span>)</td>
+<td>4</td>
+<td>لا شيء</td>
+<td><code dir="ltr">[1, 4, 0, 3, 6, 8, 9, 5]</code></td>
+</tr>
+<tr>
+<td>—</td>
+<td>انتهت الحلقة</td>
+<td>—</td>
+<td>4</td>
+<td><code dir="ltr">A[5] ↔ A[8]</code> (6↔5)</td>
+<td><code dir="ltr">[1, 4, 0, 3, 5, 8, 9, 6]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>النتيجة:</strong> <span class="math-inline">$q = i+1 = 5$</span>؛ المصفوفة بعد <code dir="ltr">PARTITION</code>:</p>
+<span class="math-display">$$[1,\;4,\;0,\;3,\;\mathbf{5},\;8,\;9,\;6]$$</span>
+<p><strong>التحقق:</strong> يسار الـ pivot <span class="math-inline">$A[1..4]=[1,4,0,3]$</span> كلها <span class="math-inline">$\le 5$</span>، والـ pivot <span class="math-inline">$A[5]=5$</span>، ويمينه <span class="math-inline">$A[6..8]=[8,9,6]$</span> كلها <span class="math-inline">$&gt;5$</span>.</p>
+<p><strong>الحل الرباعي للـ Trace:</strong></p>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> اكتب <span class="math-inline">$x=A[r]=5$</span> و<span class="math-inline">$i=0$</span>، ثم جدول لكل <span class="math-inline">$j=1..7$</span>: اسأل “هل <span class="math-inline">$A[j]\le5$</span>؟”؛ إن نعم <span class="math-inline">$i\leftarrow i+1$</span> وبدّل <span class="math-inline">$A[i]$</span> مع <span class="math-inline">$A[j]$</span>؛ بعد الحلقة بدّل <span class="math-inline">$A[i+1]$</span> مع <span class="math-inline">$A[r]$</span> وأعد <span class="math-inline">$i+1$</span>.</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> لأن السؤال يطلب <code dir="ltr">PARTITION</code> الرسمية التي تختار آخر عنصر pivot؛ الجدول يمنع الأخطاء ويسهّل متابعة <code dir="ltr">i</code>.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> في كل مرة نجد عنصراً <span class="math-inline">$\le5$</span> نضع مؤشراً عند بداية منطقة الـ <span class="math-inline">$&gt;5$</span> ونبدله معه؛ <code dir="ltr">i</code> يظل حدود منطقة <span class="math-inline">$\le5$</span>؛ لا ننسى التبديل الأخير لأن الـ pivot ما زال في <span class="math-inline">$A[r]$</span>.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> اعرض المصفوفة بعد كل تبديل بدلاً من كتابة “ثم نكمل” فقط؛ اذكر <span class="math-inline">$q$</span> النهائي وتحقق من الشرط <span class="math-inline">$A[p..q-1]\le A[q]\le A[q+1..r]$</span>؛ هذا هو المطلوب في التصحيح.</li>
+</ul>
+<hr />
+<h3 id="sec-12">3.6 تتبع مثال <code dir="ltr">Partitioning Example 1st Pivot</code> (السلايد 15)</h3>
+<p>المصفوفة:</p>
+<span class="math-display">$$A = [4,3,6,9,2,4,3,1,2,1,8,9,3,5,6], \quad \text{pivot}=4=A[1]$$</span>
+<p>هنا نستخدم أسلوب المؤشرين (<code dir="ltr">Hoare-style</code>) من السلايد 10:</p>
+<ul>
+<li><code dir="ltr">i</code> يبدأ من موضع بعد الـ pivot (أي <span class="math-inline">$i=2$</span>)، و<code dir="ltr">j</code> يبدأ من نهاية المصفوفة (<span class="math-inline">$j=15$</span>).</li>
+<li>من اليسار: توقف عند أول <span class="math-inline">$A[i]\ge 4$</span> (تقدّم ما دام <span class="math-inline">$A[i]&lt;4$</span>).</li>
+<li>من اليمين: في تتبع السلايد توقف عند أول <span class="math-inline">$A[j]\le 4$</span> (تقدّم ما دام <span class="math-inline">$A[j]&gt;4$</span>) —这种行为 هو ما يطابق النتائج المعروضة (راجع تنبيه السلايد 10 أعلاه).</li>
+<li>إذا <span class="math-inline">$i&lt;j$</span> بدّل <span class="math-inline">$A[i]$</span> و<span class="math-inline">$A[j]$</span> ثم أكمل من بعدهما.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>الجولة</th>
+<th><span class="math-inline">$i$</span> (من اليسار)</th>
+<th><span class="math-inline">$j$</span> (من اليمين)</th>
+<th>التبديل</th>
+<th>المصفوفة بعد التبديل</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td>يبدأ من 2</td>
+<td>يبدأ من 15</td>
+<td>—</td>
+<td><code dir="ltr">4 3 6 9 2 4 3 1 2 1 8 9 3 5 6</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code dir="ltr">i=3</code>, <span class="math-inline">$A[3]=6\ge4$</span></td>
+<td><code dir="ltr">j=13</code>, <span class="math-inline">$A[13]=3\le4$</span></td>
+<td>6 ↔ 3</td>
+<td><code dir="ltr">4 3 3 9 2 4 3 1 2 1 8 9 6 5 6</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code dir="ltr">i=4</code>, <span class="math-inline">$A[4]=9\ge4$</span></td>
+<td><code dir="ltr">j=10</code>, <span class="math-inline">$A[10]=1\le4$</span></td>
+<td>9 ↔ 1</td>
+<td><code dir="ltr">4 3 3 1 2 4 3 1 2 9 8 9 6 5 6</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code dir="ltr">i=6</code>, <span class="math-inline">$A[6]=4\ge4$</span></td>
+<td><code dir="ltr">j=9</code>, <span class="math-inline">$A[9]=2\le4$</span></td>
+<td>4 ↔ 2</td>
+<td><code dir="ltr">4 3 3 1 2 2 3 1 4 9 8 9 6 5 6</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code dir="ltr">i=9</code>, <span class="math-inline">$A[9]=4\ge4$</span></td>
+<td><code dir="ltr">j=8</code>, <span class="math-inline">$A[8]=1\le4$</span></td>
+<td><span class="math-inline">$i&gt;j$</span> توقف</td>
+<td><code dir="ltr">4 3 3 1 2 2 3 1 4 9 8 9 6 5 6</code></td>
+</tr>
+<tr>
+<td>نهائي</td>
+<td>—</td>
+<td>نبدل الـ pivot <span class="math-inline">$A[1]$</span> مع <span class="math-inline">$A[j]=A[8]$</span></td>
+<td>4 ↔ 1</td>
+<td><code dir="ltr">1 3 3 1 2 2 3 4 4 9 8 9 6 5 6</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>النتيجة:</strong> الـ pivot <span class="math-inline">$4$</span> استقر عند الفهرس <span class="math-inline">$j=8$</span>؛</p>
+<ul>
+<li>اليسار <span class="math-inline">$A[1..7] = [1,3,3,1,2,2,3]$</span> كلها <span class="math-inline">$\le 4$</span>.</li>
+<li>اليمين <span class="math-inline">$A[9..15] = [4,9,8,9,6,5,6]$</span> كلها <span class="math-inline">$\ge 4$</span> (توجد قيمة <span class="math-inline">$4$</span> مساوية في اليمين لأن الـ <code dir="ltr">pivot</code> يُستبعد من المقارنة والنسخة تسمح بالتكرارات على الطرفين).</li>
+<li>إذن <span class="math-inline">$q = 8$</span> (أو فاصل التقسيم)، والمصفوفة بعد التقسيم:</li>
+</ul>
+<span class="math-display">$$[1,3,3,1,2,2,3,\mathbf{4},4,9,8,9,6,5,6]$$</span>
+<p><strong>الحل الرباعي للـ Trace:</strong></p>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> حدد الـ pivot (أول عنصر هنا)؛ ابدأ <span class="math-inline">$i$</span> من بداية ما بعد الـ pivot و<span class="math-inline">$j$</span> من النهاية؛ حرّك <span class="math-inline">$i$</span> حتى يصادف عنصراً <span class="math-inline">$\ge$</span> pivot، وحرّك <span class="math-inline">$j$</span> حتى يصادف عنصراً <span class="math-inline">$\le$</span> pivot؛ إذا <span class="math-inline">$i&lt;j$</span> بدّل ثم كرر؛ عند <span class="math-inline">$i\ge j$</span> بدّل الـ pivot مع <span class="math-inline">$A[j]$</span>.</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> السؤال يذكر “first pivot” ويستخدم أسلوب المسح من الطرفين كما في السلايد 15، وليس <code dir="ltr">PARTITION</code> الرسمية (التي تستخدم آخر عنصر ومسحاً واحداً).</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> كل تبادل يضع عنصراً كبيراً في اليمين وعنصراً صغيراً في اليسار؛ عندما يتقاطع المؤشران (<span class="math-inline">$i&gt;j$</span>) تكون كل العناصر التي على يسار <span class="math-inline">$j$</span> صغيرة/مساوية، وما على يمينه كبيرة/مساوية؛ ثم تبديل الـ pivot مع <span class="math-inline">$A[j]$</span> يضعه في الفاصل.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> اذكر شرط التوقف المستخدم (<code dir="ltr">≤</code> من اليمين كما في التتبع)؛ لو كتبت الشرط <code dir="ltr">&lt;</code> من اليمين كما في نص السلايد 10 فستحصل على تتبع مختلف عند القيم المساوية للـ pivot؛ حدد النسخة التي تتبعها بوضوح.</li>
+</ul>
+<hr />
+<h3 id="sec-13">3.7 المثال الأول الكامل: فرز <span class="math-inline">$[9,12,6,1,2,9,17]$</span> (السلايدات 20–22)</h3>
+<p><strong>المعطى:</strong> <span class="math-inline">$A=[9,12,6,1,2,9,17]$</span>، نختار في هذا المثال <code dir="ltr">pivot</code> = العنصر الأوسط <span class="math-inline">$6$</span> (الموضح في السلايد 20)، ثم في الاستدعاءات الفرعية تُختار الـ pivots كما يظهر في السلايدات (آخر عنصر غالباً).</p>
+<h4>خطوة 1: <code dir="ltr">Partitioning</code> حول الـ pivot <span class="math-inline">$6$</span></h4>
+<pre class="code-block rtl-code" dir="rtl"><code>المصفوفة الأصلية:  [9, 12, 6, 1, 2, 9, 17]
+                           ^
+                         pivot = 6
+
+عناصر أصغر من 6:   1, 2         -&gt; [1, 2]
+الـ pivot:          6            -&gt; [6]
+عناصر أكبر من 6:   9, 12, 9, 17 -&gt; [9, 12, 9, 17]
+
+النتيجة بعد التقسيم: [1, 2, 6, 9, 12, 9, 17]</code></pre>
+<blockquote><p><strong>ملاحظة السلايد:</strong> المجموعة <strong>ليست مرتبة بالكامل</strong> بعد هذه الخطوة؛ لكنها أصبحت مرتبة <strong>بالنسبة للـ pivot</strong> (<code dir="ltr">sorted in relation to the pivot</code>): كل ما قبل <span class="math-inline">$6$</span> أصغر منه، وكل ما بعده أكبر منه.</p></blockquote>
+<h4>خطوة 2: الاستدعاء التكراري على اليسار <span class="math-inline">$[1,2]$</span></h4>
+<ul>
+<li>الـ pivot = <span class="math-inline">$2$</span> (آخر عنصر في السلايد 21).</li>
+<li>عناصر أقل من <span class="math-inline">$2$</span>: <span class="math-inline">$[1]$</span>؛ pivot <span class="math-inline">$2$</span>؛ عناصر أكبر: <span class="math-inline">$[]$</span>.</li>
+<li>النتيجة: <span class="math-inline">$[1,2]$</span> <strong>مرتبة</strong> (<code dir="ltr">sorted</code>).</li>
+</ul>
+<h4>خطوة 3: الاستدعاء التكراري على اليمين <span class="math-inline">$[9,12,9,17]$</span></h4>
+<ul>
+<li>الـ pivot = <span class="math-inline">$17$</span> (آخر عنصر).</li>
+<li>عناصر أقل من <span class="math-inline">$17$</span>: <span class="math-inline">$[9,12,9]$</span>؛ pivot <span class="math-inline">$17$</span>؛ عناصر أكبر: <span class="math-inline">$[]$</span>.</li>
+<li>النتيجة لهذا المستوى: <span class="math-inline">$[9,12,9,17]$</span>.</li>
+<li>نستدعي recursively على <span class="math-inline">$[9,12,9]$</span>: الـ pivot = <span class="math-inline">$9$</span> (آخر <span class="math-inline">$9$</span> في السلايد 21).</li>
+<li>عناصر <span class="math-inline">$\le 9$</span>: <span class="math-inline">$[9]$</span> (أول <span class="math-inline">$9$</span>)؛ pivot <span class="math-inline">$9$</span>؛ عناصر <span class="math-inline">$&gt;9$</span>: <span class="math-inline">$[12]$</span>.</li>
+<li>النتيجة: <span class="math-inline">$[9,9,12]$</span> <strong>مرتبة</strong>.</li>
+<li>إذن الجزء الأيمن المرتب: <span class="math-inline">$[9,9,12,17]$</span>.</li>
+</ul>
+<h4>خطوة 4: <code dir="ltr">Combine (Joining)</code> (السلايد 22)</h4>
+<pre class="code-block" dir="ltr"><code>          6
+        /   \
+      [1,2]  [9,9,12,17]
+        \     /
+  [1,2] + [6] + [9,9,12,17] = [1, 2, 6, 9, 9, 12, 17]  (sorted)</code></pre>
+<p><strong>النتيجة النهائية:</strong></p>
+<span class="math-display">$$\boxed{[1,\;2,\;6,\;9,\;9,\;12,\;17]}$$</span>
+<p><strong>الحل الرباعي للمثال:</strong></p>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> (1) اختر pivot حسب المعطى (هنا <span class="math-inline">$6$</span>)؛ (2) قسّم إلى <code dir="ltr">&lt; pivot</code>، pivot، <code dir="ltr">&gt; pivot</code>؛ (3) استدعِ recursively على كل جزء غير فارغ؛ (4) ادمج/رتّب النتائج: ترتيب اليسار + الـ pivot + ترتيب اليمين.</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> المثال يوضح الفكرة الأساسية لـ <code dir="ltr">Quicksort</code> (القسمة حول pivot ثم الحل التكراري) وليس تتبع <code dir="ltr">PARTITION</code> اللوموتو حرفياً؛ لذلك استخدمنا pivot الأوسط <span class="math-inline">$6$</span> كما في السلايد.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> اختيار <span class="math-inline">$6$</span> يقسم المصفوفة إلى <span class="math-inline">$[1,2]$</span> و<span class="math-inline">$[9,12,9,17]$</span>؛ استدعاء اليسار ينتهي فوراً بعنصرين؛ استدعاء اليمين يحتاج مستوى إضافياً لأن <span class="math-inline">$17$</span> هو الأكبر (جزء أيسر بحجم 3)؛ ثم <span class="math-inline">$9$</span> يقسم <span class="math-inline">$[9,12,9]$</span> إلى <span class="math-inline">$[9]$</span> و<span class="math-inline">$[12]$</span>.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> في الامتحان ارسم شجرة الاستدعاء واكتب <code dir="ltr">pivot</code> بجانب كل عقدة، ثم اكتب <code dir="ltr">Combine</code> صريحاً؛ لا تكتب أن المصفوفة “مرتبة” بعد خطوة التقسيم الأولى؛ الصحيح أنها “مقسومة حول الـ pivot” فقط. لاحظ أن ترتيب العناصر المتساوية (مثل <span class="math-inline">$9,9$</span>) لا يتغير في هذا المثال.</li>
+</ul>
+<hr />
+<h3 id="sec-14">3.8 المثال الثاني الكامل: فرز <span class="math-inline">$\{1,12,5,26,7,14,3,7,2\}$</span> (السلايدات 23–24)</h3>
+<p><strong>المعطى:</strong> <span class="math-inline">$A=\{1,12,5,26,7,14,3,7,2\}$</span> (بالفهرسة 1-based: <span class="math-inline">$A[1]=1,\dots,A[9]=2$</span>). في السلايد 23 اختير الـ <code dir="ltr">pivot</code> = <span class="math-inline">$7$</span> الموجود في الفهرس 5 (<code dir="ltr">pivot value = 7</code>)، واستُخدم أسلوب المؤشرين <code dir="ltr">i</code> من اليسار و<code dir="ltr">j</code> من اليمين.</p>
+<table>
+<thead>
+<tr>
+<th>الخطوة</th>
+<th><span class="math-inline">$i$</span> (أول <span class="math-inline">$\ge 7$</span> من اليسار)</th>
+<th><span class="math-inline">$j$</span> (أول <span class="math-inline">$\le 7$</span> من اليمين)</th>
+<th>القرار والتبديل</th>
+<th>المصفوفة بعد الخطوة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 (بداية)</td>
+<td><span class="math-inline">$i=1$</span> (قيمة 1 <span class="math-inline">$&lt;7$</span>)</td>
+<td><span class="math-inline">$j=9$</span> (قيمة 2 <span class="math-inline">$\le7$</span>)</td>
+<td>نحرك <span class="math-inline">$i$</span> حتى 2 (قيمة 12)</td>
+<td><code dir="ltr">1 12 5 26 7 14 3 7 2</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td><span class="math-inline">$i=2$</span>, <span class="math-inline">$A[2]=12\ge7$</span></td>
+<td><span class="math-inline">$j=9$</span>, <span class="math-inline">$A[9]=2\le7$</span></td>
+<td><span class="math-inline">$12\ge7\ge2$</span>؛ بدّل 12 و2</td>
+<td><code dir="ltr">1 2 5 26 7 14 3 7 12</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">$i=4$</span>, <span class="math-inline">$A[4]=26\ge7$</span></td>
+<td><span class="math-inline">$j=8$</span>, <span class="math-inline">$A[8]=7\le7$</span></td>
+<td><span class="math-inline">$26\ge7\ge7$</span>؛ بدّل 26 و7</td>
+<td><code dir="ltr">1 2 5 7 7 14 3 26 12</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">$i=5$</span>, <span class="math-inline">$A[5]=7\ge7$</span></td>
+<td><span class="math-inline">$j=7$</span>, <span class="math-inline">$A[7]=3\le7$</span></td>
+<td><span class="math-inline">$7\ge7\ge3$</span>؛ بدّل 7 و3</td>
+<td><code dir="ltr">1 2 5 7 3 14 7 26 12</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><span class="math-inline">$i=6$</span>, <span class="math-inline">$A[6]=14\ge7$</span></td>
+<td><span class="math-inline">$j=5$</span>, <span class="math-inline">$A[5]=3\le7$</span></td>
+<td><span class="math-inline">$i&gt;j$</span> (<span class="math-inline">$6&gt;5$</span>)؛ توقف</td>
+<td><code dir="ltr">1 2 5 7 3 14 7 26 12</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote><p><strong>تنبيه (نفس عدم اتساق السلايد 10):</strong> في الخطوة 2 توقف البحث من اليمين عند <span class="math-inline">$j=8$</span> والقيمة <span class="math-inline">$7$</span> وهي <strong>مساوية</strong> للـ pivot (وليس أصغر منه)؛ هذا مطابق لنص السلايد <code dir="ltr">26 ≥ 7 ≥ 7, swap 26 and 7</code>. إذن التتبع المعروض يستخدم شرط التوقف <span class="math-inline">$A[j]\le\text{pivot}$</span> من اليمين.</p></blockquote>
+<p><strong>نتيجة التقسيم:</strong></p>
+<ul>
+<li>الجزء الأيسر: <span class="math-inline">$A[1..5] = [1,2,5,7,3]$</span> (كلها <span class="math-inline">$\le 7$</span>).</li>
+<li>الجزء الأيمن: <span class="math-inline">$A[6..9] = [14,7,26,12]$</span> (كلها <span class="math-inline">$\ge 7$</span>؛ تحتوي على <span class="math-inline">$7$</span> مساوية).</li>
+</ul>
+<p><strong>الاستدعاءات التكرارية:</strong></p>
+<ul>
+<li>ترتيب <span class="math-inline">$[1,2,5,7,3] \rightarrow [1,2,3,5,7]$</span>.</li>
+<li>ترتيب <span class="math-inline">$[14,7,26,12] \rightarrow [7,12,14,26]$</span>.</li>
+<li>الدمج/التجميع:</li>
+</ul>
+<span class="math-display">$$[1,2,3,5,7] \;+\; [7,12,14,26] = \boxed{[1,2,3,5,7,7,12,14,26]}$$</span>
+<p><strong>الحل الرباعي للمثال:</strong></p>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> حدد الـ pivot وقيمته؛ ضع <span class="math-inline">$i$</span> من أقصى اليسار و<span class="math-inline">$j$</span> من أقصى اليمين؛ ابحث من اليسار عن أول <span class="math-inline">$A[i]\ge\text{pivot}$</span> ومن اليمين عن أول <span class="math-inline">$A[j]\le\text{pivot}$</span> (كما في تتبع السلايد)؛ إذا <span class="math-inline">$i&lt;j$</span> بدّل، ثم واصل من حيث توقفت؛ عند <span class="math-inline">$i&gt;j$</span> توقف واعتبر ما قبل الفاصل والمقطع <span class="math-inline">$[i..j]$</span>؛ ثم رتّب الجزأين recursively.</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> السلايد يعرض تتبعاً خطوة بخطوة بأسلوب المؤشرين (Hoare-style) مع pivot في منتصف المصفوفة، وليس تتبع Lomuto؛ لذلك التزمنا بنفس الترقيم والتبديلات.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> التبديل يحافظ على أن العناصر الصغيرة تنتقل لليسار والكبيرة لليمين؛ عند توقف المؤشرين تَقاطُعياً يكون الجزء الأيسر كله <span class="math-inline">$\le$</span> الـ pivot والجزء الأيمن كله <span class="math-inline">$\ge$</span> الـ pivot (مع وجود تكرارات على الطرفين)؛ ثم الاستدعاء التكراري يفرز كل جزء.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> اكتب شرط البحث (<span class="math-inline">$\ge$</span> من اليسار، <span class="math-inline">$\le$</span> من اليمين) بوضوح لأن نص السلايد 10 يقول “&lt;” من اليمين بينما التتبع يستخدم “≤”; وفي الامتحان إذا كان السؤال يعتمد على السلايد فاذكر أنك تتبع تتبع السلايد بالضبط. لا تنسَ إظهار أن الجزء الأيمن قد يحتوي على عناصر مساوية للـ pivot، وأن <code dir="ltr">Quicksort</code> النهائي سيرتبها.</li>
+</ul>
+<hr />
+<h3 id="sec-15">3.9 تحليل التعقيد الكامل لـ <code dir="ltr">Quicksort</code> (السلايدات 25، 28–31)</h3>
+<h4>3.9.1 ملخص السلايد 25</h4>
+<ul>
+<li><code dir="ltr">Worst-case running time</code>: <span class="math-inline">$\Theta(n^2)$</span>.</li>
+<li><code dir="ltr">Expected running time</code>: <span class="math-inline">$\Theta(n \lg n)$</span>.</li>
+<li>الثوابت المخفية في <span class="math-inline">$\Theta(n \lg n)$</span> <strong>صغيرة</strong> (<code dir="ltr">Constants hidden in Θ(n lg n) are small</code>).</li>
+<li><code dir="ltr">Sorts in place</code>.</li>
+</ul>
+<h4>3.9.2 أسوأ حالة (<code dir="ltr">Worst case</code>) — السلايد 28</h4>
+<p><strong>متى تحدث؟</strong> عندما تكون الأجزاء غير متوازنة تماماً (<code dir="ltr">completely unbalanced</code>):</p>
+<ul>
+<li>جزء بحجم <span class="math-inline">$0$</span> (<code dir="ltr">0 elements in one subarray</code>).</li>
+<li>جزء بحجم <span class="math-inline">$n-1$</span> (<code dir="ltr">n - 1 elements in the other subarray</code>).</li>
+</ul>
+<p><strong>اشتقاق الـ Recurrence بالتفصيل:</strong></p>
+<span class="math-display">$$T(n) = T(n-1) + T(0) + \Theta(n)$$</span>
+<p>بما أن <span class="math-inline">$T(0)=\Theta(1)$</span> (ثابت)، يمكن كتابتها:</p>
+<span class="math-display">$$T(n) = T(n-1) + \Theta(n)$$</span>
+<p>نفك التكرار خطوة بخطوة (بافتراض أن تكلفة <code dir="ltr">PARTITION</code> هي <span class="math-inline">$cn$</span> لثابت <span class="math-inline">$c&gt;0$</span>):</p>
+<span class="math-display">$$\begin{aligned}
+T(n) &amp;= T(n-1) + cn \\
+     &amp;= T(n-2) + c(n-1) + cn \\
+     &amp;= T(n-3) + c(n-2) + c(n-1) + cn \\
+     &amp;= \cdots \\
+     &amp;= T(1) + c\sum_{k=2}^{n} k \\
+     &amp;= \Theta(1) + c\left(\frac{n(n+1)}{2} - 1\right) \\
+     &amp;= \Theta(n^2).
+\end{aligned}$$</span>
+<p><strong>لماذا يحدث هذا في المصفوفة المرتبة؟</strong></p>
+<ul>
+<li>مع <code dir="ltr">PARTITION</code> التي تختار آخر عنصر <span class="math-inline">$A[r]$</span> كـ pivot: إذا كانت المصفوفة مرتبة تصاعدياً، فإن <span class="math-inline">$A[r]$</span> هو <strong>أكبر</strong> عنصر؛ لذلك كل العناصر الأخرى <span class="math-inline">$\le x$</span>، فيصبح الجزء الأيسر بحجم <span class="math-inline">$n-1$</span> والجزء الأيمن فارغ — أسوأ حالة.</li>
+<li>السلايد 28 يذكر أيضاً: في هذه الحالة <code dir="ltr">Insertion Sort</code> يعمل في <span class="math-inline">$O(n)$</span> على دخل مرتب، بينما <code dir="ltr">Quicksort</code> يعمل في <span class="math-inline">$\Theta(n^2)$</span>.</li>
+<li><strong>ملاحظة دقة:</strong> العبارة “worst-case occurs when quicksort takes a sorted array” تعني أن المصفوفة المرتبة <strong>مثال</strong> على أسوأ حالة (مع اختيار أول/آخر pivot)، لكن أسوأ حالة تحدث لأي دخل يجعل التقسيم غير متوازن تماماً (بما في ذلك كل العناصر متساوية مع نسخة Lomuto).</li>
+</ul>
+<h4>3.9.3 أفضل حالة (<code dir="ltr">Best case</code>) — السلايد 29</h4>
+<p><strong>متى تحدث؟</strong> عندما تكون الأجزاء متوازنة تماماً في كل مرة (<code dir="ltr">completely balanced every time</code>):</p>
+<ul>
+<li>كل جزء يحتوي على <span class="math-inline">$\le n/2$</span> عنصراً.</li>
+</ul>
+<p><strong>الـ Recurrence:</strong></p>
+<span class="math-display">$$T(n) = 2T(n/2) + \Theta(n)$$</span>
+<p><strong>الحل:</strong> بواسطة <code dir="ltr">Master Theorem</code> (الحالة الثانية: <span class="math-inline">$a=2, b=2, f(n)=\Theta(n)$</span>, <span class="math-inline">$\log_b a=1$</span> و<span class="math-inline">$f(n)=\Theta(n^{\log_b a})$</span>) أو <code dir="ltr">Recursion Tree</code>:</p>
+<ul>
+<li>كل مستوى يكلف <span class="math-inline">$\Theta(n)$</span>.</li>
+<li>عدد المستويات <span class="math-inline">$\Theta(\lg n)$</span> (من <span class="math-inline">$n$</span> إلى <span class="math-inline">$1$</span> بالقسمة على 2).</li>
+<li>إذن <span class="math-inline">$T(n)=\Theta(n\lg n)$</span>.</li>
+</ul>
+<h4>3.9.4 التقسيم المتوازن بمقدار <span class="math-inline">$9:1$</span> — السلايدات 30–31</h4>
+<p><strong>الافتراض:</strong> <code dir="ltr">PARTITION</code> ينتج دائماً تقسيم <span class="math-inline">$9:1$</span> (جزء بحجم <span class="math-inline">$9n/10$</span> وجزء بحجم <span class="math-inline">$n/10$</span>).</p>
+<p><strong>الـ Recurrence:</strong></p>
+<span class="math-display">$$T(n) \le T(9n/10) + T(n/10) + \Theta(n)$$</span>
+<p><strong>الحداثة (<code dir="ltr">Intuition</code>) من <code dir="ltr">Recursion Tree</code>:</strong></p>
+<ul>
+<li>تكلفة الجذر: <span class="math-inline">$cn$</span> (لثابت <span class="math-inline">$c$</span>).</li>
+<li>المستوى الأول: <span class="math-inline">$c(9n/10) + c(n/10) = cn$</span>.</li>
+<li>المستوى الثاني:</li>
+</ul>
+<span class="math-display">$$c(81n/100) + c(9n/100) + c(9n/100) + c(n/100) = cn.$$</span>
+<ul>
+<li>في كل مستوى كامل يكون مجموع أحجام المصفوفات الفرعية = <span class="math-inline">$n$</span>، لذا تكلفة كل مستوى <span class="math-inline">$\le cn$</span>.</li>
+<li><strong>عمق الشجرة:</strong></li>
+<li>أقصر مسار يختار الجزء <span class="math-inline">$n/10$</span> في كل مرة: يصل إلى 1 بعد <span class="math-inline">$\log_{10} n$</span> مستوى (هذه هي <strong>المستويات الكاملة</strong> <code dir="ltr">full levels</code>).</li>
+<li>أطول مسار يختار الجزء <span class="math-inline">$9n/10$</span> في كل مرة: يصل إلى 1 بعد <span class="math-inline">$\log_{10/9} n$</span> مستوى (هذه هي <strong>المستويات غير الفارغة</strong> <code dir="ltr">nonempty levels</code>).</li>
+<li>إذن إجمالي التكلفة:</li>
+</ul>
+<span class="math-display">$$T(n) \le cn\log_{10/9} n = O(n\lg n)$$</span>
+<p>لأن تغيير أساس اللوغاريتم يضرب في ثابت:</p>
+<span class="math-display">$$\log_{10/9} n = \frac{\lg n}{\lg(10/9)}$$</span>
+<p>و"طالما الأساس ثابت، لا يؤثر في الترميز المقارب" (<code dir="ltr">As long as it's a constant, the base of the log doesn't matter in asymptotic notation</code>).</p>
+<ul>
+<li><strong>نتيجة عامة:</strong> أي تقسيم بنسبة ثابتة (<code dir="ltr">split of constant proportionality</code>) يعطي شجرة تكرار بعمق <span class="math-inline">$\Theta(\lg n)$</span>، وبالتالي زمن <span class="math-inline">$O(n\lg n)$</span> (وهو هنا <span class="math-inline">$\Theta(n\lg n)$</span> لأن المستويات كاملة).</li>
+</ul>
+<pre class="code-block" dir="ltr"><code>                     n                      -&gt; cn
+                  /     \
+               n/10     9n/10               -&gt; cn
+              /   \     /    \
+          n/100 9n/100 9n/100 81n/100        -&gt; cn
+            ...                    ...
+                              ... 729n/1000 -&gt; ≤ cn
+                                 ... 1      -&gt; ≤ cn
+              depth: log10 n (full) ... log10/9 n (nonempty)
+Total: O(n lg n)</code></pre>
+<h4>3.9.5 ملاحظة عن <code dir="ltr">Average</code> و <code dir="ltr">Expected</code></h4>
+<ul>
+<li><strong><code dir="ltr">Average case</code></strong>: يفترض توزيعاً على الدخل (عادةً جميع الـ permutations متساوية الاحتمال)، وهذا الافتراض ليس صحيحاً دائماً (السلايد 35).</li>
+<li><strong><code dir="ltr">Expected running time</code></strong> في <code dir="ltr">Randomized Quicksort</code>: المتوسط على <strong>عشوائية اختيار الـ pivot</strong> نفسها، لأي دخل ثابت؛ وهذا هو الفرق الأساسي بين المصطلحين.</li>
+<li>النتيجة كما في السلايد 25: <code dir="ltr">Expected running time: Θ(n lg n)</code>، والثوابت المخفية فيها صغيرة. (التحليل القياسي يفترض عناصر متمايزة؛ ومع نسخة Lomuto إذا كانت كل العناصر متساوية يبقى التقسيم <span class="math-inline">$(n-1,0)$</span> فيكون <span class="math-inline">$\Theta(n^2)$</span> — راجع Task 2).</li>
+</ul>
+<h4>3.9.6 الحل الرباعي لتحليل التعقيد</h4>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> حدد نمط الـ <code dir="ltr">Recurrence</code> من شكل التقسيم: (1) أسوأ حالة: <span class="math-inline">$T(n)=T(n-1)+\Theta(n)$</span> ثم فك الجمع؛ (2) أفضل حالة: <span class="math-inline">$T(n)=2T(n/2)+\Theta(n)$</span> ثم شجرة/master؛ (3) تقسيم <span class="math-inline">$9:1$</span>: <span class="math-inline">$T(n)\le T(9n/10)+T(n/10)+\Theta(n)$</span> ثم احسب عمق الشجرة <span class="math-inline">$\log_{10/9} n$</span>؛ (4) للـ expected: استخدم Indicator Variables أو اذكر النتيجة من السلايد مع التمييز بين average و expected.</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> لأن كلفة <code dir="ltr">PARTITION</code> معروفة بدقة <span class="math-inline">$\Theta(n)$</span>، والمجهول الوحيد هو حجم الأجزاء <span class="math-inline">$k$</span> و<span class="math-inline">$n-1-k$</span>؛ لذا كل تحليل <code dir="ltr">Quicksort</code> يبدأ من <span class="math-inline">$T(n)=T(k)+T(n-1-k)+\Theta(n)$</span> ويتخصص التقسيم.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> في الأسوأ يكون <span class="math-inline">$k=0$</span> أو <span class="math-inline">$n-1$</span> فتنهار الشجرة إلى سلسلة طولها <span class="math-inline">$n$</span>؛ في الأفضل <span class="math-inline">$k\approx n/2$</span> فتنقسم إلى شجرتين متوازنتين؛ في <span class="math-inline">$9:1$</span> يبقى كل مستوى كلفته <span class="math-inline">$\Theta(n)$</span> لأن <span class="math-inline">$T(n/10)+T(9n/10)$</span> يحافظ على المجموع، والاختلاف الوحيد هو عمق الشجرة الأكبر بثابت.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> اكتب <span class="math-inline">$\Theta(n)$</span> لكلفة <code dir="ltr">PARTITION</code> لا <span class="math-inline">$O(n)$</span> فقط؛ اكتب <span class="math-inline">$\Theta(n^2)$</span> للأسوأ و<span class="math-inline">$\Theta(n\lg n)$</span> للأفضل؛ عند <span class="math-inline">$9:1$</span> اذكر أن <span class="math-inline">$O(n\lg n)$</span> لأن السلايد كتب حداً علوياً، ويمكن تثبيته إلى <span class="math-inline">$\Theta(n\lg n)$</span> لأن المستويات الكاملة تضمن الحد السفلي أيضاً. لا تخلط بين <code dir="ltr">Average</code> و<code dir="ltr">Expected</code>؛ لا تكتب <span class="math-inline">$T(n)=2T(n/2)+\Theta(n)$</span> للأسوأ.</li>
+</ul>
+<hr />
+<h3 id="sec-16">3.10 اختيار الـ <code dir="ltr">Pivot</code> و<code dir="ltr">Picking Better Pivot</code> (السلايدات 18–19، 32)</h3>
+<h4>3.10.1 الطرق الأربع لاختيار الـ <code dir="ltr">Pivot</code></h4>
+<table>
+<thead>
+<tr>
+<th>الطريقة</th>
+<th>على دخل عشوائي</th>
+<th>على دخل مرتب أو معكوس</th>
+<th>على عناصر متساوية (Lomuto)</th>
+<th>الملاحظة/العيوب</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>أول عنصر (<code dir="ltr">first element</code>)</strong></td>
+<td>غالباً جيد</td>
+<td><span class="math-inline">$\Theta(n^2)$</span> (أسوأ حالة)</td>
+<td><span class="math-inline">$\Theta(n^2)$</span></td>
+<td>بسيط لكنه كارثي على الدخل المرتب/المعكوس (السلايدات 19، 32)</td>
+</tr>
+<tr>
+<td><strong>آخر عنصر (<code dir="ltr">last element</code>)</strong></td>
+<td>غالباً جيد</td>
+<td><span class="math-inline">$\Theta(n^2)$</span> (أسوأ حالة)</td>
+<td><span class="math-inline">$\Theta(n^2)$</span></td>
+<td>هو افتراض <code dir="ltr">PARTITION</code> الرسمية؛ ليس أفضل من الأول على الدخل المرتب (السلايد 32)</td>
+</tr>
+<tr>
+<td><strong>عنصر عشوائي (<code dir="ltr">random element</code>)</strong></td>
+<td><code dir="ltr">generally safe</code></td>
+<td>expected <span class="math-inline">$\Theta(n\lg n)$</span></td>
+<td><span class="math-inline">$\Theta(n^2)$</span> مع Lomuto إذا كل العناصر متساوية (العشوائية لا تغير التقسيم)</td>
+<td>آمن عموماً، لكن توليد الأرقام العشوائية قد يكون مكلفاً؛ لا يقلل أسوأ حالة نظرية بل يجعلها غير محتملة/مستقلة عن الدخل (السلايدات 19، 35–36)</td>
+</tr>
+<tr>
+<td><strong>الوسيط (<code dir="ltr">median</code>)</strong></td>
+<td><code dir="ltr">Pivot</code> مثالي</td>
+<td><code dir="ltr">Pivot</code> مثالي</td>
+<td><code dir="ltr">Pivot</code> مثالي (إذا عُرّف بدقة)</td>
+<td>يقسم المصفوفة إلى نصفين تقريباً؛ لكن إيجاد الوسيط الحقيقي صعب/مكلف (السلايد 19)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الهدف (<code dir="ltr">Objective</code>):</strong> اختيار <code dir="ltr">pivot</code> بحيث نحصل على تقسيمين (<code dir="ltr">2 partitions</code>) متقاربين في الحجم (<code dir="ltr">(almost) equal size</code>).</p>
+<h4>3.10.2 تصحيح تعريف <code dir="ltr">Median</code> في السلايد 19</h4>
+<p>نص السلايد 19 يقول إن الـ <code dir="ltr">median</code> هو: <strong><code dir="ltr">The ⌈N/2⌉th largest element</code></strong>. هذه الصياغة <strong>غير دقيقة/خاطئة</strong> من حيث الترتيب:</p>
+<ul>
+<li>الـ <code dir="ltr">median</code> هو <strong>قيمة وسطى</strong> في الترتيب: نصف القيم أكبر منه ونصفها أصغر (السلايد 32 نفسه يعرّفه: “half of the values in the array are larger, another half are smaller”).</li>
+<li>الصحيح لعناصر مختلفة (<span class="math-inline">$N$</span> عنصراً):</li>
+<li>إذا كان <span class="math-inline">$N$</span> فردياً: الـ <code dir="ltr">median</code> هو العنصر ذو الرتبة <span class="math-inline">$\frac{N+1}{2}$</span> من <strong>الأصغر</strong> (أي <code dir="ltr">⌈N/2⌉</code>-th <strong>smallest</strong> عند التقريب المناسب).</li>
+<li>إذا كان <span class="math-inline">$N$</span> زوجياً: أي قيمة بين العنصرين ذوي الرتبتين <span class="math-inline">$N/2$</span> و<span class="math-inline">$N/2+1$</span> (عادةً يُأخذ متوسطهما)؛ لا يوجد عنصر واحد بالضرورة يترك نصفاً أصغر ونصفاً أكبر.</li>
+<li>إذن كلمة <code dir="ltr">largest</code> يجب أن تكون <code dir="ltr">smallest</code> (أو يُكتب التعريف بترتيب صحيح: <code dir="ltr">⌈N/2⌉-th order statistic</code> / الوسيط).</li>
+<li><strong>لماذا يهم؟</strong> لأن الامتحان قد يسأل عن تعريف <code dir="ltr">median</code> أو يميز بين <code dir="ltr">⌈N/2⌉-th largest</code> و<code dir="ltr">⌈N/2⌉-th smallest</code>؛ اكتب التعريف الصحيح واذكر أن عناصر متساوية تجعل “نصف أكبر ونصف أصغر” غير حرفي.</li>
+</ul>
+<h4>3.10.3 <code dir="ltr">Picking Better Pivot</code> (السلايد 32)</h4>
+<ul>
+<li>قبل ذلك كنا نختار أول عنصر كـ pivot؛ إذا كانت المصفوفة <strong>مرتبة مسبقاً</strong> فهذا يعطي سلوك <span class="math-inline">$O(n^2)$</span>.</li>
+<li>اختيار <strong>آخر</strong> عنصر كـ pivot <strong>ليس أفضل</strong> (نفس المشكلة على المرتب/المعكوس).</li>
+<li>يمكن الحصول على <code dir="ltr">Quicksort</code> مثالي (<code dir="ltr">optimal quicksort</code>) بضمان <span class="math-inline">$O(n\log n)$</span> إذا اخترنا دائماً <code dir="ltr">pivot</code> يقسم المصفوفة <strong>بالضبط</strong> إلى نصفين.</li>
+<li>هذه القيمة تسمى <strong><code dir="ltr">median</code></strong>: نصف القيم أكبر منها ونصفها أصغر.</li>
+</ul>
+<p><strong>الحل الرباعي لاختيار الـ Pivot:</strong></p>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> في سؤال “ما أفضل اختيار للـ pivot؟” اذكر الخيارات الأربعة وجدول السلوك على الدخل: المرتب/المعكوس، العشوائي، المتساوي؛ ثم بحسب الهدف المطلوب (ضمان أسوأ حالة أم أداء عملي) اختر: <code dir="ltr">median</code> لضمان التوازن، أو <code dir="ltr">random</code> لتحسين practical/expected، أو <code dir="ltr">insertion sort</code> للمصفوفات الصغيرة.</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> لأن <code dir="ltr">Quicksort</code> يعتمد كلياً على توازن التقسيم؛ أي pivot يعطي جزءاً فارغاً وحجماً <span class="math-inline">$n-1$</span> يسبب <span class="math-inline">$\Theta(n^2)$</span>؛ الاختيار الجيد يجب أن يمنع التقسيم المتطرف على أي دخل.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> اختيار أول/آخر عنصر يجعل الدخل المرتب (الذي يكون فيه العنصر الأول/الأخير هو الأصغر/الأكبر) يعطي أسوأ تقسيم ممكن؛ اختيار عشوائي يجعل احتمال التقسيم السيئ صغيراً بغض النظر عن ترتيب الدخل؛ اختيار الوسيط يضمن تصنيفاً متوازناً لكن حسابه مكلف.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> قل “<code dir="ltr">expected O(n log n)</code>” للعشوائي وليس “<code dir="ltr">guaranteed</code>”; قل “<code dir="ltr">guaranteed O(n log n)</code> if exact median pivot” للوسيط؛ وافق بين الـ <code dir="ltr">pivot</code> المختار والـ <code dir="ltr">partition</code> المستخدمة (اختيار أول عنصر لا يتوافق مع <code dir="ltr">PARTITION</code> الرسمية التي تعتمد <span class="math-inline">$A[r]$</span> إلا إذا نقلت العنصر إلى <span class="math-inline">$A[r]$</span>).</li>
+</ul>
+<hr />
+<h3 id="sec-17">3.11 <code dir="ltr">Quicksort for Small Arrays</code> (السلايد 33)</h3>
+<ul>
+<li>للمصفوفات الصغيرة جداً (<span class="math-inline">$N \le 20$</span>): <code dir="ltr">Quicksort</code> <strong>لا يتفوق</strong> على <code dir="ltr">Insertion Sort</code> (<code dir="ltr">does not perform as well as insertion sort</code>).</li>
+<li><code dir="ltr">good cutoff range</code> للانتقال إلى <code dir="ltr">Insertion Sort</code> هو <span class="math-inline">$N = 10$</span>.</li>
+<li>التبديل إلى <code dir="ltr">Insertion Sort</code> للمصفوفات الصغيرة يوفر حوالي <strong>15%</strong> من زمن التشغيل (<code dir="ltr">save about 15% in the running time</code>).</li>
+</ul>
+<p><strong>لماذا؟</strong> للمصفوفات الصغيرة تكون تكلفة الاستدعاءات التكرارية وعمليات الـ <code dir="ltr">PARTITION</code> والـ <code dir="ltr">function calls</code> والـ comparisons overhead كبيرة مقارنة بالعمل الفعلي؛ <code dir="ltr">Insertion Sort</code> بسيط وثوابته صغيرة وهو ممتاز عملياً على <span class="math-inline">$N$</span> صغير رغم أن تعقيده النظري <span class="math-inline">$O(N^2)$</span>.</p>
+<p><strong>الحل الرباعي لسؤال <code dir="ltr">Small Arrays</code>:</strong></p>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> إذا سأل الامتحان عن <code dir="ltr">cutoff</code>: اذكر المقارنة عند <span class="math-inline">$N\le 20$</span>، والقيمة المقترحة <span class="math-inline">$N=10$</span>، والتوفير <span class="math-inline">$\approx 15\%$</span>.</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> لأن السؤال عن تحسين عملي (<code dir="ltr">practical optimization</code>) وليس تغيير التعقيد المقارب؛ نستخدم خوارزمية أسرع في الحالة الصغيرة.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> نوقف الـ recursion عند حجم صغير ثم ننفذ <code dir="ltr">Insertion Sort</code> محلياً على المصفوفة الفرعية؛ هذا يلغي تكلفة مستويات recursion السفلية.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> اكتب “<code dir="ltr">cutoff N = 10</code> (وحتى <code dir="ltr">N &lt;= 20</code> يكون insertion sort أفضل)” واذكر النسبة كما في السلايد؛ لا تساوِ بين التعقيد النظري والتحسين العملي.</li>
+</ul>
+<hr />
+<h3 id="sec-18">3.12 <code dir="ltr">Merge Sort Vs. Quick Sort</code> (السلايد 34)</h3>
+<table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th><code dir="ltr">Merge Sort</code></th>
+<th><code dir="ltr">Quick Sort</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الزمن في <code dir="ltr">Average</code></td>
+<td><span class="math-inline">$O(n\log n)$</span></td>
+<td><span class="math-inline">$O(n\log n)$</span></td>
+</tr>
+<tr>
+<td>الزمن في <code dir="ltr">Worst</code></td>
+<td><span class="math-inline">$O(n\log n)$</span> <strong>دائماً</strong></td>
+<td><span class="math-inline">$O(n^2)$</span> (غير مضمون)</td>
+</tr>
+<tr>
+<td>السرعة في المتوسط</td>
+<td>جيد</td>
+<td><strong>أسرع</strong> من <code dir="ltr">Merge Sort</code> في المتوسط (<code dir="ltr">quick sort is faster in the average case</code>)</td>
+</tr>
+<tr>
+<td>عدد المقارنات مقابل عدد النقل</td>
+<td><strong>عدد مقارنات أقل</strong></td>
+<td>عدد مقارنات أكثر (عادةً)</td>
+</tr>
+<tr>
+<td>عدد عمليات نقل العناصر</td>
+<td><strong>عدد أكبر من نقل العناصر</strong> (<code dir="ltr">larger number of moving elements</code>)</td>
+<td>عدد أقل من النقل (يعمل <code dir="ltr">in place</code> بتبديلات)</td>
+</tr>
+<tr>
+<td><code dir="ltr">Java</code></td>
+<td>تُستخدم <code dir="ltr">Merge Sort</code> في مكتبة <code dir="ltr">Java</code> القياسية للفرز العام (<code dir="ltr">generic sorting</code>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>القوائم المترابطة</td>
+<td>—</td>
+<td>السلايد يذكر أن <code dir="ltr">Quicksort</code> يمكن استخدامه في <code dir="ltr">single linked list</code> و<code dir="ltr">double linked list</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>سبب استخدام <code dir="ltr">Java</code> لـ <code dir="ltr">Merge Sort</code>:</strong> في <code dir="ltr">Java</code> تكون <strong>مقارنة العناصر مكلفة</strong> (<code dir="ltr">comparison is expensive</code>) بينما <strong>نقل العناصر رخيص</strong> (<code dir="ltr">moving elements is cheap</code>)، لذلك تفضل <code dir="ltr">Merge Sort</code> لأنها تقارن أقل حتى لو نقلت أكثر.</p>
+<p><strong>تنبيه دقة على القوائم المترابطة:</strong> العبارة “Quicksort can be used in single linked list and double linked list” صحيحة كمبدأ عام (يمكن تنفيذ quicksort على قائمة مترابطة بمؤشرات)، لكن الـ <code dir="ltr">PARTITION</code> الرسمية في السلايد 12 تعتمد على الوصول العشوائي بالفهارس (<code dir="ltr">A[r]</code>, <code dir="ltr">A[j]</code>)، لذا لا تُطبَّق حرفياً على linked list دون تعديل التقسيم ليصبح pointer-based.</p>
+<p><strong>الحل الرباعي للمقارنة <code dir="ltr">Merge vs Quick</code>:</strong></p>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> اعمل جدول مقارنة يشمل: <code dir="ltr">worst</code>, <code dir="ltr">average</code>, <code dir="ltr">best</code>, <code dir="ltr">space</code>, <code dir="ltr">comparisons vs moves</code>, <code dir="ltr">stability</code> (إن ذُكرت)، <code dir="ltr">linked lists</code>, <code dir="ltr">Java usage</code>؛ ثم اربط كل صفة بسببها (مقارنة مكلفة/نقل رخيص، in-place، عدم ضمان التوازن).</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> لأن السؤال غالباً “قارن بين Merge Sort و Quick Sort” أو “لماذا تستخدم Java Merge Sort؟”؛ التنظيم بجدول يجيب على كل النقاط.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> <code dir="ltr">Merge Sort</code> مضمون لأن تقسيم مصفوفة بالنصف لا يعتمد على البيانات، أما <code dir="ltr">Quicksort</code> فيعتمد على اختيار الـ pivot؛ <code dir="ltr">Merge</code> يحتاج مصفوفة مساعدة فيزيد النقل؛ <code dir="ltr">Quick</code> يبدل داخل المكان فيقل النقل ويزيد المقارنات.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> لا تقل “Quick Sort always O(n log n)”؛ قل “average O(n log n), worst O(n²)”; لا تقل “Merge Sort أسرع”؛ السلايد يقول <code dir="ltr">Quick Sort</code> أسرع في المتوسط مع أن <code dir="ltr">Merge</code> مقارنات أقل؛ اذكر الشرط العملي (تكلفة المقارنة مقابل النقل) في Java.</li>
+</ul>
+<hr />
+<h3 id="sec-19">3.13 <code dir="ltr">Randomized Quicksort</code> (السلايدات 35–36)</h3>
+<h4>3.13.1 الدافع (<code dir="ltr">Motivation</code>)</h4>
+<ul>
+<li>في التحليل التقليدي افترضنا أن <strong>جميع <code dir="ltr">input permutations</code> متساوية الاحتمال</strong> (<code dir="ltr">equally likely</code>).</li>
+<li>هذا <strong>ليس صحيحاً دائماً</strong> (<code dir="ltr">This is not always true</code>): قد يأتي الدخل مرتباً، معكوساً، أو عدائياً.</li>
+<li>لتصحيح ذلك نضيف <strong><code dir="ltr">randomization</code></strong> إلى <code dir="ltr">Quicksort</code>.</li>
+<li>يمكننا عشوائياً تبديل (<code dir="ltr">randomly permute</code>) مصفوفة الدخل كاملة، لكن هذا يضيف خطوة <span class="math-inline">$O(n)$</span>؛ بدلاً من ذلك نستخدم <strong><code dir="ltr">random sampling</code></strong> أو اختيار عنصر واحد عشوائياً.</li>
+<li><strong>القاعدة:</strong> لا تستخدم دائماً <span class="math-inline">$A[r]$</span> كـ <code dir="ltr">pivot</code>؛ بدلاً من ذلك اختر عنصراً عشوائياً من المصفوفة الفرعية التي تُفرز حالياً.</li>
+</ul>
+<blockquote><p><strong>تنبيه سلوك/إحصائي:</strong> السلايد 19 يقول “random number generation can be expensive and does not reduce the running time of the algorithm” — المقصود أن العشوائية لا تغيّر أسوأ حالة نظرية (<span class="math-inline">$O(n^2)$</span>) وقد تضيف تكلفة RNG، لكنها <strong>تجعل الأداء المتوقع <span class="math-inline">$\Theta(n\lg n)$</span> مستقلاً عن ترتيب الدخل</strong> وتزيل الحالات السيئة الحتمية. الصياغة الدقيقة في الامتحان: “Randomization does not improve the worst-case asymptotic bound but yields an expected bound and avoids input-dependent worst-case behavior.”</p></blockquote>
+<h4>3.13.2 <code dir="ltr">RANDOMIZED-PARTITION</code> (السلايد 35)</h4>
+<pre class="code-block" dir="ltr"><code>RANDOMIZED-PARTITION(A, p, r)
+    i = RANDOM(p, r)                 // عدد صحيح عشوائي موحد في [p, r]
+    exchange A[r] with A[i]          // انقل العنصر العشوائي إلى الموضع r
+    return PARTITION(A, p, r)        // ثم استخدم PARTITION الرسمية</code></pre>
+<p><strong>تحليل سطراً بسطر:</strong></p>
+<ol>
+<li><code dir="ltr">i = RANDOM(p, r)</code>: يولد فهرساً عشوائياً موحداً (<code dir="ltr">uniformly at random</code>) من مجموعة الفهارس <span class="math-inline">$p, p+1, \dots, r$</span> (شامل الطرفين).</li>
+<li><code dir="ltr">exchange A[r] with A[i]</code>: يبدل العنصر الموجود في <span class="math-inline">$A[r]$</span> مع العنصر العشوائي <span class="math-inline">$A[i]$</span>، فيصبح العنصر العشوائي في الموضع <span class="math-inline">$r$</span>.</li>
+<li><code dir="ltr">return PARTITION(A, p, r)</code>: يستدعي <code dir="ltr">PARTITION</code> الرسمية التي تعتبر <span class="math-inline">$x=A[r]$</span> كـ pivot؛ الآن الـ pivot هو العنصر العشوائي المختار، ويعيد الفهرس <span class="math-inline">$q$</span> النهائي.</li>
+</ol>
+<p><strong>لماذا نبدل بدلاً من تعديل <code dir="ltr">PARTITION</code>؟</strong> لأن <code dir="ltr">PARTITION</code> مصممة لتقرأ الـ pivot من <span class="math-inline">$A[r]$</span>؛ التبديل خطوة <span class="math-inline">$O(1)$</span> تجعلها تعمل دون تغيير منطق الحلقة أو الـ <code dir="ltr">Loop Invariant</code>.</p>
+<h4>3.13.3 <code dir="ltr">RANDOMIZED-QUICKSORT</code> (السلايد 36)</h4>
+<pre class="code-block" dir="ltr"><code>RANDOMIZED-QUICKSORT(A, p, r)
+    if p &lt; r
+        q = RANDOMIZED-PARTITION(A, p, r)
+        RANDOMIZED-QUICKSORT(A, p, q - 1)
+        RANDOMIZED-QUICKSORT(A, q + 1, r)</code></pre>
+<p><strong>الفرق عن <code dir="ltr">QUICKSORT</code> الرسمية:</strong> الاستدعاء إلى <code dir="ltr">RANDOMIZED-PARTITION</code> بدلاً من <code dir="ltr">PARTITION</code>؛ باقي البنية (الشرط <span class="math-inline">$p&lt;r$</span>، الاستدعاءان، الفواصل <span class="math-inline">$q-1$</span> و<span class="math-inline">$q+1$</span>) كما هي.</p>
+<p><strong>لماذا يعمل؟</strong></p>
+<ul>
+<li>كل عنصر في المصفوفة الفرعية له احتمال متساوٍ <span class="math-inline">$\frac{1}{r-p+1}$</span> أن يكون الـ pivot.</li>
+<li>الاختيار مستقل عن ترتيب الدخل؛ لذلك <strong>لا يوجد نوع مصفوفة معين</strong> (مثل مصفوفة مرتبة) يسبب أسوأ حالة بشكل حتمي.</li>
+<li>السلايد 36: “Randomization stops any specific type of array from causing worst-case behavior. For example, an already-sorted array causes worst-case behavior in non-randomized Quicksort, but not in RANDOMIZED-QUICKSORT.”</li>
+<li><strong>الدقة:</strong> العبارة “stops any specific type” تعني أنه لا يوجد دخل ثابت يفرض أسوأ حالة؛ لكن أسوأ حالة ما زالت ممكنة نظرياً إذا اختار العشوائي pivots سيئة متتالية، لكن احتمالها ضعيف جداً (والتحليل المتوقع يعطي <span class="math-inline">$\Theta(n\lg n)$</span>).</li>
+</ul>
+<p><strong>التعقيد:</strong></p>
+<ul>
+<li><code dir="ltr">Expected running time</code>: <span class="math-inline">$\Theta(n\lg n)$</span> في الحالة القياسية (عناصر متمايزة/دخل عشوائي). <strong>استثناء:</strong> مع نسخة Lomuto الرسمية إذا كانت كل العناصر متساوية فإن كل عنصر يحقق <span class="math-inline">$\le x$</span> فيبقى التقسيم <span class="math-inline">$(n-1,0)$</span> بصرف النظر عن الـ pivot العشوائي، فيكون <span class="math-inline">$\Theta(n^2)$</span> (راجع Task 2).</li>
+<li><code dir="ltr">Worst-case</code>: <span class="math-inline">$O(n^2)$</span> (ما زال ممكناً نظرياً).</li>
+<li><code dir="ltr">Space</code>: <span class="math-inline">$O(\lg n)$</span> expected recursion stack (و<span class="math-inline">$O(n)$</span> worst).</li>
+<li><strong>مقارنة الخيارات:</strong> <code dir="ltr">random permutation</code> يكلف <span class="math-inline">$O(n)$</span> إضافية لخلط المصفوفة مرة واحدة، لكن <code dir="ltr">random sampling</code> لكل استدعاء يكلف <span class="math-inline">$O(1)$</span> فقط (توليد رقم عشوائي + تبديل) ويحقق نفس الغرض بشأن توزيع الـ pivot.</li>
+</ul>
+<p><strong>الحل الرباعي لـ <code dir="ltr">Randomized Quicksort</code>:</strong></p>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> اكتب <code dir="ltr">RANDOMIZED-PARTITION</code> بالسطور الثلاثة، ثم <code dir="ltr">RANDOMIZED-QUICKSORT</code> بنفس بنية <code dir="ltr">QUICKSORT</code>؛ اشرح أن <code dir="ltr">RANDOM(p,r)</code> يختار فهرساً موحداً شاملاً للطرفين، وأن التبديل مع <span class="math-inline">$A[r]$</span> يجعل <code dir="ltr">PARTITION</code> تستخدمه كـ pivot.</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> لأن افتراض “جميع التبديلات متساوية الاحتمال” قد يفشل؛ نريد تعقيداً متوقعاً جيداً لأي دخل، و<code dir="ltr">random sampling</code> أرخص من <code dir="ltr">random permutation</code> الكاملة.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> <code dir="ltr">RANDOM</code> يعيد فهرساً؛ يجب تبديله مع <span class="math-inline">$A[r]$</span> لأن <code dir="ltr">PARTITION</code> تقرأ <span class="math-inline">$A[r]$</span>؛ استدعاء <code dir="ltr">PARTITION</code> نفسه يحافظ على الـ <code dir="ltr">Loop Invariant</code> والكود دون تكرار.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> اكتب “<code dir="ltr">expected Θ(n lg n)</code>” و”<code dir="ltr">worst O(n²)</code>”; لا تقل “guaranteed O(n log n)” أو “never worst-case”; وضّح الفرق بين <code dir="ltr">average</code> (على توزيع الدخل) و<code dir="ltr">expected</code> (على عشوائية الخوارزمية). في الامتحان، كتابة <code dir="ltr">i = RANDOM(p, r)</code> و<code dir="ltr">exchange A[r] with A[i]</code> و<code dir="ltr">return PARTITION(A,p,r)</code> بالترتيب تعطي الدرجة الكاملة.</li>
+</ul>
+<h2 id="sec-20">4. دليل الحل العملي (كيف ولماذا؟)</h2>
+<p>هذا القسم يحوّل المفاهيم إلى <strong>قوالب حل جاهزة للامتحان</strong>. لكل نوع مسألة: شكل السؤال، سبب اختيار الطريقة، خطوات الحل الكاملة، تشريح الخطوات، ثم الصياغة النموذجية المطلوبة في التصحيح.</p>
+<hr />
+<h3 id="sec-21">4.1 نوع المسألة 1: تتبع <code dir="ltr">PARTITION(A,p,r)</code> (Lomuto)</h3>
+<p><strong>شكل السؤال في الامتحان:</strong> “Apply <code dir="ltr">PARTITION(A, p, r)</code> to the array <code dir="ltr">A = [...]</code>, show the array after each iteration, and give the returned value <code dir="ltr">q</code>.” أو “Trace <code dir="ltr">PARTITION</code> on the subarray <code dir="ltr">A[p..r]</code>.”</p>
+<p><strong>ليه الحل ده؟ (Why This Approach):</strong> إذا ذُكر اسم <code dir="ltr">PARTITION</code> بالحروف الكبيرة أو ظهر <code dir="ltr">x = A[r]</code> في الـ pseudocode، فهذه نسخة <strong>Lomuto / CLRS</strong> التي تختار آخر عنصر pivot وتمسح من اليسار لليمين بمؤشر <code dir="ltr">i</code> واحد. لا تستخدم أسلوب المؤشرين (<code dir="ltr">Hoare-style</code>) إلا إذا طلبه السؤال صراحة.</p>
+<p><strong>إزاي أحل؟ (How) — الخطوات الميكانيكية:</strong></p>
+<ol>
+<li>اكتب المصفوفة مع فهارسها <code dir="ltr">1-based</code>، وحدد <span class="math-inline">$p,r$</span>.</li>
+<li>اكتب الـ pivot: <span class="math-inline">$x=A[r]$</span>.</li>
+<li>اكتب القيمة الابتدائية: <span class="math-inline">$i=p-1$</span>.</li>
+<li>أنشئ جدولاً من <span class="math-inline">$j=p$</span> إلى <span class="math-inline">$r-1$</span>: في كل صف:</li>
+</ol>
+<ul>
+<li>اقرأ <span class="math-inline">$A[j]$</span> <strong>قبل</strong> أي تبديل.</li>
+<li>اسأل: هل <span class="math-inline">$A[j]\le x$</span>؟</li>
+<li>إن نعم: <span class="math-inline">$i\leftarrow i+1$</span> ثم بدّل <span class="math-inline">$A[i]$</span> مع <span class="math-inline">$A[j]$</span> (إن كان <span class="math-inline">$i=j$</span> فالتبديل مع النفس ولا يتغير شيء).</li>
+<li>إن لا: لا تفعل شيئاً.</li>
+<li>سجّل المصفوفة بعد الخطوة.</li>
+</ul>
+<ol>
+<li>بعد انتهاء الحلقة: بدّل <span class="math-inline">$A[i+1]$</span> مع <span class="math-inline">$A[r]$</span> (هذا هو التبديل الأخير الحاسم).</li>
+<li>أعد <span class="math-inline">$q=i+1$</span>، وتأكد أن <span class="math-inline">$A[p..q-1]\le A[q]\le A[q+1..r]$</span>.</li>
+</ol>
+<p><strong>الحل الكامل:</strong> انظر التتبع الكامل في <strong>القسم 3.5</strong> لمثال <span class="math-inline">$[8,1,6,4,0,3,9,5]$</span> والنتيجة <span class="math-inline">$q=5$</span> والمصفوفة <span class="math-inline">$[1,4,0,3,5,8,9,6]$</span>.</p>
+<p><strong>تشريح الخطوات (ليه الخطوة دي بالطريقة دي؟):</strong></p>
+<ul>
+<li><code dir="ltr">x = A[r]</code> لأن الـ pivot في هذه النسخة آخر عنصر؛ لو أخذت أول عنصر هنا سيتغير التتبع بالكامل.</li>
+<li><code dir="ltr">i = p - 1</code> ليبدأ حدّ منطقة العناصر <span class="math-inline">$\le x$</span> فارغاً؛ لا تكتب <code dir="ltr">i = p</code> لأن ذلك يفترض دون فحص أن <span class="math-inline">$A[p]$</span> ينتمي لمنطقة اليسار.</li>
+<li>لماذا <code dir="ltr">if A[j] &lt;= x</code> وليس <code dir="ltr">&lt;</code>؟ العناصر المساوية يمكن أن تكون على يسار pivot (الشرط المطلوب: يسار <span class="math-inline">$\le A[q]$</span> ويمين <span class="math-inline">$\ge A[q]$</span>)؛ الترتيب الداخلي غير مهم لأن <code dir="ltr">Quicksort</code> غير stable.</li>
+<li>لماذا نبدّل <span class="math-inline">$A[i]$</span> مع <span class="math-inline">$A[j]$</span> وليس مجرد <code dir="ltr">i++</code>؟ لأن المصفوفة يجب أن تُعاد ترتيبها فعلياً بحيث تكون منطقة <span class="math-inline">$\le x$</span> في بداية <span class="math-inline">$A[p..r]$</span>، والعنصر الذي كان عند <span class="math-inline">$A[i+1]$</span> (وهو <span class="math-inline">$&gt;x$</span>) ينتقل إلى منطقة اليمين.</li>
+<li>لماذا التبديل الأخير <code dir="ltr">A[i+1] with A[r]</code>؟ لأن الـ pivot ما زال في <span class="math-inline">$A[r]$</span> ولم يُدرج في الحلقة؛ وضعه في <span class="math-inline">$i+1$</span> يضمن أن كل يساره <span class="math-inline">$\le x$</span> وكل يمينه <span class="math-inline">$\ge x$</span>.</li>
+<li>لماذا <code dir="ltr">return i+1</code> وليس <code dir="ltr">i</code>؟ لأن <code dir="ltr">i</code> هو فهرس آخر عنصر <span class="math-inline">$\le x$</span>، بينما موضع الـ pivot/الفاصل هو <span class="math-inline">$i+1$</span>.</li>
+</ul>
+<p><strong>الصياغة النموذجية في التصحيح (Why This Exact Phrasing):</strong></p>
+<ul>
+<li>اكتب في أول الحل: <code dir="ltr">x = A[r] = ...</code>, <code dir="ltr">i = p - 1 = ...</code>.</li>
+<li>اعرض جدولاً بعمود <code dir="ltr">j</code>, <code dir="ltr">A[j]</code>, <code dir="ltr">A[j] &lt;= x?</code>, <code dir="ltr">i</code>, <code dir="ltr">array after</code>.</li>
+<li>اكتب سطراً أخيراً صريحاً: “After loop: <code dir="ltr">exchange A[i+1] with A[r]</code> → array = ..., return <code dir="ltr">q = i+1 = ...</code>”.</li>
+<li>اذكر “partition cost = <span class="math-inline">$\Theta(n)$</span>” لأن الحلقة <span class="math-inline">$n-1$</span> تكراراً.</li>
+<li><strong>أخطاء صياغة تفقد درجات:</strong> نسيان التبديل النهائي؛ إرجاع <code dir="ltr">i</code> بدل <code dir="ltr">i+1</code>؛ استخدام 0-based indexing مع pseudocode 1-based؛ كتابة <code dir="ltr">i=p</code>؛ الخلط بين شرط <code dir="ltr">&lt;=</code> و<code dir="ltr">&lt;</code>؛ عدم كتابة المصفوفة بعد كل خطوة.</li>
+</ul>
+<hr />
+<h3 id="sec-22">4.2 نوع المسألة 2: تتبع <code dir="ltr">QUICKSORT</code> كاملاً (شجرة الاستدعاءات)</h3>
+<p><strong>شكل السؤال في الامتحان:</strong> “Apply <code dir="ltr">Quicksort</code> to the array ... Show all partitioning steps / recursion tree / sorted result.” أو “Sort the array using quicksort, explain in details.”</p>
+<p><strong>ليه الحل ده؟ (Why This Approach):</strong> الفرز الكامل هو سلسلة من استدعاءات <code dir="ltr">PARTITION</code>؛ في كل عقدة من شجرة الاستدعاءات نفصل pivot ونستدعي recursively على الجزأين. إذا لم يحدد السؤال قاعدة اختيار pivot، استخدم القاعدة الرسمية في المحاضرة (<code dir="ltr">PARTITION</code> تختار آخر عنصر <span class="math-inline">$A[r]$</span>). أما أمثلة السلايدات 20–24 فتستخدم pivots متنوعة (أوسط/أول/آخر) لغرض التوضيح، فيجب اتباع المعطى في السؤال.</p>
+<p><strong>إزاي أحل؟ (How):</strong></p>
+<ol>
+<li>ابدأ بالاستدعاء <code dir="ltr">QUICKSORT(A,1,n)</code>.</li>
+<li>إذا <span class="math-inline">$p\ge r$</span>: هذه عقدة قاعدة (<code dir="ltr">base</code>) — عنصر واحد أو فارغ، ارجع.</li>
+<li>إذا <span class="math-inline">$p&lt;r$</span>: نفّذ <code dir="ltr">PARTITION(A,p,r)</code> (جدول/خطوات) للحصول على <span class="math-inline">$q$</span> والمصفوفة الجديدة.</li>
+<li><code dir="ltr">pivot</code> <span class="math-inline">$A[q]$</span> الآن في موضعه النهائي؛ ارسم في شجرة الاستدعاءات:</li>
+</ol>
+<ul>
+<li>الابن الأيسر: <code dir="ltr">QUICKSORT(A, p, q-1)</code>.</li>
+<li>الابن الأيمن: <code dir="ltr">QUICKSORT(A, q+1, r)</code>.</li>
+</ul>
+<ol>
+<li>كرر لكل عقدة حتى القواعد.</li>
+<li>النتيجة النهائية هي المصفوفة بعد كل التبديلات؛ ولا توجد خطوة دمج (<code dir="ltr">Combine</code> لا عمل فيه).</li>
+</ol>
+<p><strong>الحل الكامل للأمثلة:</strong></p>
+<ul>
+<li>مثال <span class="math-inline">$[9,12,6,1,2,9,17]$</span> محلول كاملاً في <strong>القسم 3.7</strong> والنتيجة <span class="math-inline">$[1,2,6,9,9,12,17]$</span>.</li>
+<li>مثال <span class="math-inline">$\{1,12,5,26,7,14,3,7,2\}$</span> محلول كاملاً في <strong>القسم 3.8</strong> والنتيجة <span class="math-inline">$[1,2,3,5,7,7,12,14,26]$</span>.</li>
+<li>التمرين <code dir="ltr">Task 20 min</code> للمصفوفة <span class="math-inline">$[10,80,30,90,40,50,70,45,65,15]$</span> محلول بالكامل في <strong>القسم 4.6</strong>.</li>
+</ul>
+<p><strong>تشريح الخطوات (Why This Exact Step):</strong></p>
+<ul>
+<li>لماذا <code dir="ltr">if p &lt; r</code>؟ لأن المصفوفة ذات العنصر الواحد مرتبة أصلاً؛ ولا نستدعي <code dir="ltr">PARTITION</code> على <code dir="ltr">p &gt; r</code> (استدعاء فارغ).</li>
+<li>لماذا نستبعد <span class="math-inline">$q$</span> من الاستدعاءين؟ لأن <span class="math-inline">$A[q]$</span> في مكانه النهائي؛ إدخاله في أحد الجزأين قد يسبب عدم إنهاء (لن يتقلص الحجم بشكل صحيح) وتكراراً لا نهائياً.</li>
+<li>لماذا نكتب شجرة الاستدعاءات؟ لتوضيح أن <code dir="ltr">Quicksort</code> يعالج كل جزء مستقل؛ والنتيجة النهائية هي <code dir="ltr">sorted left + pivot + sorted right</code> (وليس دمجاً فعلياً كما في <code dir="ltr">Merge Sort</code>).</li>
+<li>لماذا نذكر <code dir="ltr">Combine</code>؟ للإجابة على سؤال <code dir="ltr">Divide/Conquer/Combine</code>: <code dir="ltr">Combine</code> لا يتطلب أي عمل لأن الترتيب حدث <code dir="ltr">in place</code>.</li>
+</ul>
+<p><strong>الصياغة النموذجية (Why This Exact Phrasing):</strong></p>
+<ul>
+<li>اكتب <code dir="ltr">q = ...</code> في كل عقدة، وحجم الجزأين، واذكر <code dir="ltr">base case</code> عندما <span class="math-inline">$p\ge r$</span>.</li>
+<li>لا تكتب “ثم ندمج الجزأين بمصفوفة مساعدة” — هذا وصف <code dir="ltr">Merge Sort</code> وليس <code dir="ltr">Quicksort</code>.</li>
+<li>اكتب التعقيد النهائي حسب الحالة: <code dir="ltr">Best/Expected Θ(n lg n)</code>, <code dir="ltr">Worst Θ(n²)</code>, وبيّن أن اختيار pivot هنا يحدد توازن الشجرة.</li>
+</ul>
+<hr />
+<h3 id="sec-23">4.3 نوع المسألة 3: تتبع <code dir="ltr">Hoare-style</code> (أول <code dir="ltr">Pivot</code> + مؤشران من الطرفين)</h3>
+<p><strong>شكل السؤال في الامتحان:</strong> “Using the first element as pivot and scanning from both ends, show the partitioning steps for ...” (كما في السلايد 15) أو “Trace the two-pointer partition on ...”.</p>
+<p><strong>ليه الحل ده؟ (Why This Approach):</strong> لأن السؤال يذكر “first element as pivot” أو يعرض جدولاً بمؤشرين <code dir="ltr">i</code> و<code dir="ltr">j</code>، فهذه نسخة المؤشرين من السلايد 10/15/23، وليست <code dir="ltr">PARTITION</code> الرسمية (التي تستخدم <span class="math-inline">$A[r]$</span>). يجب أن تحدد شرط التوقف بوضوح.</p>
+<p><strong>إزاي أحل؟ (How):</strong></p>
+<ol>
+<li>ضع الـ pivot = أول عنصر (أو العنصر المحدد في السؤال)، وليكن موضعه <code dir="ltr">left</code>.</li>
+<li>اجعل <span class="math-inline">$i = left + 1$</span> و<span class="math-inline">$j = r$</span> (لأن أول عنصر هو pivot فلا نقارنه بنفسه).</li>
+<li>من اليسار: تقدّم بـ <span class="math-inline">$i$</span> ما دام <span class="math-inline">$A[i] &lt; \text{pivot}$</span>؛ توقف عند أول <span class="math-inline">$A[i] \ge \text{pivot}$</span>.</li>
+<li>من اليمين: تقدّم بـ <span class="math-inline">$j$</span> للخلف ما دام <span class="math-inline">$A[j] &gt; \text{pivot}$</span>؛ توقف عند أول <span class="math-inline">$A[j] \le \text{pivot}$</span> (هذا شرط التتبع في السلايدات 15 و23؛ انتبه لنص السلايد 10 الذي يقول <code dir="ltr">&lt;</code> من اليمين).</li>
+<li>إذا <span class="math-inline">$i&lt;j$</span>: بدّل <span class="math-inline">$A[i]$</span> و<span class="math-inline">$A[j]$</span>، ثم كرر من بعد <span class="math-inline">$i$</span> وقبل <span class="math-inline">$j$</span>.</li>
+<li>إذا <span class="math-inline">$i\ge j$</span>: توقف، وبدّل الـ pivot <span class="math-inline">$A[left]$</span> مع <span class="math-inline">$A[j]$</span>؛ الفاصل هو <span class="math-inline">$j$</span>.</li>
+<li>تحقق: كل <span class="math-inline">$A[left..j-1]\le \text{pivot}$</span> وكل <span class="math-inline">$A[j+1..r]\ge \text{pivot}$</span>.</li>
+</ol>
+<p><strong>الحل الكامل:</strong> مثال <span class="math-inline">$[4,3,6,9,2,4,3,1,2,1,8,9,3,5,6]$</span> محلول في <strong>القسم 3.6</strong>، ومثال <span class="math-inline">$\{1,12,5,26,7,14,3,7,2\}$</span> في <strong>القسم 3.8</strong>.</p>
+<p><strong>تشريح الخطوات (Why This Exact Step):</strong></p>
+<ul>
+<li>لماذا نبدأ <span class="math-inline">$i$</span> من <code dir="ltr">left+1</code>؟ لأن الـ pivot نفسه <span class="math-inline">$A[left]$</span> يحقق <span class="math-inline">$A[left]\ge \text{pivot}$</span> (يساوي)؛ لو بدأنا من <code dir="ltr">left</code> لتوقفنا فوراً عند الـ pivot ولم نفحص بقية العناصر.</li>
+<li>لماذا نوقف من اليسار عند <span class="math-inline">$\ge$</span> ومن اليمين عند <span class="math-inline">$\le$</span>؟ لنضمن أن العنصر الأيسر “كبير” (أو مساوٍ) والعنصر الأيمن “صغير” (أو مساوٍ)؛ التبديل بينهما يقربنا من الشكل المطلوب: صغير يسار، كبير يمين.</li>
+<li>لماذا لا نبدل عندما <span class="math-inline">$i\ge j$</span>؟ لأن المؤشرين تقاطعاً؛ كل ما على اليسار يجب أن يكون <span class="math-inline">$\le$</span> pivot، وكل ما على اليمين <span class="math-inline">$\ge$</span> pivot؛ الـ pivot نفسه ما زال في أول المصفوفة فيجب تبديله مع <span class="math-inline">$A[j]$</span> ليستقر في الفاصل.</li>
+<li>لماذا تظهر تكرارات للقيم المساوية على الطرفين؟ لأن شرط التوقف <span class="math-inline">$\le$</span> من اليمين يسمح بوقف البحث عند قيمة مساوية، وقد تبقى قيم مساوية على اليمين؛ هذا مقبول في هذه النسخة.</li>
+</ul>
+<p><strong>الصياغة النموذجية (Why This Exact Phrasing):</strong></p>
+<ul>
+<li>اذكر صراحةً شرط التوقف: “نوقف <span class="math-inline">$i$</span> عند أول عنصر <span class="math-inline">$\ge$</span> pivot، ونوقف <span class="math-inline">$j$</span> عند أول عنصر <span class="math-inline">$\le$</span> pivot كما في تتبع السلايد”.</li>
+<li>اكتب جدول الجولات بعمود: <code dir="ltr">i (value)</code>, <code dir="ltr">j (value)</code>, <code dir="ltr">swap</code>, <code dir="ltr">array</code>.</li>
+<li>في النهاية اكتب <code dir="ltr">pivot ↔ A[j]</code> والنتيجة والفاصل <code dir="ltr">j</code>؛ لا تنسَ التحقق من الخاصية.</li>
+</ul>
+<hr />
+<h3 id="sec-24">4.4 نوع المسألة 4: تحليل التعقيد واشتقاق الـ Recurrence</h3>
+<p><strong>شكل السؤال في الامتحان:</strong> “Derive the worst-case and best-case recurrences for <code dir="ltr">Quicksort</code> and solve them.” أو “Show that a 9-to-1 split gives <span class="math-inline">$O(n\lg n)$</span>.” أو “Why is the expected running time <span class="math-inline">$\Theta(n\lg n)$</span>?”</p>
+<p><strong>ليه الحل ده؟ (Why This Approach):</strong> لأن <code dir="ltr">Quicksort</code> هو <code dir="ltr">Divide and Conquer</code>، وزمنه يتبع:</p>
+<span class="math-display">$$T(n)=T(k)+T(n-1-k)+\Theta(n)$$</span>
+<p>فكل حالة (worst/best/balanced) تحدد قيمة <span class="math-inline">$k$</span>:</p>
+<ul>
+<li><span class="math-inline">$k=0$</span> أو <span class="math-inline">$n-1$</span> → أسوأ؛</li>
+<li><span class="math-inline">$k\approx (n-1)/2$</span> → أفضل؛</li>
+<li><span class="math-inline">$k=n/10$</span> و<span class="math-inline">$9n/10$</span> → تقسيم نسبي ثابت.</li>
+</ul>
+<p><strong>إزاي أحل؟ (How):</strong> انظر الاشتقاقات الكاملة في <strong>القسم 3.9</strong> (worst, best, 9:1, expected). الخطوات الميكانيكية:</p>
+<ol>
+<li>اكتب recurrence مع <span class="math-inline">$\Theta(n)$</span> لكلفة <code dir="ltr">PARTITION</code>.</li>
+<li>للأسوأ: استبدل <span class="math-inline">$k=0$</span> في الحالة العامة → <span class="math-inline">$T(n)=T(n-1)+T(0)+\Theta(n)$</span>؛ فك حتى <span class="math-inline">$\Theta(n^2)$</span>.</li>
+<li>للأفضل: <span class="math-inline">$T(n)=2T(n/2)+\Theta(n)$</span>؛ حل بـ <code dir="ltr">Master Theorem</code> أو shجرة → <span class="math-inline">$\Theta(n\lg n)$</span>.</li>
+<li>لـ <span class="math-inline">$9:1$</span>: <span class="math-inline">$T(n)\le T(9n/10)+T(n/10)+\Theta(n)$</span>؛ ارسم/احسب شجرة، مجموع كل مستوى <span class="math-inline">$cn$</span>، العمق <span class="math-inline">$\log_{10/9} n$</span>، استخدم تغيير الأساس → <span class="math-inline">$O(n\lg n)$</span>.</li>
+<li>للـ expected: اذكر النتيجة <span class="math-inline">$\Theta(n\lg n)$</span> مع تبرير <code dir="ltr">indicator variables</code> (اختياري حسب مستوى المقرر).</li>
+</ol>
+<p><strong>تشريح الخطوات (Why This Exact Step):</strong></p>
+<ul>
+<li>لماذا <span class="math-inline">$T(0)=\Theta(1)$</span>؟ لأن المصفوفة الفارغة/العنصر الواحد لا تحتاج عملاً؛ في recurrence الأسوأ تظهر <span class="math-inline">$T(0)$</span> لكنها ثابت مدمج في <span class="math-inline">$\Theta(n)$</span>.</li>
+<li>لماذا مجموع المستويات <span class="math-inline">$cn$</span> في <span class="math-inline">$9:1$</span>؟ لأن <span class="math-inline">$T(n/10)+T(9n/10)$</span> يحفظ مجموع الأحجام <span class="math-inline">$n$</span> في كل مستوى؛ لذلك التكلفة الكلية تتحدد بعدد المستويات، والفارق بين <span class="math-inline">$\log_{10} n$</span> و<span class="math-inline">$\log_{10/9} n$</span> ثابت لا يؤثر على <span class="math-inline">$\Theta$</span>.</li>
+<li>لماذا نكتب <span class="math-inline">$O(n\lg n)$</span> في السلايد لـ <span class="math-inline">$9:1$</span>؟ لأن الاشتقاق استخدم متباينة عليا؛ لكن يمكن تثبيته إلى <span class="math-inline">$\Theta(n\lg n)$</span> لأن المستويات الكاملة <span class="math-inline">$\log_{10} n$</span> كلها مكلفة <span class="math-inline">$cn$</span>.</li>
+</ul>
+<p><strong>الصياغة النموذجية (Why This Exact Phrasing):</strong></p>
+<ul>
+<li>اكتب “Let <span class="math-inline">$T(n)$</span> be the running time on an input of size <span class="math-inline">$n$</span>” في البداية.</li>
+<li>اكتب recurrence كاملة ثم قم بفكها خطوة بخطوة؛ لا تقفز من <span class="math-inline">$T(n-1)+\Theta(n)$</span> إلى <span class="math-inline">$\Theta(n^2)$</span> دون جمع.</li>
+<li>حدد أي رمز asymptotique تستخدم: <span class="math-inline">$\Theta(n^2)$</span> للأسوأ (tight)، <span class="math-inline">$\Theta(n\lg n)$</span> للأفضل، <span class="math-inline">$O(n\lg n)$</span> للحد العلوي في <span class="math-inline">$9:1$</span> (مع ذكر إمكان تثبيته).</li>
+<li>اذكر أن <code dir="ltr">PARTITION</code> <span class="math-inline">$\Theta(n)$</span> لأن الحلقة تنفذ <span class="math-inline">$n-1$</span> مرة دائماً.</li>
+</ul>
+<hr />
+<h3 id="sec-25">4.5 حل <code dir="ltr">Task 20 min</code> بالكامل (السلايد 37)</h3>
+<h4>4.5.1 السؤال الأول: تطبيق <code dir="ltr">Quicksort</code> خطوة بخطوة على</h4>
+<span class="math-display">$$A=\{10,80,30,90,40,50,70,45,65,15\}$$</span>
+<p><strong>قرار الحل:</strong> نستخدم <code dir="ltr">PARTITION</code> الرسمية من المحاضرة (السلايد 12): الـ pivot هو آخر عنصر <span class="math-inline">$A[r]$</span>، مع فهرسة <code dir="ltr">1-based</code>؛ ثم <code dir="ltr">QUICKSORT</code> بالاستدعاءات التكرارية. نوضح كل استدعاء <code dir="ltr">PARTITION</code> بجدول كامل.</p>
+<p><strong>الاستدعاء الرئيسي: <code dir="ltr">QUICKSORT(A,1,10)</code></strong></p>
+<h5><code dir="ltr">PARTITION(A,1,10)</code> — pivot <span class="math-inline">$x=A[10]=15$</span></h5>
+<p>نبدأ <span class="math-inline">$i=0$</span>:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math-inline">$j$</span></th>
+<th><span class="math-inline">$A[j]$</span> قبل الفحص</th>
+<th><span class="math-inline">$A[j]\le15$</span>؟</th>
+<th><span class="math-inline">$i$</span> بعد</th>
+<th>التبديل</th>
+<th>المصفوفة بعد الخطوة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>0</td>
+<td>—</td>
+<td><code dir="ltr">[10, 80, 30, 90, 40, 50, 70, 45, 65, 15]</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>10</td>
+<td>نعم</td>
+<td>1</td>
+<td><code dir="ltr">A[1]↔A[1]</code> (نفسه)</td>
+<td><code dir="ltr">[10, 80, 30, 90, 40, 50, 70, 45, 65, 15]</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>80</td>
+<td>لا</td>
+<td>1</td>
+<td>—</td>
+<td><code dir="ltr">[10, 80, 30, 90, 40, 50, 70, 45, 65, 15]</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>30</td>
+<td>لا</td>
+<td>1</td>
+<td>—</td>
+<td><code dir="ltr">[10, 80, 30, 90, 40, 50, 70, 45, 65, 15]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>90</td>
+<td>لا</td>
+<td>1</td>
+<td>—</td>
+<td><code dir="ltr">[10, 80, 30, 90, 40, 50, 70, 45, 65, 15]</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>40</td>
+<td>لا</td>
+<td>1</td>
+<td>—</td>
+<td><code dir="ltr">[10, 80, 30, 90, 40, 50, 70, 45, 65, 15]</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>50</td>
+<td>لا</td>
+<td>1</td>
+<td>—</td>
+<td><code dir="ltr">[10, 80, 30, 90, 40, 50, 70, 45, 65, 15]</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>70</td>
+<td>لا</td>
+<td>1</td>
+<td>—</td>
+<td><code dir="ltr">[10, 80, 30, 90, 40, 50, 70, 45, 65, 15]</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>45</td>
+<td>لا</td>
+<td>1</td>
+<td>—</td>
+<td><code dir="ltr">[10, 80, 30, 90, 40, 50, 70, 45, 65, 15]</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>65</td>
+<td>لا</td>
+<td>1</td>
+<td>—</td>
+<td><code dir="ltr">[10, 80, 30, 90, 40, 50, 70, 45, 65, 15]</code></td>
+</tr>
+<tr>
+<td>نهائي</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><code dir="ltr">A[2]↔A[10]</code> (80↔15)</td>
+<td><code dir="ltr">[10, 15, 30, 90, 40, 50, 70, 45, 65, 80]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>النتيجة:</strong> <span class="math-inline">$q=2$</span>، pivot <span class="math-inline">$15$</span> في موضعه النهائي.</p>
+<ul>
+<li>ليسار: <code dir="ltr">QUICKSORT(A,1,1)</code> → عنصر واحد، قاعدة (<code dir="ltr">base</code>).</li>
+<li>لليمين: <code dir="ltr">QUICKSORT(A,3,10)</code>.</li>
+</ul>
+<h5><code dir="ltr">PARTITION(A,3,10)</code> — pivot <span class="math-inline">$x=A[10]=80$</span></h5>
+<p>المصفوفة الحالية: <code dir="ltr">[10, 15, 30, 90, 40, 50, 70, 45, 65, 80]</code>، <span class="math-inline">$i=2$</span>:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math-inline">$j$</span></th>
+<th><span class="math-inline">$A[j]$</span> قبل</th>
+<th><span class="math-inline">$A[j]\le80$</span>؟</th>
+<th><span class="math-inline">$i$</span> بعد</th>
+<th>التبديل</th>
+<th>المصفوفة بعد الخطوة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>30</td>
+<td>نعم</td>
+<td>3</td>
+<td><code dir="ltr">A[3]↔A[3]</code></td>
+<td><code dir="ltr">[10, 15, 30, 90, 40, 50, 70, 45, 65, 80]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>90</td>
+<td>لا</td>
+<td>3</td>
+<td>—</td>
+<td><code dir="ltr">[10, 15, 30, 90, 40, 50, 70, 45, 65, 80]</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>40</td>
+<td>نعم</td>
+<td>4</td>
+<td><code dir="ltr">A[4]↔A[5]</code> (90↔40)</td>
+<td><code dir="ltr">[10, 15, 30, 40, 90, 50, 70, 45, 65, 80]</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>50</td>
+<td>نعم</td>
+<td>5</td>
+<td><code dir="ltr">A[5]↔A[6]</code> (90↔50)</td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 90, 70, 45, 65, 80]</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>70</td>
+<td>نعم</td>
+<td>6</td>
+<td><code dir="ltr">A[6]↔A[7]</code> (90↔70)</td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 70, 90, 45, 65, 80]</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>45</td>
+<td>نعم</td>
+<td>7</td>
+<td><code dir="ltr">A[7]↔A[8]</code> (90↔45)</td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 70, 45, 90, 65, 80]</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>65</td>
+<td>نعم</td>
+<td>8</td>
+<td><code dir="ltr">A[8]↔A[9]</code> (90↔65)</td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 70, 45, 65, 90, 80]</code></td>
+</tr>
+<tr>
+<td>نهائي</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><code dir="ltr">A[9]↔A[10]</code> (90↔80)</td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 70, 45, 65, 80, 90]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>النتيجة:</strong> <span class="math-inline">$q=9$</span>، pivot <span class="math-inline">$80$</span> في <span class="math-inline">$A[9]$</span>.</p>
+<ul>
+<li>يسار: <code dir="ltr">QUICKSORT(A,3,8)</code>؛ يمين: <code dir="ltr">QUICKSORT(A,10,10)</code> (قاعدة).</li>
+</ul>
+<h5><code dir="ltr">PARTITION(A,3,8)</code> — pivot <span class="math-inline">$x=A[8]=65$</span></h5>
+<p>المصفوفة الحالية: <code dir="ltr">[10, 15, 30, 40, 50, 70, 45, 65, 80, 90]</code>، <span class="math-inline">$i=2$</span>:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math-inline">$j$</span></th>
+<th><span class="math-inline">$A[j]$</span> قبل</th>
+<th><span class="math-inline">$A[j]\le65$</span>؟</th>
+<th><span class="math-inline">$i$</span> بعد</th>
+<th>التبديل</th>
+<th>المصفوفة بعد الخطوة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>30</td>
+<td>نعم</td>
+<td>3</td>
+<td><code dir="ltr">A[3]↔A[3]</code></td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 70, 45, 65, 80, 90]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>40</td>
+<td>نعم</td>
+<td>4</td>
+<td><code dir="ltr">A[4]↔A[4]</code></td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 70, 45, 65, 80, 90]</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>50</td>
+<td>نعم</td>
+<td>5</td>
+<td><code dir="ltr">A[5]↔A[5]</code></td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 70, 45, 65, 80, 90]</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>70</td>
+<td>لا</td>
+<td>5</td>
+<td>—</td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 70, 45, 65, 80, 90]</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>45</td>
+<td>نعم</td>
+<td>6</td>
+<td><code dir="ltr">A[6]↔A[7]</code> (70↔45)</td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 45, 70, 65, 80, 90]</code></td>
+</tr>
+<tr>
+<td>نهائي</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><code dir="ltr">A[7]↔A[8]</code> (70↔65)</td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 45, 65, 70, 80, 90]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>النتيجة:</strong> <span class="math-inline">$q=7$</span>، pivot <span class="math-inline">$65$</span> في <span class="math-inline">$A[7]$</span>.</p>
+<ul>
+<li>يسار: <code dir="ltr">QUICKSORT(A,3,6)</code>؛ يمين: <code dir="ltr">QUICKSORT(A,8,8)</code> (قاعدة).</li>
+</ul>
+<h5><code dir="ltr">PARTITION(A,3,6)</code> — pivot <span class="math-inline">$x=A[6]=45$</span></h5>
+<p>المصفوفة الحالية: <code dir="ltr">[10, 15, 30, 40, 50, 45, 65, 70, 80, 90]</code>، <span class="math-inline">$i=2$</span>:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math-inline">$j$</span></th>
+<th><span class="math-inline">$A[j]$</span> قبل</th>
+<th><span class="math-inline">$A[j]\le45$</span>؟</th>
+<th><span class="math-inline">$i$</span> بعد</th>
+<th>التبديل</th>
+<th>المصفوفة بعد الخطوة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>30</td>
+<td>نعم</td>
+<td>3</td>
+<td><code dir="ltr">A[3]↔A[3]</code></td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 45, 65, 70, 80, 90]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>40</td>
+<td>نعم</td>
+<td>4</td>
+<td><code dir="ltr">A[4]↔A[4]</code></td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 45, 65, 70, 80, 90]</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>50</td>
+<td>لا</td>
+<td>4</td>
+<td>—</td>
+<td><code dir="ltr">[10, 15, 30, 40, 50, 45, 65, 70, 80, 90]</code></td>
+</tr>
+<tr>
+<td>نهائي</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><code dir="ltr">A[5]↔A[6]</code> (50↔45)</td>
+<td><code dir="ltr">[10, 15, 30, 40, 45, 50, 65, 70, 80, 90]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>النتيجة:</strong> <span class="math-inline">$q=5$</span>، pivot <span class="math-inline">$45$</span> في <span class="math-inline">$A[5]$</span>.</p>
+<ul>
+<li>يسار: <code dir="ltr">QUICKSORT(A,3,4)</code>؛ يمين: <code dir="ltr">QUICKSORT(A,6,6)</code> (قاعدة).</li>
+</ul>
+<h5><code dir="ltr">PARTITION(A,3,4)</code> — pivot <span class="math-inline">$x=A[4]=40$</span></h5>
+<p>المصفوفة الحالية: <code dir="ltr">[10, 15, 30, 40, 45, 50, 65, 70, 80, 90]</code>، <span class="math-inline">$i=2$</span>:</p>
+<table>
+<thead>
+<tr>
+<th><span class="math-inline">$j$</span></th>
+<th><span class="math-inline">$A[j]$</span> قبل</th>
+<th><span class="math-inline">$A[j]\le40$</span>؟</th>
+<th><span class="math-inline">$i$</span> بعد</th>
+<th>التبديل</th>
+<th>المصفوفة بعد الخطوة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>30</td>
+<td>نعم</td>
+<td>3</td>
+<td><code dir="ltr">A[3]↔A[3]</code></td>
+<td><code dir="ltr">[10, 15, 30, 40, 45, 50, 65, 70, 80, 90]</code></td>
+</tr>
+<tr>
+<td>نهائي</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><code dir="ltr">A[4]↔A[4]</code></td>
+<td><code dir="ltr">[10, 15, 30, 40, 45, 50, 65, 70, 80, 90]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>النتيجة:</strong> <span class="math-inline">$q=4$</span>، pivot <span class="math-inline">$40$</span> في <span class="math-inline">$A[4]$</span>؛ الاستدعاءات: <code dir="ltr">Q(3,3)</code> قاعدة و<code dir="ltr">Q(5,4)</code> فارغ (<span class="math-inline">$p&gt;r$</span>) قاعدة.</p>
+<h5>شجرة الاستدعاءات الكاملة</h5>
+<pre class="code-block" dir="ltr"><code>QUICKSORT(1,10), pivot=15 → q=2
+├── QUICKSORT(1,1)  [base]
+└── QUICKSORT(3,10), pivot=80 → q=9
+    ├── QUICKSORT(3,8), pivot=65 → q=7
+    │   ├── QUICKSORT(3,6), pivot=45 → q=5
+    │   │   ├── QUICKSORT(3,4), pivot=40 → q=4
+    │   │   │   ├── QUICKSORT(3,3) [base]
+    │   │   │   └── QUICKSORT(5,4) [empty/base]
+    │   │   └── QUICKSORT(6,6) [base]
+    │   └── QUICKSORT(8,8) [base]
+    └── QUICKSORT(10,10) [base]</code></pre>
+<p><strong>النتيجة النهائية:</strong></p>
+<span class="math-display">$$\boxed{[10,\;15,\;30,\;40,\;45,\;50,\;65,\;70,\;80,\;90]}$$</span>
+<p><strong>الحل الرباعي لـ Task 1:</strong></p>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> نتبع <code dir="ltr">PARTITION</code> الرسمية (آخر عنصر pivot)؛ في كل استدعاء نضبط <span class="math-inline">$i=p-1$</span> ونمر بـ <span class="math-inline">$j=p..r-1$</span> مع جدول، ثم التبديل الأخير، ثم نتفرع يساراً ويميناً. ارسم شجرة الاستدعاءات لتنظيم العمل.</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> لأن السؤال “Apply quick sort in detailed steps” في سياق محاضرة تستخدم <code dir="ltr">PARTITION(A,p,r)</code> التي تختار <span class="math-inline">$A[r]$</span>؛ استخدام هذه النسخة يعطي التتبع الرسمي المتوقع، وليس نسخة pivot الأول أو الوسط.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> كل <code dir="ltr">PARTITION</code> يثبت pivot واحداً في مكانه النهائي (<span class="math-inline">$15$</span> ثم <span class="math-inline">$80$</span> ثم <span class="math-inline">$65$</span> ثم <span class="math-inline">$45$</span> ثم <span class="math-inline">$40$</span>)؛ لذلك تقلصت المشكلة: بعد <code dir="ltr">q=2</code> كان الجزء الأيسر عنصراً واحداً؛ بعد <code dir="ltr">q=9</code> صار الأيمن عنصراً واحداً؛ وهكذا حتى تنتهي القواعد. لاحظ أن مصفوفة <code dir="ltr">Partition(A,3,10)</code> تعرضت لسلسلة تبديلات 90 مع العناصر المؤهلة لأن <code dir="ltr">i</code> كان يشير إلى موضع 90 كل مرة.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> في الامتحان اعرض جدولاً لكل <code dir="ltr">PARTITION</code> (وليس فقط النتيجة النهائية)؛ اذكر <span class="math-inline">$x$</span> و<span class="math-inline">$i$</span> الابتدائي و<span class="math-inline">$q$</span> النهائي؛ أظهر أن الاستدعاءات ذات <span class="math-inline">$p\ge r$</span> تتوقف؛ اختم بالمصفوفة المرتبة. لو حليت بغير pivot الأخير (مثل اختيار pivot آخر) ستكون التتبع مختلفاً لكن النتيجة النهائية نفسها؛ لذلك وضّح القاعدة المستخدمة.</li>
+</ul>
+<h4>4.5.2 السؤال الثاني: زمن تشغيل <code dir="ltr">QUICKSORT</code> عندما تكون كل عناصر <span class="math-inline">$A$</span> لها نفس القيمة</h4>
+<p><strong>الإجابة:</strong> مع <code dir="ltr">PARTITION</code> الرسمية في المحاضرة (التي تختار <span class="math-inline">$A[r]$</span> وتستخدم الشرط <code dir="ltr">A[j] &lt;= x</code>):</p>
+<span class="math-display">$$T(n)=\Theta(n^2)$$</span>
+<p>وهي <strong>أسوأ حالة</strong>.</p>
+<p><strong>الشرح خطوة بخطوة (بمثال <span class="math-inline">$A=[5,5,5,5]$</span>):</strong></p>
+<ul>
+<li><span class="math-inline">$x=A[4]=5$</span>، <span class="math-inline">$i=0$</span>.</li>
+<li>لكل <span class="math-inline">$j=1,2,3$</span>: <span class="math-inline">$A[j]=5\le x$</span>، إذن <span class="math-inline">$i$</span> يزيد في كل مرة ويحدث تبديل مع النفس (لا تغيير في القيم):</li>
+<li><span class="math-inline">$j=1$</span>: <span class="math-inline">$i=1$</span>، <code dir="ltr">A[1]↔A[1]</code>، المصفوفة كما هي.</li>
+<li><span class="math-inline">$j=2$</span>: <span class="math-inline">$i=2$</span>، <code dir="ltr">A[2]↔A[2]</code>.</li>
+<li><span class="math-inline">$j=3$</span>: <span class="math-inline">$i=3$</span>، <code dir="ltr">A[3]↔A[3]</code>.</li>
+<li>التبديل النهائي: <code dir="ltr">A[i+1] = A[4] ↔ A[r]=A[4]</code> (نفسه)، تُرجع <span class="math-inline">$q=i+1=4$</span>.</li>
+<li>إذن الجزء الأيسر <span class="math-inline">$A[1..3]$</span> حجمه <span class="math-inline">$n-1$</span>، والجزء الأيمن <span class="math-inline">$A[5..4]$</span> فارغ.</li>
+<li>الـ recurrence:</li>
+</ul>
+<span class="math-display">$$T(n)=T(n-1)+T(0)+\Theta(n)=T(n-1)+\Theta(n)=\Theta(n^2)$$</span>
+<ul>
+<li>تتكرر نفس العملية على <span class="math-inline">$n-1$</span>، ثم <span class="math-inline">$n-2$</span>، إلخ؛ عمق الـ recursion <span class="math-inline">$n$</span>، وكل مستوى يكلف <span class="math-inline">$\Theta(n)$</span>.</li>
+</ul>
+<p><strong>ملاحظة دقة:</strong> هذه النتيجة خاصة بنسخة <strong>Lomuto</strong> (السلايد 12). لو استخدمت نسخة <code dir="ltr">Hoare-style</code> ذات المؤشرين مع شروط صارمة مثل <code dir="ltr">&lt;</code> من اليسار و<code dir="ltr">&gt;</code> من اليمين، فإن العناصر المتساوية قد تنقسم بشكل متوازن تقريباً، وقد يختلف التعقيد. لكن بما أن المحاضرة تعطي <code dir="ltr">PARTITION</code> الرسمية بشرط <code dir="ltr">&lt;=</code> وتختار آخر عنصر، فالإجابة المتوقعة للـ Task هي <span class="math-inline">$\Theta(n^2)$</span> مع التبرير أعلاه. اذكر النسخة المستخدمة في إجابتك لتأمين الدرجة.</p>
+<p><strong>الحل الرباعي لـ Task 2:</strong></p>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> طبّق <code dir="ltr">PARTITION</code> على مصفوفة كلها قيمة واحدة <span class="math-inline">$x$</span>: لأن كل <span class="math-inline">$A[j]\le x$</span>، يزداد <span class="math-inline">$i$</span> في كل تكرار ويحدث تبديل مع النفس؛ فينتهي <span class="math-inline">$q=r$</span> والجزء الأيمن فارغ. اكتب recurrence <span class="math-inline">$T(n)=T(n-1)+\Theta(n)$</span> وحلها <span class="math-inline">$\Theta(n^2)$</span>.</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> السؤال يسأل عن running time لحالة خاصة (كل العناصر متساوية)؛ يجب تحليل سلوك <code dir="ltr">PARTITION</code> على هذه الحالة وليس تخمين <span class="math-inline">$O(n\lg n)$</span> من الحالة المتوسطة.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> شرط <code dir="ltr">A[j] &lt;= x</code> صحيح لكل العناصر، فلا يوجد عنصر يذهب إلى منطقة <span class="math-inline">$&gt;x$</span>؛ لذلك التقسيم <span class="math-inline">$n-1$</span> و<span class="math-inline">$0$</span> في كل مرة، وهذا هو تعريف التقسيم غير المتوازن الذي يعطي <span class="math-inline">$\Theta(n^2)$</span>.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> قل “With the given <code dir="ltr">PARTITION</code> (which puts all elements <span class="math-inline">$\le x$</span> on the left), all equal elements produce a <span class="math-inline">$(n-1, 0)$</span> split, hence <span class="math-inline">$\Theta(n^2)$</span>.” لا تكتفِ بالإجابة “<span class="math-inline">$\Theta(n^2)$</span>” دون تبرير؛ واذكر أن الإجابة تعتمد على نسخة الـ partition.</li>
+</ul>
+<hr />
+<h3 id="sec-26">4.6 حل <code dir="ltr">Exercise 2</code> (السلايد 39)</h3>
+<h4>4.6.1 التمرين <code dir="ltr">6.1-1</code></h4>
+<p><strong>السؤال:</strong> “What are the minimum and maximum numbers of elements in a heap of height <span class="math-inline">$h$</span>?”</p>
+<p><strong>الحل:</strong></p>
+<ul>
+<li>نستخدم اصطلاح CLRS: <strong>ارتفاع الـ heap</strong> <span class="math-inline">$h$</span> هو عدد الحواف على أطول مسار نزولي من الجذر إلى ورقة؛ ومن ثم heap ذو عقدة واحدة ارتفاعه <span class="math-inline">$h=0$</span>.</li>
+<li>الـ heap في CLRS هو <strong>complete binary tree</strong> (شجرة ثنائية مكتملة): كل المستويات ممتلئة ما عدا ربما المستوى الأخير الذي يُملأ من اليسار إلى اليمين.</li>
+<li><strong>الحد الأدنى:</strong> المستويات <span class="math-inline">$0,1,\dots,h-1$</span> ممتلئة تماماً (عدد العقد <span class="math-inline">$2^0+2^1+\dots+2^{h-1}=2^h-1$</span>)، ويوجد <strong>عقدة واحدة على الأقل</strong> في المستوى <span class="math-inline">$h$</span> ليكون الارتفاع <span class="math-inline">$h$</span>:</li>
+</ul>
+<span class="math-display">$$n_{\min}= (2^h-1)+1 = 2^h.$$</span>
+<ul>
+<li><strong>الحد الأقصى:</strong> جميع المستويات <span class="math-inline">$0,1,\dots,h$</span> ممتلئة تماماً:</li>
+</ul>
+<span class="math-display">$$n_{\max}=2^0+2^1+\dots+2^h = 2^{h+1}-1.$$</span>
+<p><strong>النتيجة:</strong></p>
+<span class="math-display">$$\boxed{n_{\min}=2^h,\qquad n_{\max}=2^{h+1}-1.}$$</span>
+<p><strong>الحل الرباعي لـ 6.1-1:</strong></p>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> ارسم شجرة مكتملة ارتفاعها <span class="math-inline">$h$</span>؛ اضبط أدنى عدد بوضع عقدة واحدة في المستوى <span class="math-inline">$h$</span> مع اكتمال ما فوقه (<span class="math-inline">$2^h$</span>)، وأقصى عدد بملء كل المستويات (<span class="math-inline">$2^{h+1}-1$</span>).</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> السؤال عن خصائص الـ heap كـ complete binary tree؛ لذلك نستخدم متتالية هندسية للقوى 2.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> يجب أن تكون كل المستويات قبل <span class="math-inline">$h$</span> كاملة في الشجرة الثنائية المكتملة، وإلا لن يكون الارتفاع <span class="math-inline">$h$</span> أصلاً؛ والأدنى يضع عقدة واحدة في الطابق الأخير، والأقصى يملأه بالكامل.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> صرّح أن الارتفاع بعدد الحواف (<code dir="ltr">edges</code>) وليس عدد العقد/المستويات، لأن الإجابة تعتمد على التعريف؛ اكتب <span class="math-inline">$2^h$</span> و<span class="math-inline">$2^{h+1}-1$</span> بالصيغة الأسية.</li>
+</ul>
+<h4>4.6.2 التمرين <code dir="ltr">6.1-5</code></h4>
+<p><strong>السؤال:</strong> “Is an array that is in sorted order a min-heap? Explain?”</p>
+<p><strong>الحل:</strong></p>
+<ul>
+<li><strong>نعم</strong>، إذا كان الترتيب <strong>غير تنازلي</strong> (تصاعدي): <span class="math-inline">$A[1]\le A[2]\le\dots\le A[n]$</span>.</li>
+<li>في تمثيل الـ binary heap بالمصفوفة (فهرسة <code dir="ltr">1-based</code>):</li>
+<li>الأب (<code dir="ltr">parent</code>) للعقدة <span class="math-inline">$i$</span> (لأي <span class="math-inline">$i\ge2$</span>) يقع عند الفهرس <span class="math-inline">$\lfloor i/2\rfloor$</span>.</li>
+<li>بما أن <span class="math-inline">$\lfloor i/2\rfloor &lt; i$</span> لكل <span class="math-inline">$i\ge2$</span>، والترتيب التصاعدي يعطي:</li>
+</ul>
+<span class="math-display">$$A[\lfloor i/2\rfloor] \le A[i].$$</span>
+<ul>
+<li>وهذا بالضبط شرط الـ <code dir="ltr">min-heap</code> (خاصية الـ heap في min-heap): قيمة الأب <span class="math-inline">$\le$</span> قيمة كل ابن.</li>
+<li>إذن <strong>كل مصفوفة مرتبة تصاعدياً هي <code dir="ltr">min-heap</code></strong>.</li>
+<li><strong>ملاحظة:</strong> إذا كان الترتيب تنازلياً فهي <code dir="ltr">max-heap</code> وليست <code dir="ltr">min-heap</code> (إلا إذا كانت كل القيم متساوية).</li>
+<li><strong>العكس غير صحيح:</strong> ليست كل <code dir="ltr">min-heap</code> مصفوفة مرتبة؛ مثال: <span class="math-inline">$A=[1,4,2]$</span> هي <code dir="ltr">min-heap</code> (الأب 1 <span class="math-inline">$\le$</span> الابنين 4 و2) لكنها ليست مرتبة تصاعدياً.</li>
+</ul>
+<p><strong>الحل الرباعي لـ 6.1-5:</strong></p>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> اكتب شرط <code dir="ltr">min-heap</code>: لكل <span class="math-inline">$i\ge2$</span>، <span class="math-inline">$A[\lfloor i/2\rfloor]\le A[i]$</span>؛ ثم لاحظ أن <span class="math-inline">$\lfloor i/2\rfloor&lt;i$</span> مع ترتيب المصفوفة التصاعدي يحقق الشرط مباشرة.</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> السؤال “Is ...? Explain” يتطلب توضيحاً مباشراً من تعريف الـ min-heap وليس مثالاً فقط.</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> علاقة الأب بالابن في المصفوفة هي <span class="math-inline">$\lfloor i/2\rfloor$</span>؛ لأنها أصغر من <span class="math-inline">$i$</span>، فالترتيب التصاعدي يضمن أن الأب يأتي قبل الابن فيكون أصغر أو مساوياً له؛ هذا يكفي لتحقيق الشرط.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> قل “Yes, if sorted in nondecreasing order”; اكتب المتباينة <span class="math-inline">$A[\lfloor i/2\rfloor]\le A[i]$</span> وربطها بتعريف min-heap؛ اذكر أن العكس غير صحيح بمثال مضاد ([1,4,2]) لبيان الفهم الكامل.</li>
+</ul>
+<hr />
+<h3 id="sec-27">4.7 حل <code dir="ltr">Exercise 3</code> (السلايد 40)</h3>
+<h4>4.7.1 التمرين <code dir="ltr">6.5-9</code></h4>
+<p><strong>السؤال:</strong> “Give an <span class="math-inline">$O(n\lg k)$</span>-time algorithm to merge <span class="math-inline">$k$</span> sorted lists into one sorted list, where <span class="math-inline">$n$</span> is the total number of elements in all the input lists.”</p>
+<p><strong>الحل (باستخدام <code dir="ltr">Min-Priority Queue / Min-Heap</code>):</strong></p>
+<p>الفكرة: في كل خطوة نريد أصغر عنصر من بين <strong>رؤوس القوائم الحالية</strong> (<span class="math-inline">$k$</span> رأساً). نحتفظ بهذه الرؤوس في <code dir="ltr">min-heap</code> حجمه <span class="math-inline">$k$</span>؛ استخراج الأصغر وإدخال الرأس التالي للقائمة نفسها.</p>
+<pre class="code-block" dir="ltr"><code>MERGE-K-SORTED-LISTS(L1, L2, ..., Lk)
+    // كل قائمة Lt مرتبة تصاعدياً ولها مؤشر رأس
+    أنشئ min-heap H فارغ
+    for t = 1 to k
+        if Lt not empty
+            INSERT(H, (key = Lt.head.value, list = t))
+    أنشئ قائمة النتيجة R فارغة
+    while H not empty
+        (x, t) = EXTRACT-MIN(H)
+        append x to R
+        advance head of Lt to next element
+        if Lt not empty
+            INSERT(H, (key = Lt.head.value, list = t))
+    return R</code></pre>
+<p><strong>التحليل الزمني:</strong></p>
+<ul>
+<li>إنشاء الـ heap: إدراج <span class="math-inline">$k$</span> رأس في heap فارغ يستغرق <span class="math-inline">$O(k\lg k)$</span> (أو <code dir="ltr">BUILD-MIN-HEAP</code> في <span class="math-inline">$O(k)$</span> إن توفرت كل الرؤوس).</li>
+<li>عدد عمليات <code dir="ltr">EXTRACT-MIN</code>: <span class="math-inline">$n$</span> مرة (كل عنصر يُستخرج مرة واحدة)؛ كل واحدة <span class="math-inline">$O(\lg k)$</span> → <span class="math-inline">$O(n\lg k)$</span>.</li>
+<li>عدد عمليات <code dir="ltr">INSERT</code>: على الأكثر <span class="math-inline">$n$</span> مرة (بعد كل استخراج، ربما ندرج الرأس التالي)؛ كل واحدة <span class="math-inline">$O(\lg k)$</span> → <span class="math-inline">$O(n\lg k)$</span>.</li>
+<li>المجموع: <span class="math-inline">$O(k\lg k)+O(n\lg k)=O(n\lg k)$</span> (بافتراض <span class="math-inline">$k\le n$</span>؛ وإذا كانت قوائم فارغة فلا مشكلة).</li>
+<li><strong>الفراغ:</strong> <span class="math-inline">$O(k)$</span> للـ heap (بالإضافة إلى <span class="math-inline">$O(n)$</span> لقائمة النتيجة إن أردنا إخراجاً منفصلاً؛ يمكن اعتبار النتيجة ضمن <span class="math-inline">$O(n)$</span>). لا نحتاج نسخ القوائم.</li>
+</ul>
+<p><strong>لماذا الحد <span class="math-inline">$\lg k$</span> وليس <span class="math-inline">$\lg n$</span>؟</strong> لأن حجم الـ heap هو <span class="math-inline">$k$</span> (عدد القوائم)، وليس <span class="math-inline">$n$</span> (مجموع العناصر)؛ كل عملية على الـ heap تكلف <span class="math-inline">$O(\lg k)$</span>. هذا هو جوهر الحصول على <span class="math-inline">$O(n\lg k)$</span> بدلاً من <span class="math-inline">$O(n\lg n)$</span> عند <span class="math-inline">$k \ll n$</span>.</p>
+<p><strong>التحقق من الصحة (منطق الفكرة):</strong> في كل خطوة، أصغر عنصر متبقٍ في جميع القوائم يجب أن يكون رأس إحدى القوائم (لأن كل قائمة مرتبة، فأي عنصر لاحق فيها <span class="math-inline">$\ge$</span> رأسها)؛ الـ min-heap يعيد أصغر الرؤوس؛ إذن كل عنصر نخرجه هو الأصغر المتبقي عالمياً، والنتيجة مرتبة.</p>
+<p><strong>الحل الرباعي لـ 6.5-9:</strong></p>
+<ul>
+<li><strong>إزاي أحل؟ (How):</strong> استخدم <code dir="ltr">min-heap</code> بحجم <span class="math-inline">$k$</span> يحتوي رأس كل قائمة؛ كرر: <code dir="ltr">EXTRACT-MIN</code>، أضف إلى النتيجة، ثم أدرج العنصر التالي من نفس القائمة إن وجد. اكتب الـ pseudocode والتحليل: <span class="math-inline">$k$</span> إدراجات أولية + <span class="math-inline">$n$</span> استخراج + <span class="math-inline">$\le n$</span> إدراج، كل بـ <span class="math-inline">$O(\lg k)$</span>.</li>
+<li><strong>ليه اخترت الحل ده؟ (Why This Approach):</strong> لأننا نحتاج في كل خطوة “أصغر عنصر بين <span class="math-inline">$k$</span> مرشحين”؛ هذه هي وظيفة <code dir="ltr">Priority Queue</code> بالضبط، و<code dir="ltr">Min-Heap</code> يعطي <span class="math-inline">$O(\lg k)$</span> لكل عملية، فيكون المجموع <span class="math-inline">$O(n\lg k)$</span> بدلاً من مقارنة <span class="math-inline">$k$</span> رؤوس في كل مرة (<span class="math-inline">$O(nk)$</span>).</li>
+<li><strong>ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step):</strong> لماذا ندرج رأس القائمة المستخرَج منها فقط؟ لأن بقية عناصر القائمة <span class="math-inline">$\ge$</span> الرأس (القائمة مرتبة)، فلا يمكن أن تكون أصغر من رأسها؛ لماذا حجم الـ heap <span class="math-inline">$k$</span>؟ لأننا نمثل كل قائمة برأس واحد فقط؛ لماذا <span class="math-inline">$O(n\lg k)$</span>؟ لأن <span class="math-inline">$n$</span> عملية على heap ارتفاعه <span class="math-inline">$\lg k$</span>.</li>
+<li><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing):</strong> اكتب التعقيد بوضوح: <code dir="ltr">build heap O(k)</code> (أو <code dir="ltr">O(k lg k)</code>), <code dir="ltr">n EXTRACT-MIN</code> و <code dir="ltr">≤ n INSERT</code> كل بـ <code dir="ltr">O(lg k)</code> → <code dir="ltr">O(n lg k)</code>. اذكر أن <code dir="ltr">n</code> هو <strong>مجموع عناصر كل القوائم</strong> و<code dir="ltr">k</code> هو <strong>عدد القوائم</strong>؛ لا تخلط بينهما. اذكر أن الخوارزمية تعمل في المكان الإضافي <span class="math-inline">$O(k)$</span> (بخلاف مخرجات النتيجة).</li>
+</ul>
+<h2 id="sec-28">5. أفخاخ الامتحان والأخطاء الشائعة</h2>
+<h3 id="sec-29">5.1 أفخاخ مفاهيمية</h3>
+<ol>
+<li><strong>الخلط بين <code dir="ltr">Quicksort</code> و<code dir="ltr">Merge Sort</code> في <code dir="ltr">Combine</code>:</strong> <code dir="ltr">Quicksort</code> لا يحتاج دمجاً بعد الاستدعاءين؛ الترتيب يحدث <code dir="ltr">in place</code>. كتابة “ثم ندمج بمصفوفة مساعدة” خطأ يصف <code dir="ltr">Merge Sort</code>.</li>
+<li><strong>قول “<code dir="ltr">Quicksort</code> دائماً <span class="math-inline">$O(n\lg n)$</span>”:</strong> خطأ؛ <code dir="ltr">Worst case</code> هو <span class="math-inline">$\Theta(n^2)$</span>، و<code dir="ltr">Best/Average/Expected</code> هو <span class="math-inline">$\Theta(n\lg n)$</span>.</li>
+<li><strong>الخلط بين <code dir="ltr">Average</code> و<code dir="ltr">Expected</code>:</strong> <code dir="ltr">Average</code> يفترض توزيعاً على الدخل (مثل جميع الـ permutations متساوية الاحتمال)؛ <code dir="ltr">Expected</code> في <code dir="ltr">Randomized Quicksort</code> متوسط على عشوائية اختيار الـ pivot لأي دخل ثابت (والتحليل القياسي يفترض عناصر متمايزة؛ استثناء Lomuto مع كل العناصر المتساوية يعطي <span class="math-inline">$\Theta(n^2)$</span>). السلايد 35 نفسه يوضح أن افتراض التوزيع “ليس صحيحاً دائماً”.</li>
+<li><strong>قول “<code dir="ltr">Randomized Quicksort</code> يضمن <span class="math-inline">$O(n\lg n)$</span> في أسوأ حالة”:</strong> خطأ؛ يضمن <span class="math-inline">$O(n\lg n)$</span> <strong>متوقعاً (<code dir="ltr">expected</code>)</strong>، بينما أسوأ حالة نظرية ما زالت <span class="math-inline">$O(n^2)$</span> لكن احتمالها ضعيف. الصياغة الصحيحة: “expected <span class="math-inline">$\Theta(n\lg n)$</span>; worst-case <span class="math-inline">$O(n^2)$</span>”.</li>
+<li><strong>إسقاط التكرارات المتساوية من الاعتبار:</strong> مع <code dir="ltr">PARTITION</code> الرسمية (شرط <code dir="ltr">&lt;=</code>)، كل العناصر المتساوية تذهب إلى اليسار؛ لذلك على مصفوفة كل عناصرها متساوية يكون التقسيم <span class="math-inline">$(n-1,0)$</span> والزمن <span class="math-inline">$\Theta(n^2)$</span>، وليس <span class="math-inline">$\Theta(n\lg n)$</span> كما قد يوحي التحليل المتوسط (الذي يفترض عادةً عناصر متمايزة).</li>
+<li><strong>خطأ تعريف <code dir="ltr">Median</code>:</strong> ليس <code dir="ltr">⌈N/2⌉-th largest</code>؛ الـ median هو القيمة الوسطى (نصف القيم أكبر ونصف أصغر): للفردي هو العنصر ذو الرتبة <span class="math-inline">$(N+1)/2$</span> من الأصغر، وللزوجي أي قيمة بين العنصرين الأوسطين (أو متوسطهما). راجع السلايد 19 والتصحيح أعلاه.</li>
+<li><strong>قول “<code dir="ltr">Quicksort</code> يمنع <code dir="ltr">stack overflow</code> تماماً”:</strong> خطأ؛ يمنع الحلقات اللانهائية لأن الـ pivot يُستبعد، لكن عمق الـ recursion في الأسوأ <span class="math-inline">$n$</span> وقد يسبب stack overflow للمصفوفات الضخمة. الصياغة الصحيحة: “terminates; worst-case recursion depth <span class="math-inline">$\Theta(n)$</span>”.</li>
+<li><strong><code dir="ltr">in-place</code> تعني صفر ذاكرة إضافية؟</strong> لا؛ تعني عدم وجود مصفوفة مساعدة <span class="math-inline">$\Theta(n)$</span> كما في <code dir="ltr">Merge Sort</code>؛ لكن هناك recursion stack: <span class="math-inline">$O(\lg n)$</span> في المتوقع/الأفضل و<span class="math-inline">$O(n)$</span> في الأسوأ.</li>
+<li><strong>قول “اختيار آخر عنصر أفضل من الأول”:</strong> خطأ؛ السلايد 32 ينص أن اختيار آخر عنصر ليس أفضل؛ كلاهما يعطي <span class="math-inline">$\Theta(n^2)$</span> على الدخل المرتب/المعكوس.</li>
+<li><strong>الخلط بين <code dir="ltr">O(n lg n)</code> و<code dir="ltr">Θ(n lg n)</code>:</strong> <code dir="ltr">PARTITION</code> زمنه <span class="math-inline">$\Theta(n)$</span> (حدان معاً لأن عدد التكرارات <span class="math-inline">$n-1$</span> ثابت)؛ <code dir="ltr">Worst case</code> لـ <code dir="ltr">Quicksort</code> <span class="math-inline">$\Theta(n^2)$</span>؛ <code dir="ltr">Best case</code> <span class="math-inline">$\Theta(n\lg n)$</span>. في تقسيم <span class="math-inline">$9:1$</span> كتب السلايد <span class="math-inline">$O(n\lg n)$</span> كحد علوي، ويمكن تثبيته إلى <span class="math-inline">$\Theta(n\lg n)$</span> لأن المستويات الأولى كاملة.</li>
+<li><strong>الخلط بين قاعدتي اللوغاريتم:</strong> <span class="math-inline">$\log_{10/9} n$</span> و<span class="math-inline">$\log_{10} n$</span> يختلفان بثابت <span class="math-inline">$\frac{1}{\lg(10/9)}$</span>؛ لا تقل إن ذلك يغيّر الترتيب المقارب؛ الأساس الثابت لا يؤثر في <span class="math-inline">$\Theta$</span>.</li>
+<li><strong>قول “<code dir="ltr">Quicksort</code> أسرع من <code dir="ltr">Merge Sort</code> لأنه يقارن أقل”:</strong> السلايد 34 يقول العكس في عدد المقارنات: <code dir="ltr">Merge Sort</code> لديه <strong>مقارنات أقل</strong> لكن <strong>نقل عناصر أكثر</strong>؛ <code dir="ltr">Quicksort</code> أسرع في المتوسط لما لديه من نقل أقل/ثوابت أصغر (والتفضيل في Java سببه أن المقارنة مكلفة والنقل رخيص).</li>
+<li><strong>الخلط بين <code dir="ltr">Full Gadget</code> (pivot) وأمثلة السلايدات:</strong> أمثلة السلايدات 20–24 تستخدم pivots متنوعة (أوسط/أول/آخر) وليس قاعدة واحدة؛ في الامتحان اتبع قاعدة الـ pivot المذكورة في السؤال، وإن لم تُذكر فاستخدم <code dir="ltr">PARTITION</code> الرسمية (آخر عنصر).</li>
+</ol>
+<h3 id="sec-30">5.2 أفخاخ التتبع والصياغة</h3>
+<ul>
+<li><strong><code dir="ltr">i = p - 1</code> وليس <code dir="ltr">i = p</code>:</strong> الخطأ يفسد المنطقة الأولى من الـ <code dir="ltr">Loop Invariant</code>.</li>
+<li><strong><code dir="ltr">return i + 1</code> وليس <code dir="ltr">i</code>:</strong> <code dir="ltr">i</code> آخر عنصر <span class="math-inline">$\le x$</span>، والفاصل/الـ pivot هو <span class="math-inline">$i+1$</span>.</li>
+<li><strong>نسيان التبديل الأخير <code dir="ltr">exchange A[i+1] with A[r]</code>:</strong> دونه الـ pivot لا يستقر في مكانه ولا تتحقق خاصية <code dir="ltr">PARTITION</code>.</li>
+<li><strong>حلقة <code dir="ltr">for j = p to r - 1</code> وليس <code dir="ltr">r</code>:</strong> لا تقارن الـ pivot بنفسه.</li>
+<li><strong><code dir="ltr">if p &lt; r</code> وليس <code dir="ltr">if p &lt;= r</code>:</strong> لو كتبت <code dir="ltr">&lt;=</code> فستستدعي <code dir="ltr">PARTITION</code> على عنصر واحد وقد تسبب استدعاءات/تبديلات لا داعي لها أو خطأ في الحدود عند تطبيقها حرفياً.</li>
+<li><strong>الخلط بين Lomuto و Hoare في نفس التتبع:</strong> Lomuto تبدأ بـ <span class="math-inline">$x=A[r]$</span> و<span class="math-inline">$i=p-1$</span> ومسح <span class="math-inline">$j$</span> من اليسار؛ Hoare-style تبدأ بمؤشرين <span class="math-inline">$i$</span> (بعد الـ pivot) و<span class="math-inline">$j$</span> من اليمين. لا تخلط شرط <code dir="ltr">≤</code> مع <code dir="ltr">&lt;</code> في نفس التتبع.</li>
+<li><strong>نسيان أن الـ pivot يُستبعد من الاستدعاءين:</strong> الاستدعاءات هي <code dir="ltr">Q(p,q-1)</code> و<code dir="ltr">Q(q+1,r)</code> وليس <code dir="ltr">Q(p,q)</code> أو <code dir="ltr">Q(q,r)</code>.</li>
+<li><strong>خطأ في فهرسة الأمثلة:</strong> التزم بـ <code dir="ltr">1-based indexing</code> (<span class="math-inline">$A[1..n]$</span>)؛ الفهارس في جداول السلايدات 1-based.</li>
+<li><strong>إهمال القيم المتساوية في Hoare-style:</strong> توقف البحث من اليمين عند <span class="math-inline">$\le$</span> (كما في تتبع السلايد 23: <span class="math-inline">$26\ge7\ge7$</span>)؛ إن استخدمت <code dir="ltr">&lt;</code> ستحصل على تتبع مختلف.</li>
+<li><strong>الإجابة على <code dir="ltr">Task 2</code> بـ <span class="math-inline">$\Theta(n\lg n)$</span> تلقائياً لأن “كل العناصر نفسها سهلة”:</strong> خطأ؛ مع Lomuto كل العناصر <span class="math-inline">$\le x$</span> فتذهب كلها لليسار، والتقسيم <span class="math-inline">$(n-1,0)$</span> يعطي <span class="math-inline">$\Theta(n^2)$</span>.</li>
+</ul>
+<h3 id="sec-31">5.3 أخطاء/عدم اتساق السلايدات وتصحيحها (Errata)</h3>
+<table>
+<thead>
+<tr>
+<th>السلايد</th>
+<th>النص/المشكلة كما في السلايد</th>
+<th>التصحيح/التوضيح الدقيق</th>
+<th>الأثر الامتحاني</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>“elements smaller than <strong>the partition</strong> will be moved…”</td>
+<td>المقصود <strong>the pivot</strong> وليس <code dir="ltr">partition</code></td>
+<td>خطأ لفظي فقط؛ الفكرة صحيحة</td>
+</tr>
+<tr>
+<td>8</td>
+<td>نص مقلوب (<code dir="ltr">mirrored</code>): <code dir="ltr">Rearrange taht yaw a hcus ni stnemele yarra eht...</code> و<code dir="ltr">pivotti</code></td>
+<td>الصحيح: “Rearrange the array in such a way that all values less than the pivot come before it and all values greater than the pivot come after it.” (و<code dir="ltr">pivot</code> وليس <code dir="ltr">pivotti</code>)</td>
+<td>لا يؤثر على المفهوم؛ الهدف <code dir="ltr">partitioning the array</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>“completely preventing infinite loops <strong>and stack overflow</strong>”</td>
+<td>يمنع الحلقات اللانهائية لأن الـ pivot يُستبعد؛ لكن عمق الـ recursion في الأسوأ <span class="math-inline">$\Theta(n)$</span> وقد يسبب <code dir="ltr">stack overflow</code> عملياً</td>
+<td>لا تكتب أن <code dir="ltr">Quicksort</code> يمنع <code dir="ltr">stack overflow</code> مطلقاً</td>
+</tr>
+<tr>
+<td>12</td>
+<td>نص <code dir="ltr">Base Case for Termination</code> مقلوب: <code dir="ltr">...deen on si ereht ,eht llac otpartition method...</code></td>
+<td>الصحيح: “If the array has zero or one element, there is no need to call the partition method. So we need to stop the recursive call when the array size is less than or equal to 1.”</td>
+<td>استخدم هذا الشرط: قاعدة التوقف عندما <span class="math-inline">$p\ge r$</span> (حجم <span class="math-inline">$\le1$</span>)</td>
+</tr>
+<tr>
+<td>10 vs 15, 23–24</td>
+<td>السلايد 10 يقول من اليمين: “first element that is <strong>less than</strong> the pivot”; لكن تتبع السلايد 15/23 يستخدم عنصراً <strong>مساوياً</strong> (مثال: <code dir="ltr">26 ≥ 7 ≥ 7</code>)</td>
+<td>للتوافق مع التتبع المعروض: توقف من اليمين عند أول <span class="math-inline">$A[j]\le\text{pivot}$</span> (وابحث ما دام <span class="math-inline">$A[j]&gt;\text{pivot}$</span>)، ومن اليسار عند أول <span class="math-inline">$A[i]\ge\text{pivot}$</span></td>
+<td>يجب ذكر شرط التوقف الذي تستخدمه؛ وإلا اختلف التتبع عند التكرارات</td>
+</tr>
+<tr>
+<td>12 vs 10/15/23</td>
+<td>السلايد 12 يعرض <code dir="ltr">PARTITION</code> (آخر عنصر pivot، مسح واحد) بينما السلايد 10/أمثلة 15/23 تستخدم pivot أول/أوسط بمؤشرين (<code dir="ltr">Hoare-style</code>)</td>
+<td>ليست نسخة واحدة؛ <code dir="ltr">PARTITION(A,p,r)</code> الرسمية = Lomuto (آخر pivot)؛ أمثلة “first pivot” = Hoare-style</td>
+<td>في الامتحان: إذا ذُكر <code dir="ltr">PARTITION</code> فاتبع Lomuto؛ إذا ذُكر first pivot/two-pointer فاتبع Hoare-style</td>
+</tr>
+<tr>
+<td>19</td>
+<td>“The <strong>⌈N/2⌉th largest element</strong>” لتعريف الـ median</td>
+<td>الـ median هو الوسيط: لعناصر متمايزة، ترتيبه من <strong>الأصغر</strong> هو <span class="math-inline">$\lceil N/2\rceil$</span> (أو <span class="math-inline">$(N+1)/2$</span> إن كان <span class="math-inline">$N$</span> فردياً)؛ وللزوجي أي قيمة بين العنصرين الأوسطين. <code dir="ltr">largest</code> هنا خطأ</td>
+<td>استخدم تعريف الوسيط الصحيح (نصف أكبر/نصف أصغر) ولا تكتب <code dir="ltr">largest</code></td>
+</tr>
+<tr>
+<td>19</td>
+<td>“random ... does not reduce the running time of the algorithm”</td>
+<td>العشوائية لا تحسّن أسوأ حالة نظرية <span class="math-inline">$O(n^2)$</span> وقد تضيف تكلفة RNG، لكنها تعطي <strong>expected</strong> <span class="math-inline">$\Theta(n\lg n)$</span> مستقلاً عن ترتيب الدخل وتزيل أسوأ حالة الحتمية</td>
+<td>الصياغة: “does not improve worst-case asymptotic bound; gives expected bound”</td>
+</tr>
+<tr>
+<td>20–21</td>
+<td>تختار pivots مختلفة: 6 (أوسط)، ثم 17 (آخر)، ثم 9 (آخر)</td>
+<td>ليست خوارزمية اختيار pivot واحدة؛ مثال توضيحي فقط. في الامتحان التزم بقاعدة السؤال</td>
+<td>لا تعمّم أن <code dir="ltr">Quicksort</code> يستخدم “الأوسط ثم الأخير”</td>
+</tr>
+<tr>
+<td>28</td>
+<td>“the worst-case running time occurs when quicksort takes a sorted array”</td>
+<td>المصفوفة المرتبة <strong>مثال</strong> على أسوأ حالة مع pivot أول/آخر; الأسوأ يحدث لأي تقسيم غير متوازن تماماً <span class="math-inline">$(0,n-1)$</span> بما في ذلك كل العناصر متساوية مع Lomuto</td>
+<td>لا تحصر أسوأ حالة في “المرتبة” فقط</td>
+</tr>
+<tr>
+<td>34</td>
+<td>“Quicksort can be used in single linked list and double linked list”</td>
+<td>كمبدأ يمكن تنفيذ quicksort بمؤشرات على قائمة مترابطة، لكن <code dir="ltr">PARTITION</code> الرسمية تعتمد على الوصول العشوائي بالفهارس (<span class="math-inline">$A[r],A[j]$</span>) ولا تُطبق حرفياً</td>
+<td>إن سأل الامتحان عن الـ pseudocode فلا تستخدم <code dir="ltr">A[j]</code> على linked list دون تعديل</td>
+</tr>
+<tr>
+<td>25</td>
+<td>“Sorts in place”</td>
+<td>صحيح بمعنى عدم وجود مصفوفة مساعدة <span class="math-inline">$\Theta(n)$</span>؛ لكن هناك recursion stack: <span class="math-inline">$O(\lg n)$</span> expected/best و<span class="math-inline">$O(n)$</span> worst</td>
+<td>لا تقل “<span class="math-inline">$O(1)$</span> total space”؛ قل “<span class="math-inline">$O(1)$</span> auxiliary partition space + recursion stack”</td>
+</tr>
+<tr>
+<td>35–36</td>
+<td>“Randomization ... stops any specific type of array from causing worst-case behavior”</td>
+<td>الدقيق: لا يوجد دخل ثابت يفرض أسوأ حالة؛ لكن أسوأ حالة ما زالت ممكنة نظرياً إذا اختار RNG pivots سيئة متتالية، وإن كان احتمالها ضعيفاً. <code dir="ltr">Expected</code> <span class="math-inline">$\Theta(n\lg n)$</span>، <code dir="ltr">Worst</code> <span class="math-inline">$O(n^2)$</span></td>
+<td>استخدم كلمة <code dir="ltr">expected</code> ولا تقل <code dir="ltr">guaranteed</code></td>
+</tr>
+<tr>
+<td>Metadata</td>
+<td>PDF title: “Chapter 5: Probabilistic Analysis and Randomized Algorithms”</td>
+<td>محتوى السلايدات هو <strong>Chapter 7 — Quicksort</strong> (السلايد 3)؛ العنوان الوصفي للـ PDF فقط</td>
+<td>لا تربط المحاضرة بفصل 5 كموضوع؛ الموضوع Quicksort</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-32">6. ورقة المراجعة السريعة قبل اللجنة (Cheat Sheet)</h2>
+<table>
+<thead>
+<tr>
+<th>الموضوع</th>
+<th>القاعدة / الصيغة / Pseudocode المختصر</th>
+<th>التعقيد / النطاق</th>
+<th>متى تستخدمها وماذا تكتب في الامتحان</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code dir="ltr">PARTITION</code> (Lomuto / CLRS)</strong></td>
+<td><code dir="ltr">x=A[r]</code>; <code dir="ltr">i=p-1</code>; <code dir="ltr">for j=p to r-1</code>: if <code dir="ltr">A[j]&lt;=x</code>: <code dir="ltr">i++</code>, swap <code dir="ltr">A[i],A[j]</code>; swap <code dir="ltr">A[i+1],A[r]</code>; return <code dir="ltr">i+1</code></td>
+<td><span class="math-inline">$\Theta(n)$</span> time، <span class="math-inline">$O(1)$</span> auxiliary</td>
+<td>إذا ذُكر <code dir="ltr">PARTITION(A,p,r)</code>؛ اكتب <code dir="ltr">x=A[r]</code> و<code dir="ltr">i=p-1</code> والتبديل الأخير و<code dir="ltr">q=i+1</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">QUICKSORT</code></strong></td>
+<td><code dir="ltr">if p&lt;r</code>: <code dir="ltr">q=PARTITION(A,p,r)</code>; <code dir="ltr">QUICKSORT(A,p,q-1)</code>; <code dir="ltr">QUICKSORT(A,q+1,r)</code></td>
+<td>Recurrence عام: <span class="math-inline">$T(n)=T(k)+T(n-1-k)+\Theta(n)$</span></td>
+<td>الاستدعاء الأولي <code dir="ltr">QUICKSORT(A,1,n)</code>؛ الـ pivot يُستبعد من الاستدعاءين</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Loop Invariant</code> لـ <code dir="ltr">PARTITION</code></strong></td>
+<td><span class="math-inline">$A[p..i]\le x$</span>؛ <span class="math-inline">$A[i+1..j-1]&gt;x$</span>؛ <span class="math-inline">$A[r]=x$</span>؛ <span class="math-inline">$A[j..r-1]$</span> غير مفحوص</td>
+<td>—</td>
+<td>لوصف مناطق المصفوفة أثناء تتبع <code dir="ltr">PARTITION</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Worst case</code></strong></td>
+<td><span class="math-inline">$T(n)=T(n-1)+T(0)+\Theta(n)=T(n-1)+\Theta(n)$</span></td>
+<td><span class="math-inline">$\Theta(n^2)$</span></td>
+<td>عند تقسيم <span class="math-inline">$0$</span> و<span class="math-inline">$n-1$</span>؛ دخل مرتب/معكوس مع pivot أول/آخر؛ أو كل العناصر متساوية مع Lomuto</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Best case</code></strong></td>
+<td><span class="math-inline">$T(n)=2T(n/2)+\Theta(n)$</span></td>
+<td><span class="math-inline">$\Theta(n\lg n)$</span></td>
+<td>عند تقسيم متوازن تماماً؛ حل بـ Master/recursion tree</td>
+</tr>
+<tr>
+<td><strong>تقسيم <span class="math-inline">$9:1$</span></strong></td>
+<td><span class="math-inline">$T(n)\le T(9n/10)+T(n/10)+\Theta(n)$</span></td>
+<td><span class="math-inline">$O(n\lg n)$</span> (وهو <span class="math-inline">$\Theta(n\lg n)$</span>)</td>
+<td>كل مستوى <span class="math-inline">$cn$</span>؛ مستويات كاملة <span class="math-inline">$\log_{10}n$</span>؛ مستويات غير فارغة <span class="math-inline">$\log_{10/9}n$</span>؛ الأساس الثابت لا يهم</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Average / Expected</code></strong></td>
+<td>متوسط على توزيع الدخل / على عشوائية الخوارزمية</td>
+<td><span class="math-inline">$\Theta(n\lg n)$</span> expected</td>
+<td>اذكر “expected” للـ Randomized؛ “average” لافتراض توزيع الدخل؛ لا تقل guaranteed</td>
+</tr>
+<tr>
+<td><strong>الفراغ (<code dir="ltr">Space</code>)</strong></td>
+<td><code dir="ltr">PARTITION</code> <span class="math-inline">$O(1)$</span> إضافي؛ recursion stack</td>
+<td><span class="math-inline">$O(\lg n)$</span> expected/best؛ <span class="math-inline">$O(n)$</span> worst</td>
+<td><code dir="ltr">in-place</code> بمعنى لا مصفوفة مساعدة <span class="math-inline">$\Theta(n)$</span>، وليس صفر ذاكرة</td>
+</tr>
+<tr>
+<td><strong>اختيار الـ Pivot</strong></td>
+<td>أول/آخر: بسيط لكن <span class="math-inline">$\Theta(n^2)$</span> على المرتب/المعكوس؛ عشوائي: expected <span class="math-inline">$\Theta(n\lg n)$</span>؛ وسيط: توازن مضمون لكن إيجاده مكلف؛ الهدف: تقسيمان متقاربان</td>
+<td>—</td>
+<td>في السؤال عن “better pivot”: اذكر <code dir="ltr">median</code> ideal و<code dir="ltr">random</code> practical؛ صحّح تعريف median (ليس <code dir="ltr">⌈N/2⌉th largest</code>)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Randomized-PARTITION</code></strong></td>
+<td><code dir="ltr">i=RANDOM(p,r)</code>; <code dir="ltr">exchange A[r] with A[i]</code>; <code dir="ltr">return PARTITION(A,p,r)</code></td>
+<td><span class="math-inline">$O(1)$</span> عشوائي + <span class="math-inline">$\Theta(n)$</span> partition</td>
+<td><code dir="ltr">RANDOM</code> شامل الطرفين؛ التبديل مع <span class="math-inline">$A[r]$</span> لأن <code dir="ltr">PARTITION</code> تقرأ <span class="math-inline">$A[r]$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Randomized-QUICKSORT</code></strong></td>
+<td>نفس <code dir="ltr">QUICKSORT</code> لكن مع <code dir="ltr">RANDOMIZED-PARTITION</code></td>
+<td>Expected <span class="math-inline">$\Theta(n\lg n)$</span> (عناصر متمايزة)؛ Worst <span class="math-inline">$O(n^2)$</span></td>
+<td>لا يوجد دخل ثابت يفرض أسوأ حالة؛ العشوائية مستقلة عن ترتيب الدخل؛ استثناء Lomuto مع كل العناصر المتساوية يعطي <span class="math-inline">$\Theta(n^2)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Small arrays</code></strong></td>
+<td><code dir="ltr">Insertion Sort</code> أفضل لـ <span class="math-inline">$N\le20$</span>؛ <code dir="ltr">cutoff N=10</code>؛ توفير <span class="math-inline">$\approx15\%$</span></td>
+<td>—</td>
+<td>سؤال تحسين عملي؛ اذكر الأرقام كما في السلايد 33</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Merge vs Quick</code></strong></td>
+<td>Merge: <span class="math-inline">$\Theta(n\lg n)$</span> دائماً، <span class="math-inline">$O(n)$</span> ذاكرة، مقارنات أقل ونقل أكثر؛ Quick: متوسط/expected <span class="math-inline">$\Theta(n\lg n)$</span> وأسرع متوسطاً، worst <span class="math-inline">$\Theta(n^2)$</span>، in-place</td>
+<td>—</td>
+<td>لماذا Java Merge? لأن comparison مكلف و movement رخيص؛ Quick يمكن على linked list بمؤشرات (مع تحفظ)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Task 2</code> (كل العناصر متساوية)</strong></td>
+<td>Lomuto: كل <span class="math-inline">$A[j]\le x$</span> → كلها لليسار → <span class="math-inline">$q=r$</span> → <span class="math-inline">$T(n)=T(n-1)+\Theta(n)$</span></td>
+<td><span class="math-inline">$\Theta(n^2)$</span></td>
+<td>اذكر النسخة (Lomuto)؛ مع Hoare قد يختلف</td>
+</tr>
+<tr>
+<td><strong>Heap height</strong></td>
+<td>min elements <span class="math-inline">$=2^h$</span>؛ max <span class="math-inline">$=2^{h+1}-1$</span></td>
+<td>—</td>
+<td>الارتفاع بعدد الحواف (<code dir="ltr">edges</code>)؛ heap ذو عقدة واحدة <span class="math-inline">$h=0$</span></td>
+</tr>
+<tr>
+<td><strong>Heap height of n elements</strong></td>
+<td><span class="math-inline">$2^h\le n&lt;2^{h+1}$</span> → <span class="math-inline">$h=\lfloor\lg n\rfloor$</span></td>
+<td>—</td>
+<td>اكتب المتباينة ثم خذ <span class="math-inline">$\lg$</span>؛ جزء صحيح سفلي</td>
+</tr>
+<tr>
+<td><strong>Sorted array = min-heap?</strong></td>
+<td>نعم إذا كان تصاعدياً: <span class="math-inline">$A[\lfloor i/2\rfloor]\le A[i]$</span></td>
+<td>—</td>
+<td>اكتب التعريف؛ العكس غير صحيح ([1,4,2])</td>
+</tr>
+<tr>
+<td><strong>Merge k sorted lists</strong></td>
+<td>min-heap بحجم <span class="math-inline">$k$</span> لرؤوس القوائم؛ <code dir="ltr">EXTRACT-MIN</code> ثم <code dir="ltr">INSERT</code> التالي</td>
+<td><span class="math-inline">$O(n\lg k)$</span> time، <span class="math-inline">$O(k)$</span> heap</td>
+<td><span class="math-inline">$n$</span>=مجموع العناصر، <span class="math-inline">$k$</span>=عدد القوائم؛ كل عملية heap <span class="math-inline">$O(\lg k)$</span></td>
+</tr>
+<tr>
+<td><strong>قرارات سريعة في الامتحان</strong></td>
+<td>إذا قال <code dir="ltr">PARTITION</code> → Lomuto (آخر pivot)؛ إذا قال first pivot/two-pointer → Hoare-style؛ إذا قال loop invariant → اذكر مناطق المصفوفة الأربع؛ إذا قال recurrence → حدد <span class="math-inline">$k$</span>؛ إذا قال random → expected؛ إذا قال sorted/equal → احذر <span class="math-inline">$n^2$</span></td>
+<td>—</td>
+<td>القاعدة الذهبية: اربط كل إجابة بصياغة السؤال والمصطلح الإنجليزي نفسه</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-33">7. اختبر فهمك (10 أسئلة امتحان محلولة بالتبرير)</h2>
+<h3 id="sec-34">سؤال 1 (اختيار من متعدد) — تتبع <code dir="ltr">PARTITION</code></h3>
+<p>عند تطبيق <code dir="ltr">PARTITION(A,1,8)</code> على:</p>
+<span class="math-display">$$A=[8,1,6,4,0,3,9,5]$$</span>
+<p>أي مما يلي يمثل المصفوفة النهائية وقيمة <code dir="ltr">q</code> المعادة؟</p>
+<p>A) <code dir="ltr">[1,4,0,3,5,8,9,6]</code>، <span class="math-inline">$q=5$</span> B) <code dir="ltr">[1,4,0,3,6,8,9,5]</code>، <span class="math-inline">$q=5$</span> C) <code dir="ltr">[1,4,0,3,5,8,9,6]</code>، <span class="math-inline">$q=4$</span> D) <code dir="ltr">[1,4,0,3,5,6,8,9]</code>، <span class="math-inline">$q=5$</span></p>
+<p><strong>الإجابة الصحيحة:</strong> <strong>A</strong>.</p>
+<p><strong>لماذا هي صحيحة بهذه الصياغة؟</strong> الـ pivot <span class="math-inline">$x=A[8]=5$</span>، نبدأ <span class="math-inline">$i=0$</span>، وبعد الحلقة <span class="math-inline">$i=4$</span> وتصبح المصفوفة قبل التبديل الأخير <code dir="ltr">[1,4,0,3,6,8,9,5]</code>؛ ثم ننفذ <code dir="ltr">exchange A[i+1]=A[5] with A[r]=A[8]</code>: نبدل 6 و5، فتصبح <code dir="ltr">[1,4,0,3,5,8,9,6]</code>، ونعيد <span class="math-inline">$q=i+1=5$</span>. هذا يطابق الشرط: يسار الـ pivot <code dir="ltr">[1,4,0,3]</code> <span class="math-inline">$\le5$</span>، ويمينه <code dir="ltr">[8,9,6]</code> <span class="math-inline">$&gt;5$</span>.</p>
+<p><strong>لماذا الخيارات الأخرى خاطئة؟</strong></p>
+<ul>
+<li><strong>B:</strong> نسيت التبديل الأخير <code dir="ltr">A[5]↔A[8]</code>، فأبقيت الـ pivot <span class="math-inline">$5$</span> في آخر المصفوفة بدل وضعه عند <span class="math-inline">$q=5$</span>.</li>
+<li><strong>C:</strong> القيمة <span class="math-inline">$q$</span> خاطئة؛ <span class="math-inline">$i=4$</span> هو آخر عنصر <span class="math-inline">$\le x$</span>، أما فهرس الـ pivot/الفاصل فهو <span class="math-inline">$q=i+1=5$</span>.</li>
+<li><strong>D:</strong> ترتيب/موضع العناصر خاطئ (وضعت <span class="math-inline">$6$</span> في اليمين قبل <span class="math-inline">$8,9$</span> و<span class="math-inline">$5$</span> بدل <span class="math-inline">$8,9,6$</span> بعد الـ pivot)؛ الـ pivot 5 عند الفهرس 5 صحيح لكن العنصر الذي كان في <span class="math-inline">$A[5]$</span> يجب أن ينتقل إلى <span class="math-inline">$A[8]$</span> بعد التبديل، وليس أن تُرتَّب المصفوفة.</li>
+</ul>
+<hr />
+<h3 id="sec-35">سؤال 2 (اختيار من متعدد) — كل العناصر متساوية</h3>
+<p>ما زمن تشغيل <code dir="ltr">QUICKSORT</code> (باستخدام <code dir="ltr">PARTITION</code> الرسمية للسلايد 12) عندما تحتوي <span class="math-inline">$A$</span> على <span class="math-inline">$n$</span> عنصراً <strong>كلها متساوية</strong>؟</p>
+<p>A) <span class="math-inline">$\Theta(n\lg n)$</span> لأن <code dir="ltr">Quicksort</code> دائماً بهذا الزمن B) <span class="math-inline">$\Theta(n^2)$</span> C) <span class="math-inline">$\Theta(n)$</span> لأن العناصر متساوية D) <span class="math-inline">$\Theta(n\lg n)$</span> expected لأن <code dir="ltr">Randomized Quicksort</code> يحسّن الحالة</p>
+<p><strong>الإجابة الصحيحة:</strong> <strong>B</strong>.</p>
+<p><strong>لماذا؟</strong> لأن <code dir="ltr">PARTITION</code> الرسمية تستخدم الشرط <code dir="ltr">if A[j] &lt;= x</code>؛ وعندما تكون كل العناصر مساوية لـ <span class="math-inline">$x=A[r]$</span>، فإن كل <span class="math-inline">$j$</span> يحقق الشرط، فيزداد <code dir="ltr">i</code> في كل تكرار ويحدث تبديل مع النفس/قيم متساوية. في النهاية يُرجع <code dir="ltr">q=r</code>؛ الجزء الأيسر حجمه <span class="math-inline">$n-1$</span> والجزء الأيمن فارغ. إذن:</p>
+<span class="math-display">$$T(n)=T(n-1)+T(0)+\Theta(n)=T(n-1)+\Theta(n)=\Theta(n^2).$$</span>
+<p><strong>لماذا الخيارات الأخرى خاطئة؟</strong></p>
+<ul>
+<li><strong>A:</strong> خطأ لأن <code dir="ltr">Worst case</code> هو <span class="math-inline">$\Theta(n^2)$</span> وليس <span class="math-inline">$\Theta(n\lg n)$</span>؛ التحليل المتوسط لا ينطبق هنا.</li>
+<li><strong>C:</strong> لا يوجد أي شيء يجعل الزمن خطياً؛ الـ <code dir="ltr">PARTITION</code> نفسه <span class="math-inline">$\Theta(n)$</span> في كل مستوى، وعدد المستويات <span class="math-inline">$n$</span>.</li>
+<li><strong>D:</strong> حتى مع اختيار pivot عشوائي، <code dir="ltr">PARTITION</code> اللوموتو سترجع التقسيم <span class="math-inline">$(n-1,0)$</span> لأن كل العناصر <span class="math-inline">$\le x$</span> بغض النظر عن الـ pivot المختار؛ لذا العشوائية لا تحسّن هذه الحالة المعيّنة. (النسخ ذات التقسيم ثلاثي الاتجاه/المؤشرين قد تختلف، لكن مع النسخة الرسمية في المحاضرة الإجابة <span class="math-inline">$\Theta(n^2)$</span>.)</li>
+</ul>
+<hr />
+<h3 id="sec-36">سؤال 3 (صح/خطأ مع التصويب) — <code dir="ltr">Randomized Quicksort</code></h3>
+<p>اقرأ العبارة التالية: “خوارزمية <code dir="ltr">RANDOMIZED-QUICKSORT</code> تضمن (<code dir="ltr">guarantee</code>) زمن تشغيل أسوأ حالة <span class="math-inline">$\Theta(n\lg n)$</span> لكل دخل.”</p>
+<p><strong>الإجابة:</strong> <strong>خطأ</strong>.</p>
+<p><strong>التصويب الدقيق:</strong> <code dir="ltr">RANDOMIZED-QUICKSORT</code> تعطي زمناً <strong>متوقعاً</strong> <span class="math-inline">$\Theta(n\lg n)$</span> لأي دخل ثابت (متوسطاً على اختيارات <code dir="ltr">RANDOM</code>)، لكن <strong>أسوأ حالة</strong> ما زالت <span class="math-inline">$O(n^2)$</span> (أو <span class="math-inline">$\Theta(n^2)$</span> كحد أسوأ حالة) ويمكن أن تحدث إذا اختارت الـ pivots العشوائية اختيارات سيئة متتالية، لكن احتمالها ضعيف. الصياغة الصحيحة: “<code dir="ltr">RANDOMIZED-QUICKSORT</code> has <strong>expected</strong> running time <span class="math-inline">$\Theta(n\lg n)$</span> on any input (in the standard distinct-element setting), and worst-case running time <span class="math-inline">$O(n^2)$</span> with small probability of occurring.”</p>
+<p><strong>لماذا هذه الصياغة؟</strong> لأن كلمة <code dir="ltr">guarantee</code> تعني لكل تسلسل ممكن من الأرقام العشوائية، وهذا غير صحيح، بينما <code dir="ltr">expected</code> تعني المتوسط على توزيع الاختيار العشوائي. هذا الفرق بين <code dir="ltr">expected</code> و<code dir="ltr">worst-case</code> من أهم مفاتيح التصحيح.</p>
+<hr />
+<h3 id="sec-37">سؤال 4 (اختيار من متعدد) — <code dir="ltr">Picking Pivot</code></h3>
+<p>أي عبارة عن <code dir="ltr">Median</code> كـ <code dir="ltr">Pivot</code> هي الأصح؟</p>
+<p>A) هو العنصر <code dir="ltr">⌈N/2⌉-th largest</code>، وإيجاده يكلف <span class="math-inline">$O(1)$</span>، لذا يعطي <code dir="ltr">Quicksort</code> مضمون <span class="math-inline">$O(n\log n)$</span> B) هو الوسيط: نصف القيم أكبر منه ونصفها أصغر (لعناصر متمايزة: الرتبة الوسطى)، واختياره يجعل التقسيم متوازناً تقريباً فيعطي <span class="math-inline">$O(n\log n)$</span>، لكن إيجاد الوسيط الدقيق صعب/مكلف C) اختيار آخر عنصر كـ pivot أفضل دائماً من الأول لأنه يتجنب <span class="math-inline">$O(n^2)$</span> D) اختيار pivot عشوائي يضمن أسوأ حالة <span class="math-inline">$\Theta(n\lg n)$</span> دائماً</p>
+<p><strong>الإجابة الصحيحة:</strong> <strong>B</strong>.</p>
+<p><strong>لماذا؟</strong></p>
+<ul>
+<li>التعريف الصحيح للـ <code dir="ltr">median</code> هو القيمة الوسطى؛ الـ <code dir="ltr">median</code> يقسم المصفوفة إلى نصفين تقريباً فيعطي أفضل توازن وتكراراً <span class="math-inline">$T(n)=2T(n/2)+\Theta(n)=\Theta(n\lg n)$</span>، لكن تحديده الدقيق ليس خطوة <span class="math-inline">$O(1)$</span> بسيطة (السلايد 19: <code dir="ltr">hard to find the exact median</code>).</li>
+<li>السلايد 19 به خطأ لفظي <code dir="ltr">largest</code> (يجب أن يكون الوسيط/<code dir="ltr">smallest</code> order statistic)؛ لذلك الخيار A خاطئ من جهتين (التعريف وتكلفة الإيجاد).</li>
+</ul>
+<p><strong>لماذا الخيارات الأخرى خاطئة؟</strong></p>
+<ul>
+<li><strong>A:</strong> خطأ في التعريف (<code dir="ltr">largest</code>) وفي الادعاء أن إيجاد الوسيط <span class="math-inline">$O(1)$</span>.</li>
+<li><strong>C:</strong> خطأ؛ السلايد 32 يقول إن اختيار آخر عنصر “ليس أفضل”؛ على مصفوفة مرتبة/معكوسة يعطي <span class="math-inline">$\Theta(n^2)$</span> أيضاً.</li>
+<li><strong>D:</strong> خطأ؛ العشوائي يعطي <code dir="ltr">expected</code> <span class="math-inline">$\Theta(n\lg n)$</span> وليس <code dir="ltr">guaranteed</code>، وأسوأ حالة تبقى <span class="math-inline">$O(n^2)$</span>.</li>
+</ul>
+<hr />
+<h3 id="sec-38">سؤال 5 (مسألة قصيرة) — تتبع <code dir="ltr">PARTITION</code></h3>
+<p>طبّق <code dir="ltr">PARTITION(A,1,5)</code> على <span class="math-inline">$A=[5,2,9,1,7]$</span>. اعرض الخطوات، ثم اذكر المصفوفة النهائية وقيمة <span class="math-inline">$q$</span>.</p>
+<p><strong>الحل:</strong></p>
+<ul>
+<li><span class="math-inline">$x=A[5]=7$</span>، <span class="math-inline">$i=0$</span>.</li>
+<li><span class="math-inline">$j=1$</span>: <span class="math-inline">$A[1]=5\le7$</span> → <span class="math-inline">$i=1$</span>، بدّل <span class="math-inline">$A[1]$</span> مع <span class="math-inline">$A[1]$</span> (لا تغيير) → <code dir="ltr">[5,2,9,1,7]</code>.</li>
+<li><span class="math-inline">$j=2$</span>: <span class="math-inline">$A[2]=2\le7$</span> → <span class="math-inline">$i=2$</span>، بدّل <span class="math-inline">$A[2]$</span> مع <span class="math-inline">$A[2]$</span> → <code dir="ltr">[5,2,9,1,7]</code>.</li>
+<li><span class="math-inline">$j=3$</span>: <span class="math-inline">$A[3]=9&gt;7$</span> → لا شيء، <span class="math-inline">$i=2$</span>.</li>
+<li><span class="math-inline">$j=4$</span>: <span class="math-inline">$A[4]=1\le7$</span> → <span class="math-inline">$i=3$</span>، بدّل <span class="math-inline">$A[3]=9$</span> مع <span class="math-inline">$A[4]=1$</span> → <code dir="ltr">[5,2,1,9,7]</code>.</li>
+<li>نهاية الحلقة: بدّل <span class="math-inline">$A[i+1]=A[4]=9$</span> مع <span class="math-inline">$A[r]=A[5]=7$</span> → <code dir="ltr">[5,2,1,7,9]</code>.</li>
+<li>أعد <span class="math-inline">$q=i+1=4$</span>.</li>
+</ul>
+<p><strong>النتيجة:</strong> المصفوفة <code dir="ltr">[5,2,1,7,9]</code>، <span class="math-inline">$q=4$</span>. التحقق: يسار <span class="math-inline">$A[1..3]=[5,2,1]\le7$</span>، pivot <span class="math-inline">$A[4]=7$</span>، يمين <span class="math-inline">$A[5]=[9]&gt;7$</span>.</p>
+<p><strong>لماذا هذه الصياغة؟</strong> اكتملت خطوات <code dir="ltr">j=1..4</code> (حتى <span class="math-inline">$r-1$</span>)، وذُكر التبديل الأخير، وأُعيد <code dir="ltr">i+1</code>؛ أي حذف لأحد هذه العناصر يُنقص الدرجة.</p>
+<hr />
+<h3 id="sec-39">سؤال 6 (سؤال قصير) — تحليل تقسيم <span class="math-inline">$9:1$</span></h3>
+<p>بيّن لماذا التكرار</p>
+<span class="math-display">$$T(n)\le T\!\left(\frac{9n}{10}\right)+T\!\left(\frac{n}{10}\right)+\Theta(n)$$</span>
+<p>له حل <span class="math-inline">$O(n\lg n)$</span>. لماذا لا يؤثر أساس اللوغاريتم هنا؟</p>
+<p><strong>الحل:</strong></p>
+<ul>
+<li>في <code dir="ltr">Recursion Tree</code>، كل مستوى كامل يحتوي على مجموع أحجام <span class="math-inline">$n$</span> (لأن <span class="math-inline">$9n/10 + n/10 = n$</span>)، لذا تكلفة كل مستوى <span class="math-inline">$\le cn$</span> لثابت <span class="math-inline">$c$</span>.</li>
+<li>أقصر مسار يتقلص بمعامل <span class="math-inline">$1/10$</span> فيصل إلى <span class="math-inline">$1$</span> بعد <span class="math-inline">$\log_{10} n$</span> مستوى (مستويات كاملة).</li>
+<li>أطول مسار يتقلص بمعامل <span class="math-inline">$9/10$</span> فيصل إلى <span class="math-inline">$1$</span> بعد <span class="math-inline">$\log_{10/9} n$</span> مستوى (مستويات غير فارغة).</li>
+<li>لا يمكن أن يتجاوز عدد المستويات <span class="math-inline">$\log_{10/9} n$</span>؛ إذن:</li>
+</ul>
+<span class="math-display">$$T(n)\le cn\cdot \log_{10/9} n.$$</span>
+<ul>
+<li>بتغيير الأساس:</li>
+</ul>
+<span class="math-display">$$\log_{10/9} n = \frac{\lg n}{\lg(10/9)},$$</span>
+<p>و<span class="math-inline">$\lg(10/9)$</span> ثابت موجب، إذن <span class="math-inline">$\log_{10/9} n = O(\lg n)$</span>، وبالتالي <span class="math-inline">$T(n)=O(n\lg n)$</span>.</p>
+<ul>
+<li>الأساس لا يؤثر لأن <span class="math-inline">$\log_a n = \frac{\log_b n}{\log_b a}$</span>، والنسبة بين أي أساسين ثابتة لا يعتمد على <span class="math-inline">$n$</span>؛ في الترميز المقارب <span class="math-inline">$\Theta$</span> / <span class="math-inline">$O$</span> تُهمل الثوابت.</li>
+</ul>
+<p><strong>صياغة التصحيح:</strong> اذكر “كل مستوى يكلف <span class="math-inline">$cn$</span>”، ثم “العمق <span class="math-inline">$\log_{10/9}n$</span>”، ثم “تغيير الأساس ثابت”؛ لا تخطئ بالقول إن <span class="math-inline">$\log_{10/9} n$</span> يجعل الحل <span class="math-inline">$O(n^2)$</span>.</p>
+<hr />
+<h3 id="sec-40">سؤال 7 (اختيار من متعدد) — طرق اختيار الـ <code dir="ltr">Pivot</code></h3>
+<p>أي مما يلي يمثل العيب الرئيسي لاختيار أول عنصر أو آخر عنصر كـ <code dir="ltr">Pivot</code> في <code dir="ltr">Quicksort</code>؟</p>
+<p>A) لا يمكن تطبيق <code dir="ltr">PARTITION</code> عليه أبداً B) يعطي <span class="math-inline">$\Theta(n^2)$</span> على دخل مرتب أو معكوس لأن التقسيم يصبح غير متوازن تماماً C) يمنع <code dir="ltr">Quicksort</code> من العمل <code dir="ltr">in place</code> D) يجعل <code dir="ltr">PARTITION</code> يعمل في زمن <span class="math-inline">$\Theta(n\lg n)$</span> بدلاً من <span class="math-inline">$\Theta(n)$</span></p>
+<p><strong>الإجابة الصحيحة:</strong> <strong>B</strong>.</p>
+<p><strong>لماذا؟</strong> عند اختيار أول عنصر كـ pivot على دخل مرتب تصاعدياً يكون الـ pivot أصغر عنصر، فيضع كل العناصر في الجزء الأيمن (تقسيم <span class="math-inline">$0$</span> و<span class="math-inline">$n-1$</span>)، وكذلك آخر عنصر على الدخل المرتب (أو المعكوس) يعطي لا توازناً مماثلاً، فيكون الزمن <span class="math-inline">$\Theta(n^2)$</span> (السلايدات 19، 32). الحل العملي هو اختيار pivot عشوائي أو تقريب الوسيط/الوسيط.</p>
+<p><strong>لماذا الخيارات الأخرى خاطئة؟</strong></p>
+<ul>
+<li><strong>A:</strong> يمكن تطبيق <code dir="ltr">PARTITION</code> على أي عنصر كـ pivot، لكن توازن التقسيم هو المشكلة.</li>
+<li><strong>C:</strong> <code dir="ltr">Quicksort</code> يبقى <code dir="ltr">in-place</code> بغض النظر عن طريقة اختيار الـ pivot؛ الـ pivot لا يؤثر على كون الخوارزمية <code dir="ltr">in-place</code>.</li>
+<li><strong>D:</strong> زمن <code dir="ltr">PARTITION</code> نفسه دائماً <span class="math-inline">$\Theta(n)$</span> (الحلقة تنفذ <span class="math-inline">$n-1$</span> تكراراً)؛ اختيار الـ pivot يؤثر على <strong>توازن الأجزاء</strong> وبالتالي على زمن <code dir="ltr">QUICKSORT</code> الكلي، لا على زمن <code dir="ltr">PARTITION</code> الواحد.</li>
+</ul>
+<hr />
+<h3 id="sec-41">سؤال 8 (اختيار من متعدد) — <code dir="ltr">Quicksort for Small Arrays</code></h3>
+<p>ما التوصية العملية التي تذكرها المحاضرة (السلايد 33) بخصوص <code dir="ltr">Quicksort</code> للمصفوفات الصغيرة؟</p>
+<p>A) استخدام <code dir="ltr">Quicksort</code> دائماً حتى <span class="math-inline">$N=1$</span> لأنه أسرع من كل الخوارزميات B) عند <span class="math-inline">$N\le20$</span> لا يتفوق <code dir="ltr">Quicksort</code> على <code dir="ltr">Insertion Sort</code>، و<code dir="ltr">cutoff</code> جيد هو <span class="math-inline">$N=10$</span> والتبديل يوفّر نحو 15% من الزمن C) استخدام <code dir="ltr">Merge Sort</code> بدلاً من <code dir="ltr">Insertion Sort</code> في المصفوفات الصغيرة دائماً D) <code dir="ltr">Quicksort</code> لا يحتاج <code dir="ltr">Base Case</code> للمصفوفات الصغيرة ويستمر حتى النهاية</p>
+<p><strong>الإجابة الصحيحة:</strong> <strong>B</strong>.</p>
+<p><strong>لماذا؟</strong> للمصفوفات الصغيرة تكون تكلفة الاستدعاءات التكرارية والـ <code dir="ltr">Partitioning</code> overhead أكبر من الفائدة؛ لذا يُفضل التبديل إلى <code dir="ltr">Insertion Sort</code> عند حجم صغير (السلايد 33: <span class="math-inline">$N\le20$</span>، <code dir="ltr">cutoff</code> جيد <span class="math-inline">$N=10$</span>، توفير <span class="math-inline">$\approx15\%$</span>).</p>
+<p><strong>لماذا الخيارات الأخرى خاطئة؟</strong></p>
+<ul>
+<li><strong>A:</strong> <code dir="ltr">Quicksort</code> لا يتفوق على <code dir="ltr">Insertion Sort</code> للمصفوفات الصغيرة جداً؛ التوقف عند <span class="math-inline">$N$</span> صغير مفيد.</li>
+<li><strong>C:</strong> السلايد يذكر <code dir="ltr">Insertion Sort</code> تحديداً للمصفوفات الصغيرة.</li>
+<li><strong>D:</strong> <code dir="ltr">QUICKSORT</code> يعتمد على <code dir="ltr">if p &lt; r</code> كـ <code dir="ltr">Base Case</code>، وإلغاؤه قد يسبب استدعاءات غير صحيحة/عدم إنهاء.</li>
+</ul>
+<hr />
+<h3 id="sec-42">سؤال 9 (اختيار من متعدد) — <code dir="ltr">Merge Sort</code> مقابل <code dir="ltr">Quick Sort</code></h3>
+<p>لماذا تستخدم مكتبة <code dir="ltr">Java</code> القياسية <code dir="ltr">Merge Sort</code> للفرز العام (<code dir="ltr">generic sorting</code>) حسب السلايد 34؟</p>
+<p>A) لأن <code dir="ltr">Merge Sort</code> أسرع من <code dir="ltr">Quick Sort</code> في المتوسط دائماً B) لأن مقارنة العناصر في <code dir="ltr">Java</code> مكلفة ونقل العناصر رخيص، و<code dir="ltr">Merge Sort</code> لديه مقارنات أقل C) لأن <code dir="ltr">Merge Sort</code> يعمل <code dir="ltr">in place</code> بينما <code dir="ltr">Quick Sort</code> يحتاج ذاكرة إضافية D) لأن <code dir="ltr">Quick Sort</code> لا يمكن تطبيقه إلا على القوائم المترابطة</p>
+<p><strong>الإجابة الصحيحة:</strong> <strong>B</strong>.</p>
+<p><strong>لماذا؟</strong> السلايد 34 ينص: في <code dir="ltr">Java</code> تكون مقارنة العناصر <code dir="ltr">expensive</code> ونقل العناصر <code dir="ltr">cheap</code>؛ و<code dir="ltr">Merge Sort</code> مقارناته أقل (لكن نقل عناصره أكبر)، لذلك يُستخدم للفرز العام. لاحظ أن <code dir="ltr">Quick Sort</code> أسرع في المتوسط لكنه غير مضمون في الأسوأ ويقارن أكثر.</p>
+<p><strong>لماذا الخيارات الأخرى خاطئة؟</strong></p>
+<ul>
+<li><strong>A:</strong> السلايد يقول <code dir="ltr">Quick Sort</code> أسرع في المتوسط، وليس <code dir="ltr">Merge Sort</code>.</li>
+<li><strong>C:</strong> العكس؛ <code dir="ltr">Merge Sort</code> يحتاج مصفوفات مساعدة <span class="math-inline">$L,R$</span> وليس <code dir="ltr">in place</code>، بينما <code dir="ltr">Quick Sort</code> يعمل <code dir="ltr">in place</code>.</li>
+<li><strong>D:</strong> <code dir="ltr">Quick Sort</code> لا يقتصر على القوائم المترابطة؛ يمكن تطبيقه على المصفوفات، والسلايد ذكر إمكان استخدامه على القوائم كملاحظة.</li>
+</ul>
+<hr />
+<h3 id="sec-43">سؤال 10 (مسألة قصيرة) — دمج <span class="math-inline">$k$</span> قوائم مرتبة</h3>
+<p>أعطِ خوارزمية بزمن <span class="math-inline">$O(n\lg k)$</span> لدمج <span class="math-inline">$k$</span> قوائم مرتبة في قائمة واحدة مرتبة، حيث <span class="math-inline">$n$</span> هو مجموع عناصر جميع القوائم.</p>
+<p><strong>الحل:</strong></p>
+<ul>
+<li>أنشئ <code dir="ltr">min-heap</code> بحجم <span class="math-inline">$k$</span>؛ أدخل فيه رأس كل قائمة غير فارغة (زوج <code dir="ltr">(القيمة، رقم القائمة)</code>). يمكن بناء الـ heap في <span class="math-inline">$O(k\lg k)$</span> أو <span class="math-inline">$O(k)$</span> بـ <code dir="ltr">BUILD-MIN-HEAP</code>.</li>
+<li>كرر حتى يفرغ الـ heap:</li>
+</ul>
+<ol>
+<li><code dir="ltr">(x,t)=EXTRACT-MIN(H)</code> (زمن <span class="math-inline">$O(\lg k)$</span>)؛ أضف <span class="math-inline">$x$</span> إلى النتيجة.</li>
+<li>قدّم رأس القائمة <span class="math-inline">$L_t$</span> إلى العنصر التالي؛ إذا لم تكن فارغة، أدرج العنصر التالي في <span class="math-inline">$H$</span> (<code dir="ltr">INSERT</code>، زمن <span class="math-inline">$O(\lg k)$</span>).</li>
+</ol>
+<ul>
+<li>أعد النتيجة.</li>
+</ul>
+<p><strong>التحليل:</strong> عدد عمليات <code dir="ltr">EXTRACT-MIN</code> هو <span class="math-inline">$n$</span> (كل عنصر مرة)، وعدد عمليات <code dir="ltr">INSERT</code> على الأكثر <span class="math-inline">$n$</span>؛ كل عملية <span class="math-inline">$O(\lg k)$</span>؛ إذن الزمن الكلي:</p>
+<span class="math-display">$$O(k\lg k)+n\cdot O(\lg k)=O(n\lg k)$$</span>
+<p>(بافتراض <span class="math-inline">$k\le n$</span>؛ وإلا فالحد <span class="math-inline">$O(k+n\lg k)$</span> يظل صحيحاً). الفراغ الإضافي للـ heap <span class="math-inline">$O(k)$</span>.</p>
+<p><strong>لماذا <code dir="ltr">min-heap</code> وليس فرز كل العناصر؟</strong> لأن فرز جميع العناصر يعطي <span class="math-inline">$O(n\lg n)$</span> وهو أسوأ من <span class="math-inline">$O(n\lg k)$</span> عندما <span class="math-inline">$k\ll n$</span>؛ بينما الـ heap يحتفظ فقط برؤوس القوائم <span class="math-inline">$k$</span>، وكل عملية تكلف <span class="math-inline">$\lg k$</span>. صحة الخوارزمية: أصغر عنصر متبقٍ يجب أن يكون رأس إحدى القوائم (لأن كل قائمة مرتبة)، والـ <code dir="ltr">min-heap</code> يعيد أصغر الرؤوس؛ إذن التسلسل الناتج مرتب.</p>
+<hr />
+<blockquote><p><strong>نهاية الملف.</strong> غطّى هذا الملف جميع سلايدات المحاضرة 5 (41 سلايداً) من تعريف <code dir="ltr">Quicksort</code> و<code dir="ltr">PARTITION</code> و<code dir="ltr">Loop Invariant</code> إلى تحليل التعقيد و<code dir="ltr">Randomized Quicksort</code>، مع حل <code dir="ltr">Task 20 min</code> وتمارين <code dir="ltr">Exercise 2</code> و<code dir="ltr">Exercise 3</code> العملية، وتصحيح أخطاء/عدم اتساق السلايدات. راجع القسم 6 قبل اللجنة، ثم اختبر نفسك بالقسم 7.</p></blockquote>
+</main>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  },
+  chtml: { scale: 1.05 }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  function setTheme(t) {
+    root.setAttribute('data-theme', t);
+    btn.textContent = t === 'dark' ? '☀️ نهاري' : '🌙 ليلي';
+    try { localStorage.setItem('cs301_lec5_theme', t); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('cs301_lec5_theme'); } catch (e) {}
+  setTheme(saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  btn.addEventListener('click', function () {
+    setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+})();
+</script>
+</body>
+</html>

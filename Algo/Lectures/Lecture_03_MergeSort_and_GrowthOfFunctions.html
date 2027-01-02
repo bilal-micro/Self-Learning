@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS301 — Lecture 3: Merge Sort &amp; Growth of Functions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --surface-2: #eef3f8;
+  --text: #1c2733;
+  --muted: #5b6b7c;
+  --border: #d8e1ea;
+  --accent: #0b7285;
+  --accent-2: #e8590c;
+  --code-bg: #0f172a;
+  --code-text: #e6edf6;
+  --inline-code-bg: #e9f1f8;
+  --inline-code-text: #0b4a6f;
+  --mark: #fff3bf;
+  --shadow: 0 8px 24px rgba(16, 42, 67, 0.08);
+}
+html[data-theme="dark"] {
+  --bg: #0d141c;
+  --surface: #121c26;
+  --surface-2: #182633;
+  --text: #e7eef6;
+  --muted: #9db0c2;
+  --border: #24384a;
+  --accent: #4dd0e1;
+  --accent-2: #ffa94d;
+  --code-bg: #0a1017;
+  --code-text: #e6edf6;
+  --inline-code-bg: #1b2c3b;
+  --inline-code-text: #8fe3f0;
+  --mark: #5c4b00;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+* { box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Cairo", "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif;
+  line-height: 1.95;
+  -webkit-font-smoothing: antialiased;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar .brand { font-weight: 800; font-size: 0.98rem; color: var(--accent); }
+.topbar .actions { display: flex; gap: 8px; }
+.topbar button {
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease;
+}
+.topbar button:hover { background: var(--border); }
+.topbar button:active { transform: scale(0.97); }
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 22px 80px;
+}
+h1, h2, h3, h4 {
+  line-height: 1.45;
+  scroll-margin-top: 78px;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  margin: 8px 0 18px;
+  color: var(--accent);
+}
+h2 {
+  font-size: clamp(1.28rem, 2.1vw, 1.7rem);
+  margin: 46px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--border);
+  color: var(--accent);
+}
+h3 {
+  font-size: clamp(1.1rem, 1.7vw, 1.32rem);
+  margin: 32px 0 10px;
+  color: var(--accent-2);
+}
+h4 { font-size: 1.05rem; margin: 24px 0 8px; }
+p, li { font-size: 1rem; }
+p { margin: 10px 0; }
+ul, ol { padding-inline-start: 1.5em; }
+li { margin: 5px 0; }
+strong { font-weight: 700; }
+a { color: var(--accent); }
+blockquote {
+  margin: 16px 0;
+  padding: 12px 18px;
+  background: var(--surface);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 10px;
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+blockquote p { margin: 6px 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--inline-code-bg);
+  color: var(--inline-code-text);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 6px;
+  padding: 1px 6px;
+  direction: ltr;
+  unicode-bidi: embed;
+  white-space: nowrap;
+}
+pre.code-block {
+  direction: ltr;
+  text-align: left;
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 18px;
+  border-radius: 12px;
+  overflow-x: auto;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  line-height: 1.65;
+  tab-size: 4;
+}
+pre.code-block code {
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 0;
+  font-size: 0.88rem;
+  white-space: pre;
+  unicode-bidi: normal;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  font-size: 0.95rem;
+}
+thead th {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  text-align: start;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--border);
+}
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
+td code, th code { white-space: normal; }
+.math-inline, .math-display, mjx-container {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.math-inline { display: inline-block; }
+.math-display {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 14px 0;
+  text-align: center;
+}
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 18px 0 26px;
+  box-shadow: var(--shadow);
+}
+.toc summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 1.02rem;
+}
+.toc ul { list-style: none; padding: 8px 0 0; margin: 0; columns: 2; column-gap: 28px; }
+.toc li { break-inside: avoid; margin: 4px 0; }
+.toc-h2 { font-weight: 700; }
+.toc-h3 { padding-inline-start: 14px; font-size: 0.92rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+@media (max-width: 720px) {
+  body { line-height: 1.85; }
+  main { padding: 18px 14px 64px; }
+  .toc ul { columns: 1; }
+  table { display: block; overflow-x: auto; white-space: normal; }
+}
+@media print {
+  .topbar, .toc, .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  main { max-width: none; padding: 0; }
+  table, blockquote, pre.code-block { box-shadow: none; break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="brand">CS301 · Lecture 3 — Merge Sort &amp; Growth of Functions</div>
+  <div class="actions">
+    <button type="button" id="themeBtn" aria-label="تبديل الوضع الليلي">🌙 ليلي</button>
+    <button type="button" onclick="window.print()">🖨️ طباعة</button>
+  </div>
+</header>
+<main>
+<nav class="toc" aria-label="فهرس المحتويات"><details open><summary>فهرس المحتويات</summary><ul>
+<li class="toc-h2"><a href="#sec-1">1. الصورة الكبيرة وخريطة المحاضرة</a></li>
+<li class="toc-h3"><a href="#sec-2">1.1 ما المشكلة الأساسية التي تعالجها هذه المحاضرة؟</a></li>
+<li class="toc-h3"><a href="#sec-3">1.2 كيف ترتبط هذه المحاضرة بباقي المنهج؟</a></li>
+<li class="toc-h3"><a href="#sec-4">1.3 قائمة الموضوعات الفرعية التي ستتقنها بنهاية الملف</a></li>
+<li class="toc-h2"><a href="#sec-5">2. قاموس المصطلحات المضبوطة</a></li>
+<li class="toc-h2"><a href="#sec-6">3. الشرح التفصيلي للمفاهيم والخوارزميات</a></li>
+<li class="toc-h3"><a href="#sec-7">3.1 Merge Sort — الفكرة الجوهرية</a></li>
+<li class="toc-h3"><a href="#sec-8">3.2 MergeSort — الـ Pseudocode سطراً بسطر</a></li>
+<li class="toc-h3"><a href="#sec-9">3.3 MERGE — الـ Pseudocode سطراً بسطر</a></li>
+<li class="toc-h3"><a href="#sec-10">3.4 تحليل MERGE — Lines (1–9) و Lines (10–17)</a></li>
+<li class="toc-h3"><a href="#sec-11">3.5 تحليل MergeSort — اشتقاق الـ Recurrence</a></li>
+<li class="toc-h3"><a href="#sec-12">3.6 Recursion Relation العامة (سلايد 8)</a></li>
+<li class="toc-h3"><a href="#sec-13">3.7 طرق حل الـ Recurrence (سلايد 22)</a></li>
+<li class="toc-h3"><a href="#sec-14">3.8 Merge Sort — تتبع المثال الكامل (سلايدات 9–21)</a></li>
+<li class="toc-h3"><a href="#sec-15">3.9 تحليل Divide-and-Conquer العام وRecursion Tree لـ MergeSort</a></li>
+<li class="toc-h3"><a href="#sec-16">3.10 Growth of Functions — الفكرة والرموز الخمسة</a></li>
+<li class="toc-h3"><a href="#sec-17">3.11 مقارنة الدوال: Relational Properties وNo Trichotomy</a></li>
+<li class="toc-h3"><a href="#sec-18">3.12 الدوال الشائعة: Monotonicity, Exponentials, Logarithms, Factorials</a></li>
+<li class="toc-h3"><a href="#sec-19">3.13 Task 10 Min — حل السلايدين 46–47</a></li>
+<li class="toc-h3"><a href="#sec-20">3.14 ترتيب النمو وأسماء التعقيدات (سلايدات 48–49)</a></li>
+<li class="toc-h2"><a href="#sec-21">4. دليل الحل العملي (كيف ولماذا؟)</a></li>
+<li class="toc-h3"><a href="#sec-22">4.1 نوع السؤال: تتبع MERGE / كتابة Pseudocode</a></li>
+<li class="toc-h3"><a href="#sec-23">4.2 نوع السؤال: حساب عدد العمليات في MERGE</a></li>
+<li class="toc-h3"><a href="#sec-24">4.3 نوع السؤال: اشتقاق Recurrence لـ MergeSort</a></li>
+<li class="toc-h3"><a href="#sec-25">4.4 نوع السؤال: حل Recurrence بـ Recursion Tree</a></li>
+<li class="toc-h3"><a href="#sec-26">4.5 نوع السؤال: حل Recurrence بـ Substitution</a></li>
+<li class="toc-h3"><a href="#sec-27">4.6 نوع السؤال: حل بـ Master Theorem</a></li>
+<li class="toc-h3"><a href="#sec-28">4.7 نوع السؤال: إثبات $f(n)=O(g(n))$ (تعريف مباشر)</a></li>
+<li class="toc-h3"><a href="#sec-29">4.8 نوع السؤال: إثبات $f(n)=\Omega(g(n))$</a></li>
+<li class="toc-h3"><a href="#sec-30">4.9 نوع السؤال: إثبات $\Theta$</a></li>
+<li class="toc-h3"><a href="#sec-31">4.10 نوع السؤال: إثبات/نفي $o$ أو $\omega$</a></li>
+<li class="toc-h3"><a href="#sec-32">4.11 نوع السؤال: No Trichotomy / مقارنة دالتين</a></li>
+<li class="toc-h3"><a href="#sec-33">4.12 نوع السؤال: Asymptotic Notation in Equations</a></li>
+<li class="toc-h3"><a href="#sec-34">4.13 نوع السؤال: Stirling و$\lg(n!)$</a></li>
+<li class="toc-h3"><a href="#sec-35">4.14 نوع السؤال: تبسيط لوغاريتمات/أسس</a></li>
+<li class="toc-h3"><a href="#sec-36">4.15 نوع السؤال: تطبيق متطابقات اللوغاريتمات (سلايد 44)</a></li>
+<li class="toc-h2"><a href="#sec-37">5. أفخاخ الامتحان والأخطاء الشائعة</a></li>
+<li class="toc-h3"><a href="#sec-38">5.1 أخطاء المفاهيم والصياغة</a></li>
+<li class="toc-h3"><a href="#sec-39">5.2 أخطاء مطبعية في سلايدات المحاضرة (تنبيه صريح)</a></li>
+<li class="toc-h2"><a href="#sec-40">6. ورقة المراجعة السريعة قبل اللجنة (Cheat Sheet)</a></li>
+<li class="toc-h2"><a href="#sec-41">7. اختبر فهمك (أسئلة امتحان محلولة بالتبرير)</a></li>
+<li class="toc-h3"><a href="#sec-42">السؤال 1 (MCQ) — MergeSort Recurrence</a></li>
+<li class="toc-h3"><a href="#sec-43">السؤال 2 (MCQ) — تحليل MERGE</a></li>
+<li class="toc-h3"><a href="#sec-44">السؤال 3 (صح/خطأ) — Θ وO</a></li>
+<li class="toc-h3"><a href="#sec-45">السؤال 4 (صح/خطأ) — o وω</a></li>
+<li class="toc-h3"><a href="#sec-46">السؤال 5 (MCQ) — MERGE والاستقرار</a></li>
+<li class="toc-h3"><a href="#sec-47">السؤال 6 (مسألة قصيرة) — إثبات $O$</a></li>
+<li class="toc-h3"><a href="#sec-48">السؤال 7 (مسألة قصيرة) — Recursion Tree</a></li>
+<li class="toc-h3"><a href="#sec-49">السؤال 8 (مسألة قصيرة) — Task 10 Min</a></li>
+<li class="toc-h3"><a href="#sec-50">السؤال 9 (MCQ) — الخصائص العلائقية</a></li>
+<li class="toc-h3"><a href="#sec-51">السؤال 10 (مسألة قصيرة) — Stirling واللوغاريتمات</a></li>
+<li class="toc-h2"><a href="#sec-52">ملحق: تغطية سلايدات المحاضرة</a></li>
+</ul></details></nav>
+<h1>CS301 — Lecture 3: Merge Sort &amp; Growth of Functions</h1>
+<blockquote>
+<p><strong>ملف مرجعي مستقل بالكامل</strong> لمحاضرة <em>Analysis and Design of Algorithms (CS301)</em> — Lecture 3.
+كل ما تحتاجه للامتحان موجود هنا: الخوارزميات، <code dir="ltr">Pseudocode</code> سطراً بسطر، تحليل الأزمنة، اشتقاق <code dir="ltr">Recurrence</code>، تتبع المثال كاملاً، <code dir="ltr">Growth of Functions</code> بكل رموزها وتعريفاتها وأمثلتها، حل <code dir="ltr">Task 10 Min</code>، تصحيح أخطاء السلايدات، <code dir="ltr">Cheat Sheet</code>، وأسئلة محلولة.</p>
+</blockquote>
+<hr />
+<h2 id="sec-1">1. الصورة الكبيرة وخريطة المحاضرة</h2>
+<h3 id="sec-2">1.1 ما المشكلة الأساسية التي تعالجها هذه المحاضرة؟</h3>
+<p>المحاضرة تجيب على سؤالين جوهريين في تحليل الخوارزميات:</p>
+<ol>
+<li>
+<p><strong>كيف نصمم خوارزمية فرز أقوى من الخوارزميات التربيعية (<span class="math-inline">$\Theta(n^2)$</span>) مثل <code dir="ltr">Insertion Sort</code>؟</strong>
+الإجابة: نمط <strong><code dir="ltr">Divide and Conquer</code></strong> (فرّق تسُد) من خلال خوارزمية <strong><code dir="ltr">Merge Sort</code></strong>:</p>
+<ul>
+<li><strong><code dir="ltr">Divide</code></strong>: اقسم المصفوفة نصفين متساويين تقريباً.</li>
+<li><strong><code dir="ltr">Conquer</code></strong>: رتّب كل نصف recursively.</li>
+<li><strong><code dir="ltr">Combine</code></strong>: ادمج النصفين المرتبين في زمن خطي <span class="math-inline">$\Theta(n)$</span>.
+والنتيجة النهائية: زمن <span class="math-inline">$\Theta(n \lg n)$</span> في جميع الحالات.</li>
+</ul>
+</li>
+<li>
+<p><strong>كيف نحلل ونقارن دوال الزمن (وليس الأزمنة فقط) mathematically؟</strong>
+الإجابة: <strong><code dir="ltr">Growth of Functions</code></strong> (الفصل 3 من <code dir="ltr">CLRS</code>) — <strong><code dir="ltr">Asymptotic Notation</code></strong>:
+<span class="math-display">$$O,\; \Omega,\; \Theta,\; o,\; \omega$$</span>
+التي تتجاهل الثوابت والحدود الدنيا (<code dir="ltr">low-order terms</code>) وتركز على سلوك الدالة عندما <span class="math-inline">$n \to \infty$</span>.</p>
+</li>
+</ol>
+<h3 id="sec-3">1.2 كيف ترتبط هذه المحاضرة بباقي المنهج؟</h3>
+<table>
+<thead>
+<tr>
+<th>المحاضرة السابقة (متوقّعة)</th>
+<th>هذه المحاضرة</th>
+<th>المحاضرات اللاحقة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="ltr">Insertion Sort</code>، تحليل الحلقات، <code dir="ltr">Worst/Average/Best</code>، مقدمة في النمو</td>
+<td><code dir="ltr">Merge Sort</code> + <code dir="ltr">Divide and Conquer</code> + <code dir="ltr">Recurrences</code> + <code dir="ltr">Asymptotic Notation</code></td>
+<td><code dir="ltr">Master Theorem</code> تفصيلياً، <code dir="ltr">Recurrences</code>، <code dir="ltr">Heapsort</code>، <code dir="ltr">Quicksort</code>، ثم <code dir="ltr">MST</code> و<code dir="ltr">Huffman</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code dir="ltr">Merge Sort</code> هو أول مثال كامل على <code dir="ltr">Divide-and-Conquer Recurrence</code>:
+<span class="math-display">$$T(n)=2T(n/2)+O(n).$$</span></li>
+<li>رموز <span class="math-inline">$O,\Omega,\Theta$</span> هي <strong>اللغة الرسمية</strong> التي ستُكتب بها كل إجابات التعقيد في باقي المنهج.</li>
+<li><code dir="ltr">Recursion-tree</code> و<code dir="ltr">Substitution</code> و<code dir="ltr">Master Theorem</code> هي الأدوات الثلاث التي ستحل بها كل <code dir="ltr">Recurrence</code> لاحقاً.</li>
+<li>مفهوم <code dir="ltr">Stirling&#x27;s approximation</code> و<span class="math-inline">$\lg(n!)=\Theta(n\lg n)$</span> سيُستخدم لاحقاً في تحليل <code dir="ltr">Lower Bounds</code> و<code dir="ltr">Comparison Sorts</code> وفي <code dir="ltr">Huffman</code>/<code dir="ltr">Information Theory</code>.</li>
+</ul>
+<h3 id="sec-4">1.3 قائمة الموضوعات الفرعية التي ستتقنها بنهاية الملف</h3>
+<ul>
+<li>[ ] <code dir="ltr">Merge Sort</code> pseudo-code (<code dir="ltr">MergeSort</code> + <code dir="ltr">MERGE</code>) وتحليل كل سطر.</li>
+<li>[ ] حساب عدد العمليات لكل سطر في <code dir="ltr">MERGE</code> (<code dir="ltr">Lines 1–9</code>, <code dir="ltr">Lines 10–17</code>) وإثبات <span class="math-inline">$T(n)=O(n)$</span>.</li>
+<li>[ ] اشتقاق <code dir="ltr">Recurrence</code> الخاص بـ <code dir="ltr">MergeSort</code> وحلّه بـ <code dir="ltr">Recursion Tree</code>.</li>
+<li>[ ] طرق حل الـ <code dir="ltr">Recurrence</code>: <code dir="ltr">Substitution Method</code>، <code dir="ltr">Recursion-Tree Method</code>، <code dir="ltr">Master Theorem</code>.</li>
+<li>[ ] تحليل <code dir="ltr">Divide-and-Conquer</code> العام: <span class="math-inline">$D(n)$</span>، <span class="math-inline">$C(n)$</span>، <span class="math-inline">$a$</span>، <span class="math-inline">$b$</span>.</li>
+<li>[ ] تتبع مثال المحاضرة الكامل <code dir="ltr">99 6 86 15 58 35 86 4 0</code> خطوة بخطوة (Divide + Merge + Combine).</li>
+<li>[ ] تعريفات <span class="math-inline">$O, \Omega, \Theta, o, \omega$</span> بدقة رياضية + الرسوم البيانية.</li>
+<li>[ ] إثباتات الأمثلة: <span class="math-inline">$2n^2=O(n^3)$</span>، <span class="math-inline">$\sqrt n=\Omega(\lg n)$</span>، <span class="math-inline">$f(n)=5n^2+3n=\Theta(n^2)$</span>.</li>
+<li>[ ] Theorem: <span class="math-inline">$f(n)=\Theta(g(n)) \iff f=O(g(n)) \land f=\Omega(g(n))$</span>.</li>
+<li>[ ] <code dir="ltr">Asymptotic notation in equations</code> (الدوال المجهولة <code dir="ltr">anonymous functions</code> والفرق بين <span class="math-inline">$\sum O(i)$</span> و<span class="math-inline">$O(1)+O(2)+\dots+O(n)$</span>).</li>
+<li>[ ] المقارنات الحدّية: <span class="math-inline">$o$</span> و<span class="math-inline">$\omega$</span> + <code dir="ltr">No trichotomy</code> + مثال <span class="math-inline">$n^{1+\sin n}$</span>.</li>
+<li>[ ] الخصائص العلائقية: <code dir="ltr">Transitivity</code>، <code dir="ltr">Reflexivity</code>، <code dir="ltr">Symmetry</code>، <code dir="ltr">Transpose Symmetry</code>.</li>
+<li>[ ] الدوال الشائعة: <code dir="ltr">Monotonicity</code>، <code dir="ltr">Exponentials</code>، <code dir="ltr">Logarithms</code>، <code dir="ltr">Factorials</code>، <code dir="ltr">Stirling&#x27;s Approximation</code>.</li>
+<li>[ ] حل <code dir="ltr">Task 10 Min</code>: هل <span class="math-inline">$2^{n+1}=O(2^n)$</span>؟ وهل <span class="math-inline">$2^{2n}=O(2^n)$</span>؟</li>
+<li>[ ] ترتيب دوال النمو وجدول أسماء التعقيدات (<code dir="ltr">Complexity</code>).</li>
+</ul>
+<blockquote>
+<p><strong>ملاحظة تغطية:</strong> المحاضرة تحتوي على <code dir="ltr">Task 10 Min</code> فقط، ولا تحتوي على <code dir="ltr">Assignment</code> منفصل. كل السلايدات (50 صفحة) غُطّيت في هذا الملف، مع تنبيهات صريحة لأخطاء السلايدات.</p>
+</blockquote>
+<hr />
+<h2 id="sec-5">2. قاموس المصطلحات المضبوطة</h2>
+<table>
+<thead>
+<tr>
+<th>المصطلح الإنجليزي (ثابت حرفياً)</th>
+<th>المعنى الدقيق بالعربية</th>
+<th>متى ولماذا نستخدمه في صياغة الإجابة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code dir="ltr">Divide and Conquer</code></strong></td>
+<td>فرّق تسُد: تقسيم المسألة إلى مسائل فرعية أصغر ثم دمج حلولها</td>
+<td>لوصف نمط تصميم الخوارزميات الذي يتبعه <code dir="ltr">Merge Sort</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Divide</code></strong></td>
+<td>خطوة التقسيم: إيجاد منتصف المصفوفة <code dir="ltr">q = floor((p+r)/2)</code></td>
+<td>عند شرح السطر 2 في <code dir="ltr">MergeSort</code>؛ زمنها <span class="math-inline">$D(n)=\Theta(1)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Conquer</code></strong></td>
+<td>خطوة الحل التكراري لكل جزء</td>
+<td>عند شرح السطرين 3 و4؛ تولّد <span class="math-inline">$2T(n/2)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Combine</code></strong></td>
+<td>خطوة الدمج/التجميع بعد الحلول الفرعية</td>
+<td>عند شرح السطر 5؛ زمنها <span class="math-inline">$C(n)=\Theta(n)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Merge Sort</code></strong></td>
+<td>خوارزمية الفرز بالدمج</td>
+<td>اسم الخوارزمية، تكتب دائماً <code dir="ltr">Merge Sort</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">MERGE</code></strong></td>
+<td>إجراء الدمج لخطوتين مرتبتين</td>
+<td>دالة مساعدة داخل <code dir="ltr">MergeSort</code>، تُكتب <code dir="ltr">MERGE(A,p,q,r)</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Sentinel</code> / <span class="math-inline">$\infty$</span></strong></td>
+<td>قيمة حارسة في نهاية المصفوفتين <span class="math-inline">$L$</span> و<span class="math-inline">$R$</span></td>
+<td>تُوضع لتجنّب فحص حدود المصفوفة داخل <code dir="ltr">if</code>؛ تعمل بشرط أن تكون كل العناصر <span class="math-inline">$&lt;\infty$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Subarray</code></strong></td>
+<td>الجزء من المصفوفة من <span class="math-inline">$p$</span> إلى <span class="math-inline">$r$</span></td>
+<td><span class="math-inline">$A[p..r]$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">1-based indexing</code></strong></td>
+<td>فهرسة تبدأ من 1</td>
+<td>كل المصفوفات في المحاضرة <code dir="ltr">A[1..n]</code> و<code dir="ltr">L[1..n1+1]</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Pseudocode</code></strong></td>
+<td>الرمز/الكود الوصفي الخوارزمي</td>
+<td>تُكتب به الخوارزمية في الامتحان بدلاً من لغة برمجة محددة</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Recurrence Equation</code></strong></td>
+<td>معادلة التكرار/التعاود</td>
+<td>تعبّر عن زمن خوارزمية recursion: <span class="math-inline">$T(n)=aT(n/b)+f(n)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Recursion Tree</code></strong></td>
+<td>شجرة التكرار</td>
+<td>تمثّل توسيع <code dir="ltr">Recurrence</code> شجرياً وحساب كلفة كل مستوى</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Substitution Method</code></strong></td>
+<td>طريقة التعويض: خمّن الحد ثم أثبته بـ <code dir="ltr">Mathematical Induction</code></td>
+<td>لحل <code dir="ltr">Recurrence</code> عندما يكون الحدس واضحاً</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Recursion-tree Method</code></strong></td>
+<td>طريقة شجرة التكرار</td>
+<td>لحل <code dir="ltr">Recurrence</code> ولتوليد حدس تستخدمه في <code dir="ltr">Substitution</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Master Theorem</code></strong></td>
+<td>النظرية الرئيسية</td>
+<td>لحل فوراً <code dir="ltr">Recurrences</code> بالصيغة <span class="math-inline">$T(n)=aT(n/b)+f(n)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Base Case</code></strong></td>
+<td>حالة التوقف/القاعدة</td>
+<td>عندما <span class="math-inline">$n\le c$</span> أو <span class="math-inline">$n=1$</span>: <span class="math-inline">$T(n)=\Theta(1)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Asymptotic Efficiency</code></strong></td>
+<td>الكفاءة اللانهائية/المتقاربة</td>
+<td>سلوك الزمن عندما <span class="math-inline">$n\to\infty$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Asymptotic Upper Bound</code></strong></td>
+<td>حد علوي متقارب</td>
+<td>تُعبَّر عنه بـ <span class="math-inline">$O(g(n))$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Asymptotic Lower Bound</code></strong></td>
+<td>حد سفلي متقارب</td>
+<td>تُعبَّر عنه بـ <span class="math-inline">$\Omega(g(n))$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Asymptotically Tight Bound</code></strong></td>
+<td>حدّ متقارب ضيق (علوي وسفلي معاً)</td>
+<td>تُعبَّر عنه بـ <span class="math-inline">$\Theta(g(n))$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">O-notation</code> / <code dir="ltr">Big-O</code></strong></td>
+<td>رمز <span class="math-inline">$O$</span>: <span class="math-inline">$f$</span> لا تنمو أسرع من <span class="math-inline">$g$</span></td>
+<td>لإعطاء <code dir="ltr">upper bound</code> (قد لا يكون ضيقاً)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Ω-notation</code> / <code dir="ltr">Big-Omega</code></strong></td>
+<td>رمز <span class="math-inline">$\Omega$</span>: <span class="math-inline">$f$</span> لا تنمو أبطأ من <span class="math-inline">$g$</span></td>
+<td>لإعطاء <code dir="ltr">lower bound</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Θ-notation</code> / <code dir="ltr">Big-Theta</code></strong></td>
+<td>رمز <span class="math-inline">$\Theta$</span>: <span class="math-inline">$f$</span> تنمو بنفس رتبة <span class="math-inline">$g$</span></td>
+<td>عندما يمكن إثبات العلوي والسفلي معاً — أدق إجابة للتعقيد</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">o-notation</code> / <code dir="ltr">little-o</code></strong></td>
+<td>رمز <span class="math-inline">$o$</span>: <span class="math-inline">$f$</span> تنمو أبطأ تماماً من <span class="math-inline">$g$</span></td>
+<td>للحد العلوي غير الحاد (<code dir="ltr">strict upper bound</code>)؛ مثل <span class="math-inline">$a&lt;b$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">ω-notation</code> / <code dir="ltr">little-omega</code></strong></td>
+<td>رمز <span class="math-inline">$\omega$</span>: <span class="math-inline">$f$</span> تنمو أسرع تماماً من <span class="math-inline">$g$</span></td>
+<td>للحد السفلي غير الحاد؛ مثل <span class="math-inline">$a&gt;b$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Anonymous Function</code></strong></td>
+<td>دالة مجهولة داخل معادلة</td>
+<td><span class="math-inline">$O(n^2)$</span> على يمين المعادلة تعني دالة ما في مجموعة <span class="math-inline">$O(n^2)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Relational Properties</code></strong></td>
+<td>خصائص العلاقات بين الدوال</td>
+<td><code dir="ltr">Transitivity</code>, <code dir="ltr">Reflexivity</code>, <code dir="ltr">Symmetry</code>, <code dir="ltr">Transpose Symmetry</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Transitivity</code></strong></td>
+<td>التعدي/التعدّي</td>
+<td><span class="math-inline">$f=O(g)$</span> و<span class="math-inline">$g=O(h)\Rightarrow f=O(h)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Reflexivity</code></strong></td>
+<td>الانعكاس</td>
+<td><span class="math-inline">$f(n)=O(f(n))$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Symmetry</code></strong></td>
+<td>التماثل</td>
+<td><span class="math-inline">$f=\Theta(g)\iff g=\Theta(f)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Transpose Symmetry</code></strong></td>
+<td>تماثل النقل</td>
+<td><span class="math-inline">$f=O(g)\iff g=\Omega(f)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">No Trichotomy</code></strong></td>
+<td>غياب قانونية الثلاثية</td>
+<td>ليس بالضرورة <span class="math-inline">$f&lt;g$</span> أو <span class="math-inline">$f=g$</span> أو <span class="math-inline">$f&gt;g$</span>؛ الدوال قد تكون غير قابلة للمقارنة</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Monotonicity</code></strong></td>
+<td>الرتابة</td>
+<td>دالة رتيبة تزيد/تنقص أو بشكل صارم</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Stirling&#x27;s Approximation</code></strong></td>
+<td>تقريب ستيرلينغ لمضروب <span class="math-inline">$n!$</span></td>
+<td>لاشتقاق <span class="math-inline">$\lg(n!)=\Theta(n\lg n)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Logarithm</code> identities</strong></td>
+<td>متطابقات اللوغاريتمات</td>
+<td>لتبسيط المقارنات وتحويل الأساسات</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Exponential</code> identities</strong></td>
+<td>متطابقات الأسس</td>
+<td>لتبسيط <span class="math-inline">$2^{n+1}$</span> و<span class="math-inline">$2^{2n}$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">In-place</code></strong></td>
+<td>خوارزمية لا تحتاج ذاكرة إضافية مساوية لحجم الدخل</td>
+<td><strong><code dir="ltr">Merge Sort</code> ليس <code dir="ltr">in-place</code></strong> لأنه يحتاج مصفوفتين مساعدتين <span class="math-inline">$L,R$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Stable Sort</code></strong></td>
+<td>يحافظ على الترتيب النسبي للعناصر المتساوية</td>
+<td><code dir="ltr">MERGE</code> يحقق ذلك باستخدام الشرط <code dir="ltr">L[i] &lt;= R[j]</code> (يأخذ من اليسار عند التساوي)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Loop Invariant</code></strong></td>
+<td>حلقة ثابتة (لإثبات صحة الحلقات)</td>
+<td>تُستخدم لإثبات صحة <code dir="ltr">MERGE</code> (توضيح إضافي، لم يرد صراحة في السلايدات)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-6">3. الشرح التفصيلي للمفاهيم والخوارزميات</h2>
+<h3 id="sec-7">3.1 <code dir="ltr">Merge Sort</code> — الفكرة الجوهرية</h3>
+<p><strong>الفكرة:</strong> إذا كان لدينا مصفوفتان <strong>مرتبتان بالفعل</strong> <span class="math-inline">$L$</span> و<span class="math-inline">$R$</span>، فيمكن دمجهما في مصفوفة واحدة مرتبة بزمن خطي <span class="math-inline">$\Theta(n)$</span> عن طريق مقارنة رأس كل قائمة في كل خطوة ونسخ الأصغر.</p>
+<p><code dir="ltr">Merge Sort</code> يستخدم هذه الحقيقة كالتالي:</p>
+<ol>
+<li><strong><code dir="ltr">Divide</code></strong>: إذا كان حجم المصفوفة <span class="math-inline">$&gt;1$</span>، اقسمها من المنتصف إلى جزأين متقاربين في الحجم.</li>
+<li><strong><code dir="ltr">Conquer</code></strong>: رتّب كل جزء <strong>بنفس الخوارزمية recursively</strong> حتى نصل لحجم 1 (مصفوفة من عنصر واحد مرتبة تلقائياً).</li>
+<li><strong><code dir="ltr">Combine</code></strong>: ادمج الجزأين المرتبين باستخدام <code dir="ltr">MERGE</code>.</li>
+</ol>
+<p><strong>لماذا ينتهي؟</strong> لأن حجم المسألة يتقلص من <span class="math-inline">$n$</span> إلى <span class="math-inline">$n/2$</span> كل مرة، وعدد مستويات التقسيم <span class="math-inline">$\lg n + 1$</span> (بافتراض <span class="math-inline">$n$</span> قوة للعدد 2)، وعند <span class="math-inline">$n=1$</span> تتوقف (<code dir="ltr">p &lt; r</code> تصبح خاطئة).</p>
+<p><strong>لماذا هو سريع؟</strong> لأن التقسيم متوازن <strong>بغض النظر عن قيم البيانات</strong>، فتكون الشجرة متجانسة: كل مستوى يكلف <span class="math-inline">$\Theta(n)$</span>، وعدد المستويات <span class="math-inline">$\Theta(\lg n)$</span>، فالناتج <span class="math-inline">$\Theta(n\lg n)$</span> في <strong>جميع</strong> الحالات.</p>
+<hr />
+<h3 id="sec-8">3.2 <code dir="ltr">MergeSort</code> — الـ <code dir="ltr">Pseudocode</code> سطراً بسطر</h3>
+<p><pre class="code-block" dir="ltr"><code>MergeSort(A, p, r)
+1  if p &lt; r
+2      then q ← ⌊(p + r)/2⌋
+3      MergeSort(A, p, q)
+4      MergeSort(A, q + 1, r)
+5      MERGE(A, p, q, r)</code></pre></p>
+<table>
+<thead>
+<tr>
+<th>السطر</th>
+<th>ماذا يفعل؟</th>
+<th>لماذا كُتب بهذه الصياغة والحدود تحديداً؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>شرط التوقف: هل الجزء يحتوي أكثر من عنصر؟</td>
+<td>إذا <span class="math-inline">$p \ge r$</span> فالحجم <span class="math-inline">$r-p+1 \le 1$</span>، أي عنصر واحد أو صفر، وهو مرتب أصلاً؛ لذا لا نفعل شيئاً (<code dir="ltr">base case</code>).</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>حساب منتصف الجزء: <span class="math-inline">$q=\lfloor(p+r)/2\rfloor$</span></td>
+<td>الأرضية <span class="math-inline">$\lfloor\cdot\rfloor$</span> تضمن أن <span class="math-inline">$q$</span> عدد صحيح داخل <span class="math-inline">$[p,r]$</span>. الفهرسة <code dir="ltr">1-based</code> لذا الموضع نفسه يدخل في النصف الأيسر.</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>ترتيب النصف الأيسر <span class="math-inline">$A[p..q]$</span></td>
+<td>النداء التكراري الأول؛ حجمه <span class="math-inline">$q-p+1 = \lceil n/2\rceil$</span>.</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>ترتيب النصف الأيمن <span class="math-inline">$A[q+1..r]$</span></td>
+<td>النداء التكراري الثاني؛ حجمه <span class="math-inline">$r-q = \lfloor n/2\rfloor$</span>. البداية من <span class="math-inline">$q+1$</span> وليس <span class="math-inline">$q$</span> حتى لا يتكرر العنصر <span class="math-inline">$A[q]$</span> ولا يُفقد أي عنصر.</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>دمج النصفين المرتبين <span class="math-inline">$A[p..q]$</span> و<span class="math-inline">$A[q+1..r]$</span></td>
+<td>يكتب النتيجة المرتبة في <span class="math-inline">$A[p..r]$</span>؛ هذه هي خطوة <code dir="ltr">Combine</code> وزمنها <span class="math-inline">$\Theta(n)$</span>.</td>
+</tr>
+</tbody>
+</table>
+<h4>الأسئلة الأربعة الإلزامية (MergeSort)</h4>
+<p><strong>إزاي أحل؟ (How)</strong></p>
+<ol>
+<li>تحقق <span class="math-inline">$p&lt;r$</span> (إن لم يتحقق توقف).</li>
+<li>احسب <span class="math-inline">$q=\lfloor(p+r)/2\rfloor$</span>.</li>
+<li>نادِ <code dir="ltr">MergeSort(A,p,q)</code>.</li>
+<li>نادِ <code dir="ltr">MergeSort(A,q+1,r)</code>.</li>
+<li>نادِ <code dir="ltr">MERGE(A,p,q,r)</code>.</li>
+<li>عد.</li>
+</ol>
+<p><strong>ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>وجود دالة <code dir="ltr">MERGE</code> خطية + رغبة في تقليل الزمن من <span class="math-inline">$\Theta(n^2)$</span> إلى <span class="math-inline">$\Theta(n\lg n)$</span> = إشارة <code dir="ltr">Divide and Conquer</code>.</li>
+<li>السؤال يقول &quot;sort an array using divide and conquer&quot; أو &quot;trace MergeSort&quot; أو &quot;derive recurrence for MergeSort&quot; → هذه الخوارزمية حتماً.</li>
+</ul>
+<p><strong>ليه كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>الشرط <code dir="ltr">p &lt; r</code> وليس <code dir="ltr">p &lt;= r</code>: لأن عنصراً واحداً (<code dir="ltr">p == r</code>) مرتب بالفعل؛ لو استخدمنا <code dir="ltr">p &lt;= r</code> سنستدعي <code dir="ltr">MERGE</code> على جزء قد يكون فارغاً/بلا معنى.</li>
+<li><code dir="ltr">q = floor((p+r)/2)</code> لضمان أن النصفين متقاربان بالحجم ومتداخلان تماماً <code dir="ltr">[p..q]</code> و<code dir="ltr">[q+1..r]</code>.</li>
+<li>استدعاء <code dir="ltr">MergeSort(A,p,q)</code> <strong>قبل</strong> <code dir="ltr">MergeSort(A,q+1,r)</code> ثم <code dir="ltr">MERGE</code>: الترتيب ضروري لأن <code dir="ltr">MERGE</code> يفترض أن النصفين مرتبان مسبقاً.</li>
+<li><code dir="ltr">MERGE(A,p,q,r)</code> يأخذ <span class="math-inline">$q$</span> ليعرف أن النصف الأول ينتهي عند <span class="math-inline">$q$</span> والثاني يبدأ من <span class="math-inline">$q+1$</span>.</li>
+</ul>
+<p><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing/Formulation)</strong></p>
+<ul>
+<li>في الامتحان تُكتب بنفس ترقيم السلايد (1..5) مع <code dir="ltr">q ← ⌊(p+r)/2⌋</code>.</li>
+<li>تُكتب <code dir="ltr">q + 1</code> صريحةً؛ كتابة <code dir="ltr">q</code> فقط تُفقد عنصراً وتُنقص الدرجة.</li>
+<li>عند طلب الـ <code dir="ltr">Recurrence</code> نكتب:
+<span class="math-display">$$T(n)=\begin{cases}\Theta(1) &amp; n\le 1\\ 2T(n/2)+\Theta(n) &amp; n&gt;1\end{cases}$$</span>
+مع التنبيه للافتراض &quot;for simplicity, assume <span class="math-inline">$n$</span> is a power of 2&quot;.</li>
+<li>لا تستخدم <span class="math-inline">$O$</span> بدل <span class="math-inline">$\Theta$</span> في الحالة القاعدية إن كان المطلوب <code dir="ltr">tight</code>؛ السلايد كتبت <span class="math-inline">$\Theta(1)$</span> و<span class="math-inline">$O(n)$</span> ثم حلتها كـ <span class="math-inline">$\Theta(n\lg n)$</span>.</li>
+</ul>
+<hr />
+<h3 id="sec-9">3.3 <code dir="ltr">MERGE</code> — الـ <code dir="ltr">Pseudocode</code> سطراً بسطر</h3>
+<p><pre class="code-block" dir="ltr"><code>MERGE(A, p, q, r)
+ 1  n₁ = q - p + 1
+ 2  n₂ = r - q
+ 3  let L[1 .. n₁ + 1] and R[1 .. n₂ + 1] be new arrays
+ 4  for i = 1 to n₁
+ 5      L[i] = A[p + i - 1]
+ 6  for j = 1 to n₂
+ 7      R[j] = A[q + j]
+ 8  L[n₁ + 1] = ∞
+ 9  R[n₂ + 1] = ∞
+10  i = 1
+11  j = 1
+12  for k = p to r
+13      if L[i] ≤ R[j]
+14          A[k] = L[i]
+15          i = i + 1
+16      else A[k] = R[j]
+17          j = j + 1</code></pre></p>
+<h4>شرح السطور مع <code dir="ltr">Boundary Conditions</code></h4>
+<table>
+<thead>
+<tr>
+<th>السطر</th>
+<th>الشرح</th>
+<th>لماذا؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td><span class="math-inline">$n_1=q-p+1$</span>: عدد عناصر النصف الأيسر <code dir="ltr">A[p..q]</code></td>
+<td>عدد العناصر بين <span class="math-inline">$p$</span> و<span class="math-inline">$q$</span> شاملاً الطرفين = <span class="math-inline">$q-p+1$</span>. <strong>خطأ في سلايد 3 مكتوب <code dir="ltr">n1=q-p-1</code> والصحيح هو <code dir="ltr">+1</code>.</strong></td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><span class="math-inline">$n_2=r-q$</span>: عدد عناصر النصف الأيمن <code dir="ltr">A[q+1..r]</code></td>
+<td>عدد العناصر من <span class="math-inline">$q+1$</span> إلى <span class="math-inline">$r$</span> = <span class="math-inline">$r-(q+1)+1=r-q$</span>.</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>إنشاء مصفوفتين جديدتين <code dir="ltr">L</code> و<code dir="ltr">R</code> بحجم <span class="math-inline">$n_1+1$</span> و<span class="math-inline">$n_2+1$</span></td>
+<td>الزيادة <code dir="ltr">+1</code> مخصصة لعنصر الـ <code dir="ltr">sentinel</code> (<span class="math-inline">$\infty$</span>).</td>
+</tr>
+<tr>
+<td><strong>4–5</strong></td>
+<td>نسخ <span class="math-inline">$A[p..q]$</span> إلى <span class="math-inline">$L[1..n_1]$</span></td>
+<td>العلاقة: <span class="math-inline">$L[i]=A[p+i-1]$</span>؛ عندما <span class="math-inline">$i=1$</span> نأخذ <span class="math-inline">$A[p]$</span>، وعندما <span class="math-inline">$i=n_1$</span> نأخذ <span class="math-inline">$A[p+n_1-1]=A[q]$</span>.</td>
+</tr>
+<tr>
+<td><strong>6–7</strong></td>
+<td>نسخ <span class="math-inline">$A[q+1..r]$</span> إلى <span class="math-inline">$R[1..n_2]$</span></td>
+<td><span class="math-inline">$R[j]=A[q+j]$</span>؛ عند <span class="math-inline">$j=1$</span> نأخذ <span class="math-inline">$A[q+1]$</span>، وعند <span class="math-inline">$j=n_2$</span> نأخذ <span class="math-inline">$A[q+n_2]=A[r]$</span>.</td>
+</tr>
+<tr>
+<td><strong>8–9</strong></td>
+<td>وضع <span class="math-inline">$\infty$</span> في آخر خانة في <span class="math-inline">$L$</span> و<span class="math-inline">$R$</span></td>
+<td><code dir="ltr">Sentinel</code> يضمن أن أي مقارنة مع نهاية مصفوفة لن تختار العنصر المنتهي.</td>
+</tr>
+<tr>
+<td><strong>10–11</strong></td>
+<td>تهيئة المؤشرين <code dir="ltr">i=1</code> و<code dir="ltr">j=1</code></td>
+<td>أول عنصر غير مأخوذ من <span class="math-inline">$L$</span> ومن <span class="math-inline">$R$</span>.</td>
+</tr>
+<tr>
+<td><strong>12</strong></td>
+<td>حلقة كتابة المخرجات على المواضع <span class="math-inline">$k=p,\dots,r$</span> (أي <span class="math-inline">$n_1+n_2$</span> موضعاً)</td>
+<td>يجب أن نملأ كل مواضع <span class="math-inline">$A[p..r]$</span> بالضبط مرة واحدة.</td>
+</tr>
+<tr>
+<td><strong>13</strong></td>
+<td>قارن رأس <span class="math-inline">$L$</span> مع رأس <span class="math-inline">$R$</span>: <code dir="ltr">L[i] ≤ R[j]</code></td>
+<td>نأخذ الأصغر ليحافظ على الترتيب. استخدام <code dir="ltr">≤</code> وليس <code dir="ltr">&lt;</code> ضروري لـ <strong><code dir="ltr">Stability</code></strong>: عند التساوي نأخذ من <span class="math-inline">$L$</span> (الجزء الأيسر) أولاً.</td>
+</tr>
+<tr>
+<td><strong>14–15</strong></td>
+<td>خذ <span class="math-inline">$L[i]$</span> وضعه في <span class="math-inline">$A[k]$</span> ثم حرّك <span class="math-inline">$i$</span></td>
+<td>لا تحرّك <span class="math-inline">$j$</span>؛ العنصر المأخوذ من <span class="math-inline">$L$</span> فقط.</td>
+</tr>
+<tr>
+<td><strong>16–17</strong></td>
+<td>وإلا خذ <span class="math-inline">$R[j]$</span> وضعه في <span class="math-inline">$A[k]$</span> ثم حرّك <span class="math-inline">$j$</span></td>
+<td>إذا كان <span class="math-inline">$L[i]&gt;R[j]$</span> فنأخذ من <span class="math-inline">$R$</span>.</td>
+</tr>
+</tbody>
+</table>
+<h4>الأسئلة الأربعة الإلزامية (MERGE)</h4>
+<p><strong>إزاي أحل؟ (How)</strong></p>
+<ol>
+<li>احسب <span class="math-inline">$n_1=q-p+1$</span> و<span class="math-inline">$n_2=r-q$</span>.</li>
+<li>أنشئ <span class="math-inline">$L[1..n_1+1]$</span> و<span class="math-inline">$R[1..n_2+1]$</span>.</li>
+<li>انسخ <span class="math-inline">$A[p..q]$</span> إلى <span class="math-inline">$L$</span>، و<span class="math-inline">$A[q+1..r]$</span> إلى <span class="math-inline">$R$</span>.</li>
+<li>ضع <span class="math-inline">$\infty$</span> في <span class="math-inline">$L[n_1+1]$</span> و<span class="math-inline">$R[n_2+1]$</span>.</li>
+<li><code dir="ltr">i=1</code>, <code dir="ltr">j=1</code>.</li>
+<li>لكل <span class="math-inline">$k=p,\dots,r$</span>: إن كان <span class="math-inline">$L[i]\le R[j]$</span> فاكتب <span class="math-inline">$L[i]$</span> في <span class="math-inline">$A[k]$</span> وزد <span class="math-inline">$i$</span>، وإلا اكتب <span class="math-inline">$R[j]$</span> وزد <span class="math-inline">$j$</span>.</li>
+</ol>
+<p><strong>ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>السؤال يعطيك <strong>مصفوفتين مرتبتين</strong> ويطلب دمجهما في مصفوفة واحدة مرتبة → <code dir="ltr">MERGE</code> بمسح خطي (two-pointer merge).</li>
+<li>لو أعطاك مصفوفة واحدة غير مرتبة وطلب الفرز → <code dir="ltr">MergeSort</code> كاملة (تقسيم ثم <code dir="ltr">MERGE</code>).</li>
+</ul>
+<p><strong>ليه كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li><code dir="ltr">+1</code> في <code dir="ltr">n1</code> و<code dir="ltr">n2</code>: حدّان شاملان؛ خطأ <code dir="ltr">+1</code> يجعل النسخ يخرج عن الحدود أو يفقد آخر عنصر.</li>
+<li><code dir="ltr">A[p+i-1]</code> وليس <code dir="ltr">A[p+i]</code>: لأن <span class="math-inline">$i$</span> يبدأ من 1 بينما <span class="math-inline">$p$</span> فهرس في <span class="math-inline">$A$</span>؛ عند <span class="math-inline">$i=1$</span> نريد <span class="math-inline">$A[p]$</span>.</li>
+<li><code dir="ltr">A[q+j]</code> وليس <code dir="ltr">A[q+j-1]</code>: لأن أول عنصر في النصف الثاني هو <span class="math-inline">$A[q+1]$</span>، وعند <span class="math-inline">$j=1$</span> نريد <span class="math-inline">$q+1$</span>.</li>
+<li>وضع <span class="math-inline">$\infty$</span>: يجعل الحلقة <code dir="ltr">for k</code> تنتهي دون فحص <code dir="ltr">i ≤ n1</code> و<code dir="ltr">j ≤ n2</code>؛ عندما تُستنفد إحدى المصفوفتين يصبح رأسها <span class="math-inline">$\infty$</span> فتُختار الأخرى تلقائياً. <strong>لا يعمل <span class="math-inline">$\infty$</span> إذا كانت العناصر قد تكون <span class="math-inline">$\infty$</span> نفسها؛ الحل البديل فحص الحدود.</strong></li>
+<li>الحلقة <code dir="ltr">for k=p to r</code> بعدد <span class="math-inline">$r-p+1=n_1+n_2$</span> تكراراً: كل تكرار يكتب عنصراً واحداً.</li>
+<li><code dir="ltr">≤</code> للتساوي: يحافظ على <code dir="ltr">Stability</code> (العناصر المتساوية تحتفظ بترتيبها الأصلي).</li>
+</ul>
+<p><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing/Formulation)</strong></p>
+<ul>
+<li>في الامتحان اكتب أسماء المتغيرات كما هي <code dir="ltr">n₁,n₂,L,R,i,j,k</code>.</li>
+<li>اكتب <code dir="ltr">L[1..n1+1]</code> و<code dir="ltr">R[1..n2+1]</code> وليس <code dir="ltr">R[1..n1+1]</code>؛ <strong>سلايد 5 فيها خطأ مطبعي كتبت <code dir="ltr">R[1,...,n1+1]</code> والصحيح <code dir="ltr">n2+1</code>.</strong></li>
+<li>اكتب الشرط <code dir="ltr">L[i] ≤ R[j]</code>؛ كتابة <code dir="ltr">&lt;</code> تُفقد الـ Stability وقد تُحاسب عليها.</li>
+</ul>
+<hr />
+<h3 id="sec-10">3.4 تحليل <code dir="ltr">MERGE</code> — Lines (1–9) و Lines (10–17)</h3>
+<h4>Lines (1–9): مرحلة النسخ والتهيئة</h4>
+<table>
+<thead>
+<tr>
+<th>السطر</th>
+<th>العملية</th>
+<th>عدد المرات (Cost)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">$n_1 \leftarrow q-p+1$</span></td>
+<td><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">$n_2 \leftarrow r-q$</span></td>
+<td><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>إنشاء <span class="math-inline">$L[1..n_1+1]$</span></td>
+<td><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>إنشاء <span class="math-inline">$R[1..n_2+1]$</span></td>
+<td><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code dir="ltr">for i ← 1 to n1</code></td>
+<td><span class="math-inline">$n_1+1$</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td><span class="math-inline">$L[i]\leftarrow A[p+i-1]$</span></td>
+<td><span class="math-inline">$n_1$</span></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code dir="ltr">for j ← 1 to n2</code></td>
+<td><span class="math-inline">$n_2+1$</span></td>
+</tr>
+<tr>
+<td>8</td>
+<td><span class="math-inline">$R[j]\leftarrow A[q+j]$</span></td>
+<td><span class="math-inline">$n_2$</span></td>
+</tr>
+<tr>
+<td>9</td>
+<td><span class="math-inline">$L[n_1+1]\leftarrow \infty$</span></td>
+<td><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td>10</td>
+<td><span class="math-inline">$R[n_2+1]\leftarrow \infty$</span></td>
+<td><span class="math-inline">$1$</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>لماذا عدد مرات <code dir="ltr">for</code> هو <span class="math-inline">$n_1+1$</span> وليس <span class="math-inline">$n_1$</span>؟</strong>
+لأن اختبار الشرط يُنفَّذ مرة إضافية أخيرة عندما يفشل (بعد آخر تكرار). مثلاً <code dir="ltr">for i ← 1 to 3</code> ينفّذ الجسم 3 مرات لكن يفحص الشرط 4 مرات. هذه التفاصيل لا تغيّر النتيجة التقاربية لكنها المطلوب في جدول التحليل.</p>
+<p><strong>المجموع:</strong>
+<span class="math-display">$$T_{\text{lines 1–9}} = 4 + (n_1+1) + n_1 + (n_2+1) + n_2 + 1 + 1 = 2n_1+2n_2+8.$$</span>
+وبما أن <span class="math-inline">$n_1+n_2 = (q-p+1)+(r-q) = r-p+1 = n$</span> (حجم الجزء المدموج)، فإن:
+<span class="math-display">$$T_{\text{lines 1–9}} = 2n+8 = \Theta(n).$$</span></p>
+<h4>Lines (10–17): مرحلة الدمج الفعلية</h4>
+<table>
+<thead>
+<tr>
+<th>السطر</th>
+<th>العملية</th>
+<th>عدد المرات (Cost)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10–11</td>
+<td><span class="math-inline">$i\leftarrow 1,\; j\leftarrow 1$</span></td>
+<td><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code dir="ltr">for k ← p to r</code></td>
+<td><span class="math-inline">$n_1+n_2+1$</span></td>
+</tr>
+<tr>
+<td>13</td>
+<td><code dir="ltr">if L[i] ≤ R[j]</code></td>
+<td><span class="math-inline">$n_1+n_2$</span> (على الأكثر)</td>
+</tr>
+<tr>
+<td>14</td>
+<td><span class="math-inline">$A[k]\leftarrow L[i]$</span></td>
+<td><span class="math-inline">$n_1+n_2$</span> (على الأكثر)</td>
+</tr>
+<tr>
+<td>15</td>
+<td><span class="math-inline">$i\leftarrow i+1$</span></td>
+<td><span class="math-inline">$n_1+n_2$</span> (على الأكثر)</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code dir="ltr">else</code> <span class="math-inline">$A[k]\leftarrow R[j]$</span></td>
+<td><span class="math-inline">$n_1+n_2$</span> (على الأكثر)</td>
+</tr>
+<tr>
+<td>17</td>
+<td><span class="math-inline">$j\leftarrow j+1$</span></td>
+<td><span class="math-inline">$n_1+n_2$</span> (على الأكثر)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>لماذا كل سطر داخل الحلقة يُكتب <span class="math-inline">$n_1+n_2$</span>؟</strong>
+لأن حلقة <code dir="ltr">for k</code> تتكرر <span class="math-inline">$n_1+n_2$</span> مرة (مرة لكل عنصر ناتج). في كل تكرار يُنفَّذ <strong>أحد</strong> الفرعين (<code dir="ltr">if</code> أو <code dir="ltr">else</code>)، لكن لأغراض حدّ <code dir="ltr">Worst-case</code> / <code dir="ltr">upper bound</code> نحسب كل سطر من أسطر الجسم كأنه يُنفَّذ في كل تكرار. هكذا نحصل على مجاميع بسيطة صالحة لحدّ عليا.</p>
+<p><strong>المجموع (حدّ علوي):</strong>
+<span class="math-display">$$T_{\text{lines 10–17}} \le 1 + (n_1+n_2+1) + 5(n_1+n_2) = 6n+2 = O(n).$$</span></p>
+<h4>مجموع <code dir="ltr">MERGE</code> كله</h4>
+<p><span class="math-display">$$T_{\text{MERGE}}(n) = (2n+8) + (6n+2) = 8n+10 = \Theta(n) = O(n).$$</span></p>
+<blockquote>
+<p><strong>ملاحظة السلايد:</strong> السلايد 6 كتبت في الصندوق <code dir="ltr">T(n) = O(n)</code>. ويمكن تقوية الحد إلى <span class="math-inline">$\Theta(n)$</span> لأن كل عنصر يُنسخ مرة ويُدمج مرة، والزمن خطي بالضبط. في الامتحان إذا طُلب <code dir="ltr">upper bound</code> اكتب <span class="math-inline">$O(n)$</span>، وإذا طُلب <code dir="ltr">tight bound</code> اكتب <span class="math-inline">$\Theta(n)$</span>.</p>
+</blockquote>
+<h4>الأسئلة الأربعة الإلزامية (تحليل MERGE)</h4>
+<p><strong>إزاي أحل؟ (How)</strong></p>
+<ol>
+<li>اكتب جدولاً بعمودين: السطر + عدد التنفيذ.</li>
+<li>احسب هوامش الحلقات: <code dir="ltr">1 to n1</code> <span class="math-inline">$\Rightarrow n_1+1$</span> للاختبار و<span class="math-inline">$n_1$</span> للجسم.</li>
+<li>اجمع كل الحدود.</li>
+<li>عوّض <span class="math-inline">$n_1+n_2=n$</span>.</li>
+<li>اسقط الثوابت والحدود الدنيا لتحصل على <span class="math-inline">$\Theta(n)$</span>.</li>
+</ol>
+<p><strong>ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>كلمة &quot;Analyze MERGE&quot; أو &quot;count operations line by line&quot; تعني: جدول تكلفة لكل سطر ثم جمع (طريقة <code dir="ltr">CLRS</code>/<code dir="ltr">RAM model</code>).</li>
+</ul>
+<p><strong>ليه كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>لا تنسَ <span class="math-inline">$+1$</span> في رؤوس الحلقات (<code dir="ltr">for</code>) لأن السلايدات تحسبها؛ إغفالها لا يغيّر <span class="math-inline">$\Theta$</span> لكن قد يُفقد درجة &quot;show the count&quot;.</li>
+<li>لا تنسَ خطي <code dir="ltr">L[n1+1]←∞</code> و<code dir="ltr">R[n2+1]←∞</code> (تكلفة 1 لكل منهما).</li>
+<li>في أسطر <code dir="ltr">if/else</code> خذ الحد الأقصى <span class="math-inline">$n_1+n_2$</span> لكل سطر لأن التحليل لحالة <code dir="ltr">upper bound</code>.</li>
+</ul>
+<p><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing/Formulation)</strong></p>
+<ul>
+<li>اكتب النتيجة النهائية بصندوق: <span class="math-inline">$T(n)=O(n)$</span> (كما في السلايد) أو <span class="math-inline">$\Theta(n)$</span>.</li>
+<li>اذكر أن <span class="math-inline">$n=n_1+n_2$</span> (لأنها مفتاح التبسيط).</li>
+<li>إذا طُلب <code dir="ltr">Worst-Case</code> فكتابة &quot;at most <span class="math-inline">$n_1+n_2$</span>&quot; هي الصياغة الدقيقة.</li>
+</ul>
+<hr />
+<h3 id="sec-11">3.5 تحليل <code dir="ltr">MergeSort</code> — اشتقاق الـ <code dir="ltr">Recurrence</code></h3>
+<h4>من Pseudocode <code dir="ltr">MergeSort</code> (سلايد 7)</h4>
+<table>
+<thead>
+<tr>
+<th>السطر</th>
+<th>العملية</th>
+<th>التكلفة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code dir="ltr">if (p &lt; r)</code></td>
+<td><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">$q=\lfloor(p+r)/2\rfloor$</span></td>
+<td><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code dir="ltr">MergeSort(A,p,q)</code></td>
+<td><span class="math-inline">$T(n/2)$</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code dir="ltr">MergeSort(A,q+1,r)</code></td>
+<td><span class="math-inline">$T(n/2)$</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code dir="ltr">MERGE(A,p,q,r)</code></td>
+<td><span class="math-inline">$O(n)$</span></td>
+</tr>
+</tbody>
+</table>
+<p>إذن:
+<span class="math-display">$$T(n)=\begin{cases}
+\theta(1), &amp; n\le 1,\\[4pt]
+\theta(1)+T\!\left(\dfrac{n}{2}\right)+T\!\left(\dfrac{n}{2}\right)+O(n), &amp; \text{otherwise}.
+\end{cases}$$</span></p>
+<p>نبسّط:</p>
+<ul>
+<li><span class="math-inline">$\theta(1)+O(n)=O(n)$</span> (الحد الخطي يبتلع الثابت).</li>
+<li><span class="math-inline">$T(n/2)+T(n/2)=2T(n/2)$</span>.</li>
+</ul>
+<p>فنحصل على:
+<span class="math-display">$$T(n)=\begin{cases}
+\theta(1), &amp; n\le 1,\\[4pt]
+2T\!\left(\dfrac{n}{2}\right)+O(n), &amp; \text{otherwise}.
+\end{cases}$$</span></p>
+<h4>صياغة السلايد 24 (بافتراض <span class="math-inline">$n$</span> قوة للعدد 2)</h4>
+<blockquote>
+<p>&quot;For simplicity, assume that <span class="math-inline">$n$</span> is a power of <span class="math-inline">$2$</span>.&quot;</p>
+</blockquote>
+<p><span class="math-display">$$T(n)=\begin{cases}
+\theta(1), &amp; n=1,\\[4pt]
+2T(n/2)+\theta(n), &amp; \text{otherwise}.
+\end{cases}$$</span></p>
+<ul>
+<li><strong><code dir="ltr">Base Case</code></strong>: <span class="math-inline">$n=1$</span> (عنصر واحد مرتب أصلاً).</li>
+<li><strong><code dir="ltr">Divide</code></strong>: إيجاد المنتصف وحسابه <span class="math-inline">$D(n)=\Theta(1)$</span>. <em>(السلايد 24 كتبت <code dir="ltr">D(n) = (1)</code> بلا رمز <span class="math-inline">$\Theta$</span> — خطأ مطبعي، الصحيح <span class="math-inline">$\Theta(1)$</span>.)</em></li>
+<li><strong><code dir="ltr">Conquer</code></strong>: مسألتان فرعيتان حجم كل منهما <span class="math-inline">$n/2$</span> <span class="math-inline">$\Rightarrow a=2,\; b=2$</span>.</li>
+<li><strong><code dir="ltr">Combine</code></strong>: <code dir="ltr">MERGE</code> على <span class="math-inline">$n$</span> عنصر يأخذ <span class="math-inline">$\Theta(n)$</span> <span class="math-inline">$\Rightarrow C(n)=\Theta(n)$</span>.</li>
+</ul>
+<h4>الأسئلة الأربعة الإلزامية (Recurrence)</h4>
+<p><strong>إزاي أحل؟ (How)</strong></p>
+<ol>
+<li>حدد الحالة القاعدية (<span class="math-inline">$n \le 1$</span> أو <span class="math-inline">$n=1$</span>) وتكلفتها <span class="math-inline">$\Theta(1)$</span>.</li>
+<li>حدد عدد المسائل الفرعية <span class="math-inline">$a$</span> وحجم كل مسألة <span class="math-inline">$n/b$</span>.</li>
+<li>حدد تكلفة التقسيم <span class="math-inline">$D(n)$</span> والتجميع <span class="math-inline">$C(n)$</span>.</li>
+<li>اكتب <span class="math-inline">$T(n)=aT(n/b)+D(n)+C(n)$</span>.</li>
+<li>بسّط الثوابت والحدود لتصل للشكل القياسي.</li>
+</ol>
+<p><strong>ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>أي خوارزمية <code dir="ltr">Divide and Conquer</code> تُحلّل بمعادلة تعاود على الشكل <span class="math-inline">$T(n)=aT(n/b)+f(n)$</span>.</li>
+<li>إشارة السؤال: &quot;Write the recurrence&quot; أو &quot;derive the running time of MergeSort&quot;.</li>
+</ul>
+<p><strong>ليه كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li><span class="math-inline">$a=2$</span> لأن هناك <strong>نداءين</strong> لـ <code dir="ltr">MergeSort</code>.</li>
+<li><span class="math-inline">$b=2$</span> لأن كل نداء على <strong>نصف</strong> الحجم.</li>
+<li><span class="math-inline">$f(n)=O(n)$</span> لأن <code dir="ltr">MERGE</code> خطي.</li>
+<li>لماذا نفترض <span class="math-inline">$n$</span> قوة للعدد 2؟ لضمان أن <span class="math-inline">$n/2$</span> عدد صحيح في كل المستويات، فتصل الشجرة إلى <span class="math-inline">$n=1$</span> بالتساوي. (للـ <span class="math-inline">$n$</span> العامة تُستخدم الأرضية/السقف ويبقى الحل <span class="math-inline">$\Theta(n\lg n)$</span>.)</li>
+<li>حالة التوقف <span class="math-inline">$n\le 1$</span> وليس <span class="math-inline">$n=0$</span>: عنصر واحد مرتب.</li>
+</ul>
+<p><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing/Formulation)</strong></p>
+<ul>
+<li>الـ <code dir="ltr">Recurrence</code> تُكتب بنظام القوس، مع كتابة شرط كل فرع.</li>
+<li>استخدام <span class="math-inline">$\Theta(1)$</span> في القاعدة و<span class="math-inline">$O(n)$</span> في الدمج شائع في السلايدات؛ لكن عند الحل النهائي يجب أن يكون <span class="math-inline">$\Theta(n\lg n)$</span> وليس <span class="math-inline">$O$</span> فقط.</li>
+<li>لا تكتب <span class="math-inline">$T(n)=2T(n/2)+n$</span> قبل أن تشرح أن <span class="math-inline">$D(n)=\Theta(1)$</span> و<span class="math-inline">$C(n)=\Theta(n)$</span>؛ المصحح يريد الاشتقاق.</li>
+</ul>
+<hr />
+<h3 id="sec-12">3.6 <code dir="ltr">Recursion Relation</code> العامة (سلايد 8)</h3>
+<p><span class="math-display">$$T(n)=\begin{cases}
+c, &amp; \text{if } n\le n_0,\\[4pt]
+a\,T(n/b)+f(n), &amp; \text{if } n&gt;n_0.
+\end{cases}$$</span></p>
+<ul>
+<li><span class="math-inline">$f(n)$</span>: زمن التقسيم والدمج (<code dir="ltr">dividing and combining time</code>).</li>
+<li><span class="math-inline">$c, a, b, n_0$</span>: ثوابت (<code dir="ltr">constants</code>).</li>
+</ul>
+<p><strong>معنى كل رمز:</strong></p>
+<ul>
+<li><span class="math-inline">$n_0$</span>: حدّ الحجم الصغير الذي نتوقف عنده (base threshold).</li>
+<li><span class="math-inline">$c$</span>: تكلفة الحالة القاعدية.</li>
+<li><span class="math-inline">$a$</span>: عدد المسائل الفرعية.</li>
+<li><span class="math-inline">$b$</span>: معامل تقليص الحجم (كل مسألة حجمها <span class="math-inline">$n/b$</span>).</li>
+<li><span class="math-inline">$f(n)$</span>: تكلفة العمل غير التكراري (التقسيم + الدمج).</li>
+</ul>
+<h4>صياغة <code dir="ltr">Analyzing divide-and-conquer algorithms</code> (سلايد 23)</h4>
+<p><span class="math-display">$$T(n)=\begin{cases}
+\Theta(1), &amp; \text{if } n\le c,\\[4pt]
+a\,T(n/b)+D(n)+C(n), &amp; \text{otherwise}.
+\end{cases}$$</span></p>
+<ul>
+<li><span class="math-inline">$T(n)$</span>: زمن التنفيذ على مسألة حجمها <span class="math-inline">$n$</span>.</li>
+<li>إذا <span class="math-inline">$n\le c$</span> لثابت ما: الحل يستغرق <span class="math-inline">$\Theta(1)$</span>.</li>
+<li>نقسّم إلى <span class="math-inline">$a$</span> مسائل فرعية كل منها <span class="math-inline">$1/b$</span> من الحجم الأصلي.</li>
+<li><span class="math-inline">$D(n)$</span>: وقت تقسيم مسألة حجمها <span class="math-inline">$n$</span>.</li>
+<li><span class="math-inline">$C(n)$</span>: وقت دمج الحلول.</li>
+</ul>
+<hr />
+<h3 id="sec-13">3.7 طرق حل الـ <code dir="ltr">Recurrence</code> (سلايد 22)</h3>
+<h4>الطريقة 1: <code dir="ltr">Substitution Method</code></h4>
+<p><strong>الفكرة:</strong> خمّن حدّاً (<code dir="ltr">guess a bound</code>) ثم أثبت صحته بـ <code dir="ltr">Mathematical Induction</code>.</p>
+<p><strong>خطوات الحل:</strong></p>
+<ol>
+<li>خمّن الحد (عادةً من <code dir="ltr">Recursion Tree</code> أو من تجربة).</li>
+<li>اكتب فرضية الإثبات لـ <span class="math-inline">$n$</span> (أو لـ <span class="math-inline">$n/2$</span>).</li>
+<li>استخدم الفرضية للمسائل الفرعية داخل الـ <code dir="ltr">Recurrence</code>.</li>
+<li>بسّط واختر الثوابت المناسبة.</li>
+<li>تحقّق من الحالة القاعدية (<code dir="ltr">Base Case</code>).</li>
+</ol>
+<p><strong>مثال على حل <code dir="ltr">Merge Sort</code> بـ <code dir="ltr">Substitution</code>:</strong>
+نريد إثبات <span class="math-inline">$T(n)=O(n\lg n)$</span> حيث <span class="math-inline">$T(n)=2T(n/2)+cn$</span> و<span class="math-inline">$n$</span> قوة للعدد 2.</p>
+<ul>
+<li><strong>الفرضية <code dir="ltr">Guess</code>:</strong> <span class="math-inline">$T(n)\le d\,n\lg n$</span> لثابت <span class="math-inline">$d&gt;0$</span>.</li>
+<li><strong>خطوة الاستقراء:</strong> افترض صحة الفرضية لـ <span class="math-inline">$n/2$</span>:
+<span class="math-display">$$T(n)\le 2\left[d\,\frac n2\lg\frac n2\right]+cn = d\,n\lg\frac n2+cn.$$</span>
+وبما أن <span class="math-inline">$\lg\frac n2 = \lg n - \lg 2 = \lg n - 1$</span>:
+<span class="math-display">$$T(n)\le d\,n(\lg n-1)+cn = d\,n\lg n - dn + cn = d\,n\lg n - (d-c)n.$$</span>
+إذا اخترنا <span class="math-inline">$d\ge c$</span> فإن <span class="math-inline">$-(d-c)n\le 0$</span>، ومن ثم:
+<span class="math-display">$$T(n)\le d\,n\lg n.$$</span></li>
+<li><strong>الحالة القاعدية:</strong> عند <span class="math-inline">$n=2$</span>: <span class="math-inline">$T(2)=2T(1)+2c = 2c+2c=4c$</span> (باعتبار <span class="math-inline">$T(1)=c$</span>)، ونحتاج <span class="math-inline">$4c\le d\cdot 2\lg 2=2d$</span>، أي <span class="math-inline">$d\ge 2c$</span>. نختار <span class="math-inline">$d=2c$</span> (يحقق أيضاً <span class="math-inline">$d\ge c$</span>).</li>
+<li>إذن <span class="math-inline">$T(n)=O(n\lg n)$</span>. (وبالمثل يمكن إثبات <span class="math-inline">$\Omega$</span> بـ <span class="math-inline">$T(n)\ge d'n\lg n$</span> ثم <span class="math-inline">$\Theta$</span>.)</li>
+</ul>
+<blockquote>
+<p><strong>لماذا نكتب <span class="math-inline">$n$</span> قوة للعدد 2؟</strong> لضمان أن <span class="math-inline">$n/2$</span> صحيح في كل خطوة استقراء، فيكون <span class="math-inline">$\lg(n/2)=\lg n-1$</span> صحيحاً دائماً. لغير القوى يمكن استخدام <span class="math-inline">$\lfloor n/2\rfloor$</span> و<span class="math-inline">$\lceil n/2\rceil$</span> مع نفس النتيجة <span class="math-inline">$\Theta(n\lg n)$</span>.</p>
+</blockquote>
+<h4>الطريقة 2: <code dir="ltr">Recursion-Tree Method</code></h4>
+<p><strong>الفكرة:</strong> استخدم شجرة لتمثيل المعادلة التكرارية، ثم احسب الكلفة في كل مستوى (<code dir="ltr">level</code>)، واجمع.</p>
+<p><strong>خطوات الحل:</strong></p>
+<ol>
+<li>عقدة الجذر كلفتها <span class="math-inline">$f(n)$</span> (هنا <span class="math-inline">$cn$</span>).</li>
+<li>كل عقدة حجمها <span class="math-inline">$n$</span> لها <span class="math-inline">$a$</span> أبناء حجم كل منهم <span class="math-inline">$n/b$</span> (هنا ابنان حجم كل منهما <span class="math-inline">$n/2$</span>).</li>
+<li>عقدة حجم <span class="math-inline">$m$</span> كلفتها <span class="math-inline">$f(m)$</span> (هنا <span class="math-inline">$cm$</span>).</li>
+<li>احسب عدد العقد في المستوى <span class="math-inline">$i$</span> (هنا <span class="math-inline">$2^i$</span>) وكلفة كل عقدة (هنا <span class="math-inline">$c\,n/2^i$</span>).</li>
+<li>اضرب: كلفة المستوى <span class="math-inline">$i$</span> = <span class="math-inline">$2^i \cdot c(n/2^i)=cn$</span>.</li>
+<li>حدد عدد المستويات حتى يصل الحجم إلى 1: <span class="math-inline">$n/2^i=1\Rightarrow i=\lg n$</span>؛ عدد المستويات <span class="math-inline">$h=\lg n+1$</span>.</li>
+<li>اجمع: <span class="math-inline">$\sum_{i=0}^{\lg n} cn = cn(\lg n+1)=cn\lg n+cn$</span>.</li>
+<li>اسقط الحدود الدنيا: <span class="math-inline">$\Theta(n\lg n)$</span>.</li>
+</ol>
+<p><strong>لماذا كلفة كل مستوى <span class="math-inline">$cn$</span>؟</strong>
+لأن عدد العقد يتضاعف (<span class="math-inline">$2^i$</span>) بينما كلفة العقدة تتنصف (<span class="math-inline">$n/2^i$</span>)، فحاصل الضرب ثابت = <span class="math-inline">$cn$</span>. هذه هي &quot;المعجزة&quot; التي تجعل المجموع خطياً في عدد المستويات.</p>
+<p><strong>رسالة السلايد 25/26:</strong></p>
+<ul>
+<li><code dir="ltr">level i</code>: <span class="math-inline">$2^i$</span> عقدة، كل واحدة بكلفة <span class="math-inline">$c(n/2^i)$</span>.</li>
+<li>كلفة المستوى <span class="math-inline">$i$</span>: <span class="math-inline">$2^i c(n/2^i)=cn$</span>.</li>
+<li>المستوى الأخير: شجرة بـ <span class="math-inline">$h$</span> مستوى تحتوي <span class="math-inline">$2^{h-1}=n$</span> عقدة <span class="math-inline">$\Rightarrow h=\lg n+1$</span>.</li>
+<li>التكلفة الكلية: <span class="math-inline">$cn(\lg n+1)=cn\lg n+cn=\Theta(n\lg n)$</span>.</li>
+<li>في الشكل: ارتفاع الشجرة (عدد الأضلاع) = <span class="math-inline">$\lg n$</span>، وعدد المستويات = <span class="math-inline">$\lg n+1$</span>.</li>
+</ul>
+<h4>الطريقة 3: <code dir="ltr">Master Theorem</code></h4>
+<p><strong>الفكرة:</strong> تعطي حدّاً مباشراً لـ <code dir="ltr">Recurrences</code> بالصيغة:
+<span class="math-display">$$T(n)=a\,T(n/b)+f(n),\qquad a\ge 1,\; b&gt;1.$$</span></p>
+<p><strong>الحالات الأساسية (تُقارن <span class="math-inline">$f(n)$</span> بـ <span class="math-inline">$n^{\log_b a}$</span>):</strong></p>
+<table>
+<thead>
+<tr>
+<th>الحالة</th>
+<th>الشرط</th>
+<th>النتيجة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="math-inline">$f(n)=O(n^{\log_b a-\varepsilon})$</span> لبعض <span class="math-inline">$\varepsilon&gt;0$</span></td>
+<td><span class="math-inline">$T(n)=\Theta(n^{\log_b a})$</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td><span class="math-inline">$f(n)=\Theta(n^{\log_b a})$</span></td>
+<td><span class="math-inline">$T(n)=\Theta(n^{\log_b a}\lg n)$</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td><span class="math-inline">$f(n)=\Omega(n^{\log_b a+\varepsilon})$</span> لبعض <span class="math-inline">$\varepsilon&gt;0$</span> <strong>و</strong> شرط الانتظام <span class="math-inline">$a f(n/b)\le c f(n)$</span> لبعض <span class="math-inline">$c&lt;1$</span> ولـ <span class="math-inline">$n$</span> كبيرة</td>
+<td><span class="math-inline">$T(n)=\Theta(f(n))$</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>تطبيقها على <code dir="ltr">Merge Sort</code>:</strong>
+<span class="math-display">$$T(n)=2T(n/2)+\Theta(n).$$</span>
+هنا <span class="math-inline">$a=2$</span>، <span class="math-inline">$b=2$</span>، <span class="math-inline">$f(n)=\Theta(n)$</span>.
+<span class="math-display">$$n^{\log_b a}=n^{\log_2 2}=n^1=n.$$</span>
+بما أن <span class="math-inline">$f(n)=\Theta(n^{\log_b a})$</span>، هذه <strong>الحالة 2</strong>:
+<span class="math-display">$$T(n)=\Theta(n^{\log_b a}\lg n)=\Theta(n\lg n).$$</span></p>
+<blockquote>
+<p><strong>ملاحظة:</strong> السلايد 22 تذكر <code dir="ltr">Master Theorem</code> كإحدى الطرق الثلاث فقط وتكتب صورته <span class="math-inline">$T(n)=aT(n/b)+f(n)$</span>؛ التفصيل الكامل للحالات يأتي عادة في المحاضرة التالية/المرجع <code dir="ltr">CLRS</code>، لكن معرفة الحالة 2 ضرورية هنا.</p>
+</blockquote>
+<h4>الأسئلة الأربعة الإلزامية (طرق حل الـ Recurrence)</h4>
+<p><strong>إزاي أحل؟ (How)</strong></p>
+<ul>
+<li><strong><code dir="ltr">Substitution</code>:</strong> خمّن → استخدم الفرضية → بسّط → اختر الثوابت → تحقق من القاعدة.</li>
+<li><strong><code dir="ltr">Recursion Tree</code>:</strong> ارسم المستويات → احسب كلفة المستوى → عد المستويات → اجمع → استخرج <span class="math-inline">$\Theta$</span>.</li>
+<li><strong><code dir="ltr">Master Theorem</code>:</strong> احسب <span class="math-inline">$n^{\log_b a}$</span> → قارن بـ <span class="math-inline">$f(n)$</span> → حدد الحالة → اكتب النتيجة.</li>
+</ul>
+<p><strong>ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>إذا طُلب &quot;guess and prove by induction&quot; → <code dir="ltr">Substitution</code>.</li>
+<li>إذا طُلب &quot;draw the recursion tree&quot; أو كان الـ Recurrence غير قياسي → <code dir="ltr">Recursion Tree</code>.</li>
+<li>إذا كان الشكل قياسياً <span class="math-inline">$aT(n/b)+f(n)$</span> ومطلوب حل سريع → <code dir="ltr">Master Theorem</code>.</li>
+</ul>
+<p><strong>ليه كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>في <code dir="ltr">Substitution</code> يجب أن يكون الحدس صحيحاً؛ نتحقق من القاعدة لأن الاستقراء لا يبدأ بدونها.</li>
+<li>في <code dir="ltr">Recursion Tree</code> نحتاج الشرط <span class="math-inline">$n/2^i=1$</span> لتحديد آخر مستوى.</li>
+<li>في <code dir="ltr">Master Theorem</code> لا تنسَ شرط الانتظام في الحالة 3.</li>
+</ul>
+<p><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing/Formulation)</strong></p>
+<ul>
+<li>في <code dir="ltr">Substitution</code> اكتب &quot;we guess <span class="math-inline">$T(n)\le d\,n\lg n$</span> for some constant <span class="math-inline">$d&gt;0$</span>&quot; ثم &quot;by induction hypothesis...&quot; — هذه الصياغة الرسمية المطلوبة.</li>
+<li>في <code dir="ltr">Recursion Tree</code> اكتب &quot;cost per level = <span class="math-inline">$cn$</span>&quot; و&quot;number of levels = <span class="math-inline">$\lg n+1$</span>&quot;.</li>
+<li>في <code dir="ltr">Master Theorem</code> اكتب مقارنة صريحة: &quot;<span class="math-inline">$f(n)=\Theta(n^{\log_b a})$</span>, case 2 applies&quot;.</li>
+</ul>
+<hr />
+<h3 id="sec-14">3.8 <code dir="ltr">Merge Sort</code> — تتبع المثال الكامل (سلايدات 9–21)</h3>
+<p><strong>الدخل:</strong> 9 عناصر:
+<span class="math-display">$$[99,\;6,\;86,\;15,\;58,\;35,\;86,\;4,\;0]$$</span>
+بفهرسة 1-based:
+<span class="math-display">$$A[1]=99,\;A[2]=6,\;A[3]=86,\;A[4]=15,\;A[5]=58,\;A[6]=35,\;A[7]=86,\;A[8]=4,\;A[9]=0.$$</span></p>
+<blockquote>
+<p><strong>تنبيه مهم على خطأ السلايد في شكل الشجرة:</strong>
+Pseudocode يستخدم <span class="math-inline">$q=\lfloor(p+r)/2\rfloor$</span>. على <span class="math-inline">$p=1,r=9$</span> نحصل على <span class="math-inline">$q=\lfloor10/2\rfloor=5$</span>، فيكون التقسيم <strong>5 + 4</strong> (يسار <code dir="ltr">[99 6 86 15 58]</code> ويمين <code dir="ltr">[35 86 4 0]</code>).
+لكن <strong>سلايدات المثال (9–21) رسمت التقسيم 4 + 5</strong> (يسار <code dir="ltr">[99 6 86 15]</code> ويمين <code dir="ltr">[58 35 86 4 0]</code>) — أي استخدمت تقسيم <span class="math-inline">$\lfloor n/2\rfloor$</span> يساراً. هذا <strong>اختلاف في شكل الشجرة لا في صحة الفرز النهائي</strong>، لأن التقسيم ما زال متوازناً (فرق عنصر واحد). في الامتحان:</p>
+<ul>
+<li>إن طُلب التتبع <strong>بحسب Pseudocode</strong> فاستخدم 5+4.</li>
+<li>إن طُلب تتبع <strong>مثال السلايد</strong> فاتبع الشجرة المرسومة 4+5.</li>
+<li>الحل النهائي في الحالتين هو نفسه.</li>
+</ul>
+</blockquote>
+<h4>مرحلة <code dir="ltr">Divide</code> (شجرة السلايد)</h4>
+<p><pre class="code-block" dir="ltr"><code>المستوى 0:                 [99  6  86  15  58  35  86  4  0]  (9)
+                           /                              \
+المستوى 1:      [99  6  86  15] (4)          [58  35  86  4  0] (5)
+                  /        \                     /            \
+المستوى 2:    [99  6]   [86  15]          [58  35]        [86  4  0] (3)
+               /  \      /  \               /  \            /    \
+المستوى 3:   [99] [6]  [86] [15]         [58] [35]       [86]   [4  0] (2)
+                                                                  / \
+المستوى 4:                                                      [4]  [0]</code></pre></p>
+<h4>مرحلة <code dir="ltr">Merge</code> — من الأسفل إلى الأعلى</h4>
+<p><strong>الأزواج:</strong> <code dir="ltr">[99]</code>,<code dir="ltr">[6]</code> → <code dir="ltr">[6, 99]</code>، <code dir="ltr">[86]</code>,<code dir="ltr">[15]</code> → <code dir="ltr">[15, 86]</code>، <code dir="ltr">[58]</code>,<code dir="ltr">[35]</code> → <code dir="ltr">[35, 58]</code>، <code dir="ltr">[4]</code>,<code dir="ltr">[0]</code> → <code dir="ltr">[0, 4]</code>.</p>
+<p><strong>دمج <code dir="ltr">[86]</code> مع <code dir="ltr">[0,4]</code>:</strong></p>
+<ul>
+<li><span class="math-inline">$L=[86,\infty]$</span>، <span class="math-inline">$R=[0,4,\infty]$</span>.</li>
+<li><span class="math-inline">$86$</span> vs <span class="math-inline">$0$</span> → خذ <span class="math-inline">$0$</span>.</li>
+<li><span class="math-inline">$86$</span> vs <span class="math-inline">$4$</span> → خذ <span class="math-inline">$4$</span>.</li>
+<li><span class="math-inline">$86$</span> vs <span class="math-inline">$\infty$</span> → خذ <span class="math-inline">$86$</span>.</li>
+<li>الناتج: <code dir="ltr">[0, 4, 86]</code>.</li>
+</ul>
+<p><strong>دمج <code dir="ltr">[6,99]</code> مع <code dir="ltr">[15,86]</code>:</strong></p>
+<ul>
+<li><span class="math-inline">$L=[6,99,\infty]$</span>، <span class="math-inline">$R=[15,86,\infty]$</span>.</li>
+<li><span class="math-inline">$6$</span> vs <span class="math-inline">$15$</span> → <span class="math-inline">$6$</span>، ثم <span class="math-inline">$99$</span> vs <span class="math-inline">$15$</span> → <span class="math-inline">$15$</span>، ثم <span class="math-inline">$99$</span> vs <span class="math-inline">$86$</span> → <span class="math-inline">$86$</span>، ثم <span class="math-inline">$99$</span> vs <span class="math-inline">$\infty$</span> → <span class="math-inline">$99$</span>.</li>
+<li>الناتج: <code dir="ltr">[6, 15, 86, 99]</code>.</li>
+</ul>
+<p><strong>دمج <code dir="ltr">[35,58]</code> مع <code dir="ltr">[0,4,86]</code> (تفصيل كامل):</strong></p>
+<table>
+<thead>
+<tr>
+<th><span class="math-inline">$k$</span></th>
+<th><span class="math-inline">$L[i]$</span></th>
+<th><span class="math-inline">$R[j]$</span></th>
+<th>الشرط <span class="math-inline">$L[i]\le R[j]$</span></th>
+<th>المكتوب في <span class="math-inline">$A[k]$</span></th>
+<th>الحركة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>35</td>
+<td>0</td>
+<td>لا</td>
+<td>0</td>
+<td><span class="math-inline">$j:1\to2$</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td>35</td>
+<td>4</td>
+<td>لا</td>
+<td>4</td>
+<td><span class="math-inline">$j:2\to3$</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>35</td>
+<td>86</td>
+<td>نعم</td>
+<td>35</td>
+<td><span class="math-inline">$i:1\to2$</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>58</td>
+<td>86</td>
+<td>نعم</td>
+<td>58</td>
+<td><span class="math-inline">$i:2\to3$</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td><span class="math-inline">$\infty$</span></td>
+<td>86</td>
+<td>لا</td>
+<td>86</td>
+<td><span class="math-inline">$j:3\to4$</span></td>
+</tr>
+</tbody>
+</table>
+<p>الناتج: <code dir="ltr">[0, 4, 35, 58, 86]</code>.</p>
+<p><strong>الدمج الأخير: <code dir="ltr">[6,15,86,99]</code> مع <code dir="ltr">[0,4,35,58,86]</code>:</strong></p>
+<table>
+<thead>
+<tr>
+<th><span class="math-inline">$k$</span></th>
+<th><span class="math-inline">$L[i]$</span></th>
+<th><span class="math-inline">$R[j]$</span></th>
+<th>الشرط <span class="math-inline">$L[i]\le R[j]$</span></th>
+<th>المكتوب</th>
+<th>الحركة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>6</td>
+<td>0</td>
+<td>لا</td>
+<td>0</td>
+<td><span class="math-inline">$j\to2$</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td>6</td>
+<td>4</td>
+<td>لا</td>
+<td>4</td>
+<td><span class="math-inline">$j\to3$</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>6</td>
+<td>35</td>
+<td>نعم</td>
+<td>6</td>
+<td><span class="math-inline">$i\to2$</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>15</td>
+<td>35</td>
+<td>نعم</td>
+<td>15</td>
+<td><span class="math-inline">$i\to3$</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td>86</td>
+<td>35</td>
+<td>لا</td>
+<td>35</td>
+<td><span class="math-inline">$j\to4$</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td>86</td>
+<td>58</td>
+<td>لا</td>
+<td>58</td>
+<td><span class="math-inline">$j\to5$</span></td>
+</tr>
+<tr>
+<td>7</td>
+<td>86</td>
+<td>86</td>
+<td>نعم (تساوٍ)</td>
+<td>86 (من <span class="math-inline">$L$</span>)</td>
+<td><span class="math-inline">$i\to4$</span></td>
+</tr>
+<tr>
+<td>8</td>
+<td>99</td>
+<td>86</td>
+<td>لا</td>
+<td>86 (من <span class="math-inline">$R$</span>)</td>
+<td><span class="math-inline">$j\to6$</span> (<span class="math-inline">$\infty$</span>)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>99</td>
+<td><span class="math-inline">$\infty$</span></td>
+<td>نعم</td>
+<td>99</td>
+<td><span class="math-inline">$i\to5$</span></td>
+</tr>
+</tbody>
+</table>
+<p>الناتج النهائي: <code dir="ltr">[0, 4, 6, 15, 35, 58, 86, 86, 99]</code> ✓</p>
+<blockquote>
+<p><strong>ملاحظة <code dir="ltr">Stability</code>:</strong> عند الخطوة 7 تساوى الرقمان 86، واخترنا 86 القادم من <span class="math-inline">$L$</span> (الجزء الأيسر من المصفوفة الأصلية) قبل 86 القادم من <span class="math-inline">$R$</span>؛ لذلك بقي الترتيب النسبي للعناصر المتساوية محفوظاً. لو استخدمنا <code dir="ltr">&lt;</code> بدل <code dir="ltr">≤</code> لأخذنا 86 من <span class="math-inline">$R$</span> أولاً وفُقدت الـ Stability.</p>
+</blockquote>
+<h4>مرحلة <code dir="ltr">Combine</code></h4>
+<p>النتيجة النهائية ترتفع إلى الجذر: <code dir="ltr">[0, 4, 6, 15, 35, 58, 86, 86, 99]</code>.</p>
+<h4>الأسئلة الأربعة الإلزامية (Trace)</h4>
+<p><strong>إزاي أحل؟ (How)</strong></p>
+<ol>
+<li>اكتب المصفوفة الأصلية بفهرسها.</li>
+<li>ارسم شجرة التقسيم: في كل عقدة احسب <span class="math-inline">$q=\lfloor(p+r)/2\rfloor$</span> (أو حسب اتفاق السؤال) وقسّم إلى <span class="math-inline">$[p..q]$</span> و<span class="math-inline">$[q+1..r]$</span>.</li>
+<li>استمر حتى أحجام 1.</li>
+<li>اصعد من الأسفل: دمج كل زوج مرتب مع كتابة <code dir="ltr">L</code>, <code dir="ltr">R</code>, والمقارنات.</li>
+<li>دوّن الناتج في كل مستوى.</li>
+<li>تحقق من الطول (عدد العناصر) والترتيب.</li>
+</ol>
+<p><strong>ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>كلمة &quot;Trace&quot;, &quot;Show the steps&quot;, &quot;Apply MergeSort to ...&quot; تعني رسم شجرة التقسيم ثم الدمج.</li>
+<li>إذا كان مصفوفة عادية (غير مرتبة) ونُطلب الفرز → <code dir="ltr">Merge Sort</code> كاملة.</li>
+</ul>
+<p><strong>ليه كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>ترسم المستويات لأن التقسيم يحدث أولاً بالكامل (recursion)، ثم يبدأ الدمج من الأوراق للأعلى.</li>
+<li>عند الدمج تضع <span class="math-inline">$\infty$</span> في آخر <span class="math-inline">$L$</span> و<span class="math-inline">$R$</span> (أو تتوقف يدوياً عند نهاية إحداهما) لأن المقارنة لا تستمر بعد نهاية مصفوفة.</li>
+<li>عند التساوي تختار من اليسار (L) للحفاظ على الاستقرار.</li>
+</ul>
+<p><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing/Formulation)</strong></p>
+<ul>
+<li>اكتب <code dir="ltr">q=floor((p+r)/2)</code> واذكر افتراض أن <span class="math-inline">$n$</span> قوة للعدد 2 عند تحليل التعقيد، أما عند التتبع فقط استخدم القيم الفعلية.</li>
+<li>في جدول الدمج اكتب <code dir="ltr">L</code> و<code dir="ltr">R</code> والمقارنة و<span class="math-inline">$i$</span> و<span class="math-inline">$j$</span>؛ المصحح يبحث عن تتبع المؤشرات لا النتيجة فقط.</li>
+<li>اكتب النتيجة النهائية بترتيب تصاعدي واضح: <code dir="ltr">0 4 6 15 35 58 86 86 99</code>.</li>
+</ul>
+<h3 id="sec-15">3.9 تحليل <code dir="ltr">Divide-and-Conquer</code> العام و<code dir="ltr">Recursion Tree</code> لـ MergeSort</h3>
+<p><strong>ملخص السلايدات 23–26:</strong></p>
+<ol>
+<li>أي خوارزمية <code dir="ltr">Divide and Conquer</code> نصف زمنها بمعادلة:
+<span class="math-display">$$T(n)=\begin{cases}\Theta(1)&amp;n\le c\\ aT(n/b)+D(n)+C(n)&amp;\text{otherwise}\end{cases}$$</span></li>
+<li>لـ <code dir="ltr">Merge Sort</code>: <span class="math-inline">$a=2,b=2,D(n)=\Theta(1),C(n)=\Theta(n)$</span>.</li>
+<li>بافتراض <span class="math-inline">$n$</span> قوة للعدد 2:
+<span class="math-display">$$T(n)=\begin{cases}c&amp;n=1\\ 2T(n/2)+cn&amp;\text{otherwise}\end{cases}$$</span>
+(حيث <span class="math-inline">$c$</span> ثابت يمثل تكلفة الحالة القاعدية وتكلفة العنصر الواحد في التقسيم/الدمج).</li>
+<li>الشجرة (<code dir="ltr">Figure 2.5</code>):
+<ul>
+<li>المستوى 0: عقدة واحدة بكلفة <span class="math-inline">$cn$</span>.</li>
+<li>المستوى 1: عقدتان كل منهما <span class="math-inline">$c(n/2)$</span> → المجموع <span class="math-inline">$cn$</span>.</li>
+<li>المستوى <span class="math-inline">$i$</span>: <span class="math-inline">$2^i$</span> عقدة كل واحدة <span class="math-inline">$c(n/2^i)$</span> → المجموع <span class="math-inline">$2^i c(n/2^i)=cn$</span>.</li>
+<li>عند المستوى الأخير: حجم المسألة <span class="math-inline">$=1$</span>، عدد العقد <span class="math-inline">$=n$</span>، عدد المستويات <span class="math-inline">$h=\lg n+1$</span> (ارتفاع الشجرة <span class="math-inline">$\lg n$</span>).</li>
+<li>المجموع الكلي:
+<span class="math-display">$$\sum_{i=0}^{\lg n} cn = cn(\lg n+1)=cn\lg n+cn=\Theta(n\lg n).$$</span></li>
+</ul>
+</li>
+</ol>
+<h4>لماذا الحالة الأفضل والأسوأ والمتوسطة كلها <span class="math-inline">$\Theta(n\lg n)$</span>؟</h4>
+<table>
+<thead>
+<tr>
+<th>الحالة</th>
+<th>الزمن</th>
+<th>السبب</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Best Case</strong></td>
+<td><span class="math-inline">$\Theta(n\lg n)$</span></td>
+<td>التقسيم يعتمد على الفهارس فقط، لا على القيم؛ الشجرة نفسها دائماً.</td>
+</tr>
+<tr>
+<td><strong>Average Case</strong></td>
+<td><span class="math-inline">$\Theta(n\lg n)$</span></td>
+<td>عدد المقارنات في <code dir="ltr">MERGE</code> يتغير بثابت فقط، والهيكل ثابت.</td>
+</tr>
+<tr>
+<td><strong>Worst Case</strong></td>
+<td><span class="math-inline">$\Theta(n\lg n)$</span></td>
+<td>حتى مع أسوأ توزيع للقيم، <code dir="ltr">MERGE</code> يمسح كل عنصر مرة، والمستويات <span class="math-inline">$\lg n$</span>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>المقارنات:</strong> <code dir="ltr">MERGE</code> يقوم بـ <span class="math-inline">$\le n-1$</span> مقارنة في كل دمج (عدد عناصر الناتج ناقص واحد كحد أقصى عند نهاية إحدى القائمتين). مجموع المقارنات <span class="math-inline">$\Theta(n\lg n)$</span>.
+<strong>المساحة الإضافية:</strong> <span class="math-inline">$L$</span> و<span class="math-inline">$R$</span> بحجم <span class="math-inline">$\Theta(n)$</span> عند كل دمج، وارتفاع المكدس <span class="math-inline">$\Theta(\lg n)$</span>؛ فالمساحة الكلية <span class="math-inline">$\Theta(n)$</span> إضافية، أي <strong>ليس <code dir="ltr">in-place</code></strong>.</p>
+<h4>الأسئلة الأربعة الإلزامية (Recursion Tree)</h4>
+<p><strong>إزاي أحل؟ (How)</strong></p>
+<ol>
+<li>اكتب الـ Recurrence.</li>
+<li>ارسم الجذر بكلفة <span class="math-inline">$f(n)$</span>.</li>
+<li>لكل عقدة: <span class="math-inline">$a$</span> أبناء لكل منهم <span class="math-inline">$n/b$</span>، واكتب كلفة العقدة <span class="math-inline">$f(\text{حجمها})$</span>.</li>
+<li>لكل مستوى: (عدد العقد) × (كلفة العقدة).</li>
+<li>أوجد عدد المستويات من <span class="math-inline">$n/b^i=1$</span>.</li>
+<li>اجمع مستويات الشجرة؛ الحدود الدنيا تتحول إلى <span class="math-inline">$\Theta$</span>.</li>
+</ol>
+<p><strong>ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>السؤال يقول &quot;use a recursion tree&quot; أو تريد حدساً قبل <code dir="ltr">Substitution</code> أو تريد إثبات <span class="math-inline">$\Theta$</span> بسهولة.</li>
+</ul>
+<p><strong>ليه كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>نضرب عدد العقد في كلفة العقدة لأن كلفة المستوى = مجموع كلف العقد.</li>
+<li>نأخذ المستوى الأخير عندما يصبح الحجم 1 لأن الحالة القاعدية تكلفتها <span class="math-inline">$c$</span>.</li>
+<li>في حالة <code dir="ltr">Merge Sort</code> يظل الناتج لكل مستوى <span class="math-inline">$cn$</span>؛ لو كان الـ Recurrence مختلفاً (مثل <span class="math-inline">$T(n)=2T(n/2)+n^2$</span>) لتغيرت الكلفة من مستوى لآخر ويجب الجمع الهندسي.</li>
+</ul>
+<p><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing/Formulation)</strong></p>
+<ul>
+<li>اكتب: &quot;At level <span class="math-inline">$i$</span>, there are <span class="math-inline">$2^i$</span> nodes, each with cost <span class="math-inline">$c(n/2^i)$</span>, so total cost at level <span class="math-inline">$i$</span> is <span class="math-inline">$cn$</span>.&quot;</li>
+<li>اكتب عدد المستويات صراحة: &quot;The tree has <span class="math-inline">$\lg n + 1$</span> levels (height <span class="math-inline">$\lg n$</span>).&quot;</li>
+<li>اختم: &quot;<span class="math-inline">$T(n)=cn\lg n+cn=\Theta(n\lg n)$</span>&quot; — لا تكتفِ بسرد الشجرة.</li>
+</ul>
+<hr />
+<h3 id="sec-16">3.10 <code dir="ltr">Growth of Functions</code> — الفكرة والرموز الخمسة</h3>
+<h4>3.10.1 لماذا نحتاج <code dir="ltr">Asymptotic Notation</code>؟ (سلايد 28)</h4>
+<ul>
+<li>وصف سلوك الدوال <strong>في النهاية (<code dir="ltr">in the limit</code>)</strong> عند <span class="math-inline">$n\to\infty$</span>: دراسة <strong><code dir="ltr">asymptotic efficiency</code></strong>.</li>
+<li>وصف <strong><code dir="ltr">growth</code></strong> للدوال.</li>
+<li>التركيز على المهم بتجريد الثوابت والحدود الدنيا (<code dir="ltr">low-order terms</code> و<code dir="ltr">constant factors</code>).</li>
+<li>تمثيل أزمنة الخوارزميات.</li>
+<li>طريقة لمقارنة &quot;أحجام&quot; الدوال:
+<span class="math-display">$$O\approx \le,\quad \Omega\approx \ge,\quad \Theta\approx =,\quad o\approx &lt;,\quad \omega\approx &gt;.$$</span></li>
+</ul>
+<h4>3.10.2 <code dir="ltr">O-notation</code> (سلايد 29)</h4>
+<p><span class="math-display">$$O(g(n))=\{f(n):\ \exists\, c&gt;0,\ n_0&gt;0 \text{ such that } 0\le f(n)\le c\,g(n)\ \ \forall n\ge n_0\}.$$</span></p>
+<ul>
+<li><span class="math-inline">$g(n)$</span> هو <strong><code dir="ltr">asymptotic upper bound</code></strong> لـ <span class="math-inline">$f(n)$</span>.</li>
+<li>إذا <span class="math-inline">$f(n)\in O(g(n))$</span> نكتب <span class="math-inline">$f(n)=O(g(n))$</span>.</li>
+<li><strong>المعنى:</strong> من <span class="math-inline">$n_0$</span> فصاعداً، منحنى <span class="math-inline">$f(n)$</span> يقع <strong>تحت</strong> أو على <span class="math-inline">$c\,g(n)$</span>.</li>
+<li><strong>لماذا <span class="math-inline">$c$</span> و<span class="math-inline">$n_0$</span>؟</strong> <span class="math-inline">$c$</span> يسمح بإزالة فرق الثوابت، و<span class="math-inline">$n_0$</span> يسمح بتجاهل السلوك عند القيم الصغيرة.</li>
+<li><strong>ملاحظة:</strong> العبارة <span class="math-inline">$0\le$</span> مهمة لأن دوال الزمن غير سالبة عادةً.</li>
+</ul>
+<h4>3.10.3 <code dir="ltr">Ω-notation</code> (سلايد 31)</h4>
+<p><span class="math-display">$$\Omega(g(n))=\{f(n):\ \exists\, c&gt;0,\ n_0&gt;0 \text{ such that } 0\le c\,g(n)\le f(n)\ \ \forall n\ge n_0\}.$$</span></p>
+<ul>
+<li><span class="math-inline">$g(n)$</span> هو <strong><code dir="ltr">asymptotic lower bound</code></strong> لـ <span class="math-inline">$f(n)$</span>.</li>
+<li><strong>المعنى:</strong> من <span class="math-inline">$n_0$</span> فصاعداً، منحنى <span class="math-inline">$f(n)$</span> يقع <strong>فوق</strong> أو على <span class="math-inline">$c\,g(n)$</span>.</li>
+</ul>
+<h4>3.10.4 <code dir="ltr">Θ-notation</code> (سلايد 33)</h4>
+<p><span class="math-display">$$\Theta(g(n))=\{f(n):\ \exists\, c_1,c_2&gt;0,\ n_0&gt;0 \text{ such that } 0\le c_1 g(n)\le f(n)\le c_2 g(n)\ \ \forall n\ge n_0\}.$$</span></p>
+<ul>
+<li><span class="math-inline">$g(n)$</span> هو <strong><code dir="ltr">asymptotically tight bound</code></strong> لـ <span class="math-inline">$f(n)$</span>.</li>
+<li><strong>المعنى:</strong> <span class="math-inline">$f$</span> محصورة بين مضاعفين ثابتين لـ <span class="math-inline">$g$</span> لكل <span class="math-inline">$n$</span> كبيرة.</li>
+<li>نستخدِم <span class="math-inline">$\Theta$</span> عندما نعرف <strong>الحد العلوي والسفلي معاً</strong> فيكون الوصف دقيقاً (وليس مجرد &quot;لا يتجاوز&quot;).</li>
+</ul>
+<h4>3.10.5 مثال <code dir="ltr">O</code> (سلايد 30)</h4>
+<p><span class="math-display">$$2n^2=O(n^3)\quad \text{with } c=1,\ n_0=2.$$</span>
+<strong>التحقق:</strong> للمعادلة <span class="math-inline">$2n^2\le 1\cdot n^3$</span>:</p>
+<ul>
+<li><span class="math-inline">$n=1$</span>: <span class="math-inline">$2\le1$</span> خطأ.</li>
+<li><span class="math-inline">$n=2$</span>: <span class="math-inline">$8\le8$</span> ✓.</li>
+<li><span class="math-inline">$n\ge2$</span>: نقسم على <span class="math-inline">$n^2$</span>: <span class="math-inline">$2\le n$</span> ✓.
+إذن <span class="math-inline">$c=1,n_0=2$</span> يحققان التعريف.</li>
+</ul>
+<p><strong>أمثلة دوال في <span class="math-inline">$O(n^2)$</span>:</strong></p>
+<ul>
+<li><span class="math-inline">$n^2$</span> (تساوٍ)</li>
+<li><span class="math-inline">$n^2+n$</span> (الحد <span class="math-inline">$n$</span> أصغر رتبة)</li>
+<li><span class="math-inline">$n^2+1000n$</span></li>
+<li><span class="math-inline">$1000n^2+1000n$</span> (الثابت 1000 يبتلع)</li>
+<li>وأيضاً: <span class="math-inline">$n$</span>، <span class="math-inline">$n/1000$</span>، <span class="math-inline">$n^{1.99999}$</span>، <span class="math-inline">$n^2/\lg\lg\lg n$</span> (كلها أبطأ من <span class="math-inline">$n^2$</span> أو مساوية لها حتى الثابت).
+<ul>
+<li>للتحقق من <span class="math-inline">$n^2/\lg\lg\lg n$</span>: المقام يصبح <span class="math-inline">$\ge1$</span> لكل <span class="math-inline">$n$</span> كبيرة (عند <span class="math-inline">$n=2^{2^2}=16$</span>: <span class="math-inline">$\lg\lg\lg 16=\lg\lg 4=\lg 2=1$</span>)، إذن الكسر <span class="math-inline">$\le n^2$</span>.</li>
+</ul>
+</li>
+</ul>
+<h4>3.10.6 مثال <code dir="ltr">Ω</code> (سلايد 32)</h4>
+<p><span class="math-display">$$\sqrt n=\Omega(\lg n)\quad \text{with } c=1,\ n_0=16.$$</span>
+<strong>التحقق:</strong></p>
+<ul>
+<li>عند <span class="math-inline">$n=16$</span>: <span class="math-inline">$\sqrt{16}=4$</span> و<span class="math-inline">$\lg16=4$</span>، فالمساواة تتحقق.</li>
+<li>لكل <span class="math-inline">$n\ge16$</span>: <span class="math-inline">$\sqrt n\ge\lg n$</span>؛ لأن <span class="math-inline">$\sqrt n$</span> تنمو أسرع (مشتقة <span class="math-inline">$\sqrt n$</span> هي <span class="math-inline">$\frac{1}{2\sqrt n}$</span> ومشتقة <span class="math-inline">$\lg n$</span> هي <span class="math-inline">$\frac{1}{n\ln2}$</span>، والأولى أكبر من الثانية لكل <span class="math-inline">$n&gt;\left(\frac{2}{\ln2}\right)^2\approx8.3$</span>).
+إذن <span class="math-inline">$c=1,n_0=16$</span> صحيحان.</li>
+</ul>
+<p><strong>أمثلة دوال في <span class="math-inline">$\Omega(n^2)$</span>:</strong></p>
+<ul>
+<li><span class="math-inline">$n^2$</span>، <span class="math-inline">$n^2+n$</span>، <span class="math-inline">$n^2-n$</span>، <span class="math-inline">$1000n^2+1000n$</span>، <span class="math-inline">$1000n^2-1000n$</span> (لاحظ أن <span class="math-inline">$n^2-n$</span> تبقى <span class="math-inline">$\Omega(n^2)$</span> لأن <span class="math-inline">$n^2-n\ge \tfrac12 n^2$</span> لكل <span class="math-inline">$n\ge2$</span>).</li>
+<li>وأيضاً: <span class="math-inline">$n^3$</span>، <span class="math-inline">$n^{2.00001}$</span>، <span class="math-inline">$n^2\lg\lg\lg n$</span>، <span class="math-inline">$2^{2^n}$</span> (أسرع من <span class="math-inline">$n^2$</span>).</li>
+</ul>
+<h4>3.10.7 النظرية: <code dir="ltr">Θ</code> تكافئ <code dir="ltr">O</code> و<code dir="ltr">Ω</code> (سلايد 34)</h4>
+<p><strong>النظرية:</strong>
+<span class="math-display">$$f(n)=\Theta(g(n)) \iff f(n)=O(g(n))\ \text{and}\ f(n)=\Omega(g(n)).$$</span></p>
+<p><strong>إثبات مختصر (اتجاه <span class="math-inline">$\Leftarrow$</span>):</strong>
+إذا <span class="math-inline">$f=O(g)$</span> فـ <span class="math-inline">$\exists c_2,n_2$</span> بحيث <span class="math-inline">$f(n)\le c_2 g(n)$</span> لكل <span class="math-inline">$n\ge n_2$</span>.
+وإذا <span class="math-inline">$f=\Omega(g)$</span> فـ <span class="math-inline">$\exists c_1,n_1$</span> بحيث <span class="math-inline">$c_1 g(n)\le f(n)$</span> لكل <span class="math-inline">$n\ge n_1$</span>.
+نأخذ <span class="math-inline">$n_0=\max(n_1,n_2)$</span> فيجتمع الشرطان لكل <span class="math-inline">$n\ge n_0$</span>:
+<span class="math-display">$$0\le c_1 g(n)\le f(n)\le c_2 g(n),$$</span>
+أي <span class="math-inline">$f=\Theta(g)$</span>.
+الاتجاه العكسي (<span class="math-inline">$\Rightarrow$</span>) واضح مباشرة من تعريف <span class="math-inline">$\Theta$</span> (خذ <span class="math-inline">$c_1,c_2$</span>).</p>
+<p><strong>شرح المثال العربي في السلايد 34:</strong>
+<span class="math-display">$$f(n)=5n^2+3n.$$</span></p>
+<ul>
+<li><strong>الخطوة الأولى (<code dir="ltr">سقف</code> الخوارزمية — <span class="math-inline">$O$</span>):</strong> عندما يكبر حجم البيانات جداً يصبح الجزء <span class="math-inline">$3n$</span> ضعيفاً جداً ولا يؤثر مقارنة بـ <span class="math-inline">$5n^2$</span>، لذا نقول إن نمو الدالة لن يتجاوز أبداً مستوى الدرجة الثانية: <span class="math-inline">$f(n)=O(n^2)$</span>.</li>
+<li><strong>الخطوة الثانية (<code dir="ltr">أرضية</code> الخوارزمية — <span class="math-inline">$\Omega$</span>):</strong> من البديهي أن <span class="math-inline">$5n^2+3n$</span> ستكون قيمتها دائماً أكبر من مجرد <span class="math-inline">$n^2$</span> لوحدها؛ أي أن الخوارزمية مستحيل أن تنفذ عملياتها في وقت أسرع من الدرجة الثانية: <span class="math-inline">$f(n)=\Omega(n^2)$</span>.</li>
+<li><strong>النتيجة بناءً على النظرية:</strong> بما أننا أثبتنا أن سرعة الخوارزمية محصورة بحيث لا يمكن أن تكون أبطأ من <span class="math-inline">$n^2$</span>، ولا يمكن أن تكون أسرع من <span class="math-inline">$n^2$</span>، فإن سرعتها الفعلية والدقيقة هي <span class="math-inline">$n^2$</span>، وتُكتب رياضياً: <span class="math-inline">$f(n)=\Theta(n^2)$</span>.</li>
+</ul>
+<p><strong>التحقق الصريح بالأرقام:</strong></p>
+<ul>
+<li><span class="math-inline">$f(n)=5n^2+3n\le 5n^2+3n^2=8n^2$</span> لكل <span class="math-inline">$n\ge1$</span> → <span class="math-inline">$f=O(n^2)$</span> بـ <span class="math-inline">$c_2=8,n_0=1$</span>.</li>
+<li><span class="math-inline">$f(n)=5n^2+3n\ge 5n^2$</span> لكل <span class="math-inline">$n\ge0$</span> → <span class="math-inline">$f=\Omega(n^2)$</span> بـ <span class="math-inline">$c_1=5,n_0=1$</span>.</li>
+<li>إذن <span class="math-inline">$f=\Theta(n^2)$</span> بـ <span class="math-inline">$c_1=5,c_2=8,n_0=1$</span>.</li>
+</ul>
+<h4>3.10.8 <code dir="ltr">Asymptotic notation in equations</code> (سلايد 35)</h4>
+<p><strong>المعنى على يمين المعادلة (<code dir="ltr">right-hand side</code>):</strong></p>
+<ul>
+<li><span class="math-inline">$O(n^2)$</span> تعني <strong>دالة مجهولة (<code dir="ltr">some anonymous function</code>)</strong> تنتمي إلى المجموعة <span class="math-inline">$O(n^2)$</span>.</li>
+<li>المعادلة:
+<span class="math-display">$$2n^2+3n+1 = 2n^2+\Theta(n)$$</span>
+تعني: <span class="math-inline">$2n^2+3n+1 = 2n^2+f(n)$</span> لبعض <span class="math-inline">$f(n)\in\Theta(n)$</span>؛ وفي حالتنا <span class="math-inline">$f(n)=3n+1$</span> (لأن <span class="math-inline">$3n+1=\Theta(n)$</span>).</li>
+<li><strong>قاعدة التفسير:</strong> عدد الدوال المجهولة = عدد مرات ظهور الرمز التقريري (<code dir="ltr">asymptotic notation</code>) في المعادلة.
+<ul>
+<li><span class="math-inline">$\displaystyle\sum_{i=1}^{n} O(i)$</span>: <strong>مقبول (<code dir="ltr">OK</code>)</strong> — دالة مجهولة واحدة (رغم أن مجموعها هو <span class="math-inline">$\Theta(n^2)$</span>).</li>
+<li><span class="math-inline">$O(1)+O(2)+\cdots+O(n)$</span>: <strong>غير مقبول (<code dir="ltr">not OK</code>)</strong> — فيه <span class="math-inline">$n$</span> ثابتاً مخفياً (<code dir="ltr">n hidden constants</code>)، فلا تفسير نظيف (<code dir="ltr">no clean interpretation</code>).</li>
+</ul>
+</li>
+</ul>
+<p><strong>لماذا الفرق؟</strong> في الحالة الأولى الرمز <span class="math-inline">$O$</span> داخل المجموع يمثل دالة واحدة (دالة في المتغير <span class="math-inline">$i$</span>)، أما في الثانية فكل حد له ثابته المجهول الخاص، ولا يمكن جمعها إلى دالة واحدة بثابت واحد.</p>
+<h4>3.10.9 <code dir="ltr">o-notation</code> (سلايد 36)</h4>
+<p><span class="math-display">$$o(g(n))=\{f(n):\ \forall c&gt;0,\ \exists\, n_0&gt;0 \text{ such that } 0\le f(n)&lt; c\,g(n)\ \ \forall n\ge n_0\}.$$</span></p>
+<ul>
+<li><strong>الفرق الجوهري عن <span class="math-inline">$O$</span>:</strong> في <span class="math-inline">$O$</span> يكفي وجود <strong>ثابت واحد</strong> <span class="math-inline">$c$</span>؛ أما في <span class="math-inline">$o$</span> فيجب أن تنجح المتباينة <strong>لكل ثابت <span class="math-inline">$c&gt;0$</span></strong> مهما صغر (لذلك <span class="math-inline">$o$</span> حد علوي <strong>غير حاد</strong>).</li>
+<li><strong>الصياغة العملية (<code dir="ltr">easier to use</code>):</strong>
+<span class="math-display">$$\lim_{n\to\infty}\frac{f(n)}{g(n)}=0.$$</span></li>
+<li><span class="math-inline">$f(n)$</span> أصغر تماماً من <span class="math-inline">$g(n)$</span> (تنمو أبطأ).</li>
+</ul>
+<p><strong>الأمثلة:</strong></p>
+<ul>
+<li><span class="math-inline">$n^{1.9999}=o(n^2)$</span> لأن <span class="math-inline">$\frac{n^{1.9999}}{n^2}=n^{-0.0001}\to0$</span>.</li>
+<li><span class="math-inline">$n^2/\lg n=o(n^2)$</span> لأن النسبة <span class="math-inline">$=1/\lg n\to0$</span>.</li>
+<li><span class="math-inline">$n^2\ne o(n^2)$</span> (لأن النسبة <span class="math-inline">$=1\not\to0$</span>؛ مثل <span class="math-inline">$2\ne2$</span>).</li>
+<li><span class="math-inline">$n^2/1000\ne o(n^2)$</span> (النسبة <span class="math-inline">$=1/1000\not\to0$</span>؛ الثابت لا يهملك هنا).</li>
+</ul>
+<h4>3.10.10 <code dir="ltr">ω-notation</code> (سلايد 37)</h4>
+<p><span class="math-display">$$\omega(g(n))=\{f(n):\ \forall c&gt;0,\ \exists\, n_0&gt;0 \text{ such that } 0\le c\,g(n)&lt; f(n)\ \ \forall n\ge n_0\}.$$</span></p>
+<ul>
+<li>حد سفلي <strong>غير حاد</strong> (<code dir="ltr">strict lower bound</code>).</li>
+<li><strong>الصياغة العملية:</strong>
+<span class="math-display">$$\lim_{n\to\infty}\frac{f(n)}{g(n)}=\infty.$$</span></li>
+</ul>
+<p><strong>الأمثلة:</strong></p>
+<ul>
+<li><span class="math-inline">$n^{2.0001}=\omega(n^2)$</span>.</li>
+<li><span class="math-inline">$n^2\lg n=\omega(n^2)$</span>.</li>
+<li><span class="math-inline">$n^2\ne\omega(n^2)$</span> (النسبة <span class="math-inline">$=1$</span>).</li>
+</ul>
+<h4>الأسئلة الأربعة الإلزامية (تعريفات <span class="math-inline">$O,\Omega,\Theta,o,\omega$</span>)</h4>
+<p><strong>إزاي أحل؟ (How)</strong></p>
+<ul>
+<li><strong>لإثبات <span class="math-inline">$O$</span>:</strong> جد <span class="math-inline">$c&gt;0$</span> و<span class="math-inline">$n_0$</span> بحيث <span class="math-inline">$0\le f(n)\le c g(n)$</span> لكل <span class="math-inline">$n\ge n_0$</span>.</li>
+<li><strong>لإثبات <span class="math-inline">$\Omega$</span>:</strong> جد <span class="math-inline">$c&gt;0$</span> و<span class="math-inline">$n_0$</span> بحيث <span class="math-inline">$0\le c g(n)\le f(n)$</span> لكل <span class="math-inline">$n\ge n_0$</span>.</li>
+<li><strong>لإثبات <span class="math-inline">$\Theta$</span>:</strong> أثبت <span class="math-inline">$O$</span> و<span class="math-inline">$\Omega$</span> (أو جد <span class="math-inline">$c_1,c_2,n_0$</span> معاً).</li>
+<li><strong>لإثبات <span class="math-inline">$o$</span>:</strong> احسب <span class="math-inline">$\lim f/g$</span>؛ إن كان <span class="math-inline">$0$</span> فهو <span class="math-inline">$o$</span>. أو أثبت لكل <span class="math-inline">$c&gt;0$</span> وجود <span class="math-inline">$n_0$</span>.</li>
+<li><strong>لإثبات <span class="math-inline">$\omega$</span>:</strong> احسب <span class="math-inline">$\lim f/g$</span>؛ إن كان <span class="math-inline">$\infty$</span> فهو <span class="math-inline">$\omega$</span>.</li>
+</ul>
+<p><strong>ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>وجود كلمة &quot;prove&quot;, &quot;show that&quot;, &quot;find constants&quot; → استخدم التعريف المباشر.</li>
+<li>وجود &quot;using limits&quot; أو كسر بين دالتين → استخدم النهايات (لـ <span class="math-inline">$o,\omega$</span> بشكل خاص، ولمقارنة الرتب عموماً).</li>
+<li>كلمة &quot;tight&quot; أو سؤال &quot;what is the complexity&quot; → ابحث عن <span class="math-inline">$\Theta$</span> (أو أثبت <span class="math-inline">$O$</span> و<span class="math-inline">$\Omega$</span>).</li>
+</ul>
+<p><strong>ليه كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>اختيار <span class="math-inline">$c$</span>: نجعل المتباينة صحيحة بعد إسقاط الحدود الدنيا (مثلاً <span class="math-inline">$f\le 8n^2$</span>).</li>
+<li>اختيار <span class="math-inline">$n_0$</span>: أصغر قيمة يصبح بعدها الشرط صحيحاً دائماً؛ في <span class="math-inline">$2n^2=O(n^3)$</span> كان <span class="math-inline">$n_0=2$</span>.</li>
+<li>للـ <span class="math-inline">$o$</span>: يجب أن ينطبق لكل <span class="math-inline">$c$</span> ولذلك نستخدِم النهاية صفر؛ ثابت <span class="math-inline">$1/1000$</span> لا يكفي لإسقاط <span class="math-inline">$n^2/1000$</span>.</li>
+<li>في <span class="math-inline">$\Omega$</span>: يجب أن تكون <span class="math-inline">$f$</span> <strong>فوق</strong> <span class="math-inline">$c g$</span> وليس العكس.</li>
+</ul>
+<p><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing/Formulation)</strong></p>
+<ul>
+<li>اكتب بـ &quot;there exist positive constants <span class="math-inline">$c$</span> and <span class="math-inline">$n_0$</span> such that ... for all <span class="math-inline">$n\ge n_0$</span>&quot; — هذه صياغة التعريف المعتمدة في التصحيح.</li>
+<li>لا تخلط بين <span class="math-inline">$f=O(g)$</span> و<span class="math-inline">$f\in O(g)$</span>: الأولى كتابة رمزية مقبولة، والأصح رياضياً <span class="math-inline">$f\in O(g)$</span> لكن السلايد والكتاب يستعملان التساوي. للامتحان اكتب <span class="math-inline">$f(n)=O(g(n))$</span> كما في المحاضرة، وإذا سألوا عن الدقة قل إن <span class="math-inline">$O(g)$</span> مجموعة دوال و<span class="math-inline">$f$</span> عضو فيها.</li>
+<li>عند كتابة <span class="math-inline">$\Theta$</span> لا تكتفِ بـ <span class="math-inline">$O$</span>؛ لأن <span class="math-inline">$O$</span> قد تكون غير ضيقة (مثلاً <span class="math-inline">$n=O(n^2)$</span> صحيح لكن ليس tight).</li>
+</ul>
+<hr />
+<h3 id="sec-17">3.11 مقارنة الدوال: <code dir="ltr">Relational Properties</code> و<code dir="ltr">No Trichotomy</code></h3>
+<h4>الخصائص العلائقية (سلايد 38)</h4>
+<table>
+<thead>
+<tr>
+<th>الخاصية</th>
+<th>الصياغة</th>
+<th>ملاحظات</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code dir="ltr">Transitivity</code></strong></td>
+<td><span class="math-inline">$f(n)=\Theta(g(n))$</span> و<span class="math-inline">$g(n)=\Theta(h(n))\Rightarrow f(n)=\Theta(h(n))$</span></td>
+<td>تنطبق أيضاً على <span class="math-inline">$O,\Omega,o,\omega$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Reflexivity</code></strong></td>
+<td><span class="math-inline">$f(n)=\Theta(f(n))$</span></td>
+<td>تنطبق أيضاً على <span class="math-inline">$O,\Omega$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Symmetry</code></strong></td>
+<td><span class="math-inline">$f(n)=\Theta(g(n))\iff g(n)=\Theta(f(n))$</span></td>
+<td>للـ <span class="math-inline">$\Theta$</span> فقط</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Transpose Symmetry</code></strong></td>
+<td><span class="math-inline">$f(n)=O(g(n))\iff g(n)=\Omega(f(n))$</span></td>
+<td>وكذلك <span class="math-inline">$f(n)=o(g(n))\iff g(n)=\omega(f(n))$</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>لماذا لا تنطبق <code dir="ltr">Reflexivity</code> على <span class="math-inline">$o,\omega$</span>؟</strong> لأن <span class="math-inline">$f(n)=o(f(n))$</span> يعني <span class="math-inline">$\lim f/f=1\ne0$</span> (خطأ)، وبالمثل <span class="math-inline">$\omega$</span>.</p>
+<h4>التشبيه بالأعداد الحقيقية (سلايد 39)</h4>
+<table>
+<thead>
+<tr>
+<th>التقرير</th>
+<th>مثل</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">$f(n)=O(g(n))$</span></td>
+<td><span class="math-inline">$a\le b$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$f(n)=\Omega(g(n))$</span></td>
+<td><span class="math-inline">$a\ge b$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$f(n)=\Theta(g(n))$</span></td>
+<td><span class="math-inline">$a=b$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$f(n)=o(g(n))$</span></td>
+<td><span class="math-inline">$a&lt;b$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$f(n)=\omega(g(n))$</span></td>
+<td><span class="math-inline">$a&gt;b$</span></td>
+</tr>
+</tbody>
+</table>
+<h4><code dir="ltr">No Trichotomy</code> (سلايد 40)</h4>
+<ul>
+<li><strong><code dir="ltr">asymptotically smaller</code></strong>: <span class="math-inline">$f(n)=o(g(n))$</span>.</li>
+<li><strong><code dir="ltr">asymptotically larger</code></strong>: <span class="math-inline">$f(n)=\omega(g(n))$</span>.</li>
+<li><strong>لا يوجد <code dir="ltr">trichotomy</code>:</strong> خلافاً للأعداد الحقيقية (حيث دائماً <span class="math-inline">$a&lt;b$</span> أو <span class="math-inline">$a=b$</span> أو <span class="math-inline">$a&gt;b$</span>)، قد لا نتمكن من مقارنة دالتين.</li>
+<li><strong>المثال:</strong>
+<span class="math-display">$$f(n)=n^{1+\sin n}\quad \text{و}\quad g(n)=n.$$</span>
+لأن الأس <span class="math-inline">$1+\sin n$</span> يتذبذب بين <span class="math-inline">$0$</span> و<span class="math-inline">$2$</span> (حيث <span class="math-inline">$-1\le\sin n\le1$</span>)، فإن:
+<span class="math-display">$$\frac{f(n)}{g(n)}=n^{\sin n}$$</span>
+يتذبذب بين <span class="math-inline">$n^{-1}$</span> و<span class="math-inline">$n^{1}$</span>. فليس <span class="math-inline">$f=O(n)$</span> (لأن النسبة تنمو بلا حد عند قيم معينة) وليس <span class="math-inline">$f=\Omega(n)$</span> (لأن النسبة تقترب من 0 عند قيم أخرى)، فلا يقع <span class="math-inline">$f$</span> في أي من العلاقات <span class="math-inline">$O,\Omega,\Theta,o,\omega$</span> مع <span class="math-inline">$n$</span>.</li>
+</ul>
+<h4>الأسئلة الأربعة الإلزامية (الخصائص والمقارنة)</h4>
+<p><strong>إزاي أحل؟ (How)</strong></p>
+<ul>
+<li>أثبت الخاصية بتسلسل من التعريفات: اكتب ثوابت كل علاقة ثم اجمعها (للـ <code dir="ltr">Transitivity</code> خذ <span class="math-inline">$n_0=\max$</span>).</li>
+<li>عند سؤال &quot;compare <span class="math-inline">$f$</span> and <span class="math-inline">$g$</span>&quot; احسب <span class="math-inline">$\lim f/g$</span> (أو استخدم خصائص اللوغاريتمات/الأسس).
+<ul>
+<li><span class="math-inline">$0$</span> → <span class="math-inline">$f=o(g)$</span> (أيضاً <span class="math-inline">$O$</span> وليس <span class="math-inline">$\Omega$</span>).</li>
+<li>ثابت موجب → <span class="math-inline">$f=\Theta(g)$</span>.</li>
+<li><span class="math-inline">$\infty$</span> → <span class="math-inline">$f=\omega(g)$</span>.</li>
+<li>غير موجود → قد لا تكونان قابلتين للمقارنة (كما في مثال التذبذب).</li>
+</ul>
+</li>
+</ul>
+<p><strong>ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>السؤال يقول &quot;prove relational property&quot; → استخدم التعريفات مباشرة.</li>
+<li>يقول &quot;can we compare&quot; أو &quot;give a counterexample to trichotomy&quot; → ابحث عن دالة متذبذبة (مثل <span class="math-inline">$\sin$</span>).</li>
+</ul>
+<p><strong>ليه كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>في التعدي لا يمكن استخدام نفس <span class="math-inline">$n_0$</span>؛ نجمع بأخذ الأكبر.</li>
+<li>في <span class="math-inline">$f=O(g)\iff g=\Omega(f)$</span> نعكس المتباينة نفسها؛ لا يحتاج إثباتاً جديداً.</li>
+<li>في <code dir="ltr">No Trichotomy</code> لا تكتب &quot;إذن <span class="math-inline">$f$</span> و<span class="math-inline">$g$</span> متساويان&quot;؛ قد لا تكون هناك أي علاقة.</li>
+</ul>
+<p><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing/Formulation)</strong></p>
+<ul>
+<li>اكتب &quot;if and only if&quot; في <code dir="ltr">Symmetry</code> و<code dir="ltr">Transpose Symmetry</code> لأن الاتجاهين صحيحان.</li>
+<li>استخدم كلمة &quot;not comparable&quot; في مثال التذبذب؛ لا تقل &quot;equal&quot; أو &quot;not O&quot;.</li>
+</ul>
+<hr />
+<h3 id="sec-18">3.12 الدوال الشائعة: <code dir="ltr">Monotonicity</code>, <code dir="ltr">Exponentials</code>, <code dir="ltr">Logarithms</code>, <code dir="ltr">Factorials</code></h3>
+<h4>3.12.1 <code dir="ltr">Monotonicity</code> (سلايد 41)</h4>
+<ul>
+<li><strong><code dir="ltr">monotonically increasing</code></strong>: <span class="math-inline">$m\le n\Rightarrow f(m)\le f(n)$</span>.</li>
+<li><strong><code dir="ltr">monotonically decreasing</code></strong>: <span class="math-inline">$m\ge n\Rightarrow f(m)\ge f(n)$</span>.</li>
+<li><strong><code dir="ltr">strictly increasing</code></strong>: <span class="math-inline">$m&lt;n\Rightarrow f(m)&lt;f(n)$</span>.</li>
+<li><strong><code dir="ltr">strictly decreasing</code></strong>: <span class="math-inline">$m&gt;n\Rightarrow f(m)&gt;f(n)$</span>.</li>
+</ul>
+<p><strong>الفرق بين <code dir="ltr">monotonic</code> و<code dir="ltr">strict</code>:</strong> الرتيبة تسمح بالتساوي (مثل دالة ثابتة أو مسطحة)، الصارمة تمنع التساوي.</p>
+<h4>3.12.2 <code dir="ltr">Exponentials</code> (سلايد 42)</h4>
+<p><strong>متطابقات مفيدة:</strong>
+<span class="math-display">$$a^{-1}=\frac1a,\qquad (a^m)^n=a^{mn},\qquad a^m a^n=a^{m+n}.$$</span></p>
+<p><strong>العلاقة بين Polynomials و Exponentials:</strong> لكل ثابتين حقيقيين <span class="math-inline">$a,b$</span> بحيث <span class="math-inline">$a&gt;1$</span>:
+<span class="math-display">$$\lim_{n\to\infty}\frac{n^b}{a^n}=0,$$</span>
+أي:
+<span class="math-display">$$n^b=o(a^n).$$</span>
+(أي أن أي كثيرة حدود تنمو أبطأ من أي دالة أسية أساسها <span class="math-inline">$&gt;1$</span> مهما كان الأس <span class="math-inline">$b$</span> كبيراً.)</p>
+<p><strong>متباينة مفيدة:</strong>
+<span class="math-display">$$e^x\ge 1+x \qquad \text{لكل } x \text{ حقيقي}.$$</span>
+عندما يقترب <span class="math-inline">$x$</span> من 0، تقترب <span class="math-inline">$e^x$</span> من <span class="math-inline">$1+x$</span> (لأن <span class="math-inline">$e^x$</span> دالة محدبة ومماسها عند 0 هو <span class="math-inline">$1+x$</span>).</p>
+<h4>3.12.3 <code dir="ltr">Logarithms</code> (سلايدات 43–45)</h4>
+<p><strong>الرموز:</strong>
+<span class="math-display">$$\lg n=\log_2 n\ (\text{binary}),\qquad \ln n=\log_e n\ (\text{natural}),$$</span>
+<span class="math-display">$$\lg^k n=(\lg n)^k\ (\text{exponentiation}),\qquad \lg\lg n=\lg(\lg n)\ (\text{composition}).$$</span></p>
+<p><strong>في التعبير <span class="math-inline">$\log_b a$</span>:</strong></p>
+<ul>
+<li>إذا ثبّتنا <span class="math-inline">$b$</span> (قاعدة <span class="math-inline">$&gt;1$</span>) فالتعبير يتزايد تماماً كلما زاد <span class="math-inline">$a$</span>.</li>
+<li>إذا ثبّتنا <span class="math-inline">$a$</span> (والقاعدة <span class="math-inline">$b&gt;1$</span>) فالتعبير يتناقص تماماً كلما زاد <span class="math-inline">$b$</span>.
+<em>(ملاحظة دقة: الشرط بخصوص <span class="math-inline">$a$</span> و<span class="math-inline">$b$</span> صحيح لقواعد لوغاريتم أكبر من 1، وهذا مفترض في السلايد.)</em></li>
+</ul>
+<p><strong>متطابقات مفيدة</strong> لكل <span class="math-inline">$a&gt;0,b&gt;0,c&gt;0$</span> ولقواعد ليست 1 (وللأس <span class="math-inline">$n$</span>):
+<span class="math-display">$$a=b^{\log_b a},$$</span>
+<span class="math-display">$$\log_c(ab)=\log_c a+\log_c b,$$</span>
+<span class="math-display">$$\log_b a^n=n\log_b a,$$</span>
+<span class="math-display">$$\log_b a=\frac{\log_c a}{\log_c b},$$</span>
+<span class="math-display">$$\log_b(1/a)=-\log_b a,$$</span>
+<span class="math-display">$$\log_b a=\frac{1}{\log_a b},$$</span>
+<span class="math-display">$$a^{\log_b c}=c^{\log_b a}.$$</span></p>
+<p><strong>تغيير أساس اللوغاريتم:</strong> تغيير الأساس من ثابت إلى آخر يغيّر القيمة بـ <strong>ثابت ضربي فقط</strong>؛ لذلك لا نهتم بالأساس في <code dir="ltr">Asymptotic Notation</code>. الاتفاقية: استخدم <code dir="ltr">lg</code> داخل الرموز التقريرية إلا إذا كان الأساس يؤثر فعلاً. (لأن <span class="math-inline">$\log_b a=\frac{\log_c a}{\log_c b}$</span> والفرق ثابت.)</p>
+<p><strong>اللوغاريتمات مقابل كثيرات الحدود (سلايد 45):</strong>
+من العلاقة <span class="math-inline">$\lim_{n\to\infty}\frac{n^b}{a^n}=0$</span>، عوّض <span class="math-inline">$n$</span> بـ <span class="math-inline">$\lg n$</span> و<span class="math-inline">$a$</span> بـ <span class="math-inline">$2^a$</span> (لاحظ أن <span class="math-inline">$2^a$</span> هنا الأساس، <span class="math-inline">$a$</span> ثابت):
+<span class="math-display">$$\lim_{n\to\infty}\frac{\lg^b n}{(2^a)^{\lg n}}=\lim_{n\to\infty}\frac{\lg^b n}{n^a}=0,$$</span>
+لأن <span class="math-inline">$(2^a)^{\lg n}=2^{a\lg n}=(2^{\lg n})^a=n^a$</span>. وهذا يعني:
+<span class="math-display">$$\lg^b n=o(n^a).$$</span>
+أي أن أي قوة للوغاريتم تنمو أبطأ من أي كثيرة حدود.</p>
+<h4>3.12.4 <code dir="ltr">Factorials</code> (سلايد 45)</h4>
+<p><span class="math-display">$$n!=1\cdot2\cdot3\cdots n,\qquad 0!=1.$$</span></p>
+<p><strong><code dir="ltr">Stirling&#x27;s Approximation</code>:</strong>
+<span class="math-display">$$n!=\sqrt{2\pi n}\left(\frac{n}{e}\right)^n\left(1+\Theta\!\left(\frac1n\right)\right).$$</span></p>
+<p><strong>اشتقاق <span class="math-inline">$\lg(n!)=\Theta(n\lg n)$</span>:</strong>
+خذ لوغاريتم الأساس 2 للطرفين:
+<span class="math-display">$$\lg(n!)=\lg\!\left(\sqrt{2\pi n}\right)+n\lg\!\left(\frac ne\right)+\lg\!\left(1+\Theta\!\left(\frac1n\right)\right).$$</span></p>
+<ul>
+<li><span class="math-inline">$\lg(\sqrt{2\pi n})=\Theta(\lg n)$</span>.</li>
+<li><span class="math-inline">$n\lg(n/e)=n(\lg n-\lg e)=n\lg n-O(n)$</span>.</li>
+<li><span class="math-inline">$\lg(1+\Theta(1/n))=\Theta(1/n)$</span> (لأن <span class="math-inline">$\lg(1+u)\approx u/\ln2$</span>).
+إذن:
+<span class="math-display">$$\lg(n!)=n\lg n-O(n)+\Theta(\lg n)=\Theta(n\lg n).$$</span></li>
+</ul>
+<p><strong>الحد الأعلى <span class="math-inline">$O(n\lg n)$</span> يسهل إثباته أيضاً:</strong> <span class="math-inline">$n!\le n^n\Rightarrow\lg(n!)\le n\lg n$</span>.
+<strong>الحد السفلي <span class="math-inline">$\Omega(n\lg n)$</span>:</strong> من <code dir="ltr">Stirling</code> أو من أن نصف العناصر العليا <span class="math-inline">$\ge n/2$</span>، أي <span class="math-inline">$n!\ge (n/2)^{n/2}\Rightarrow\lg(n!)\ge\frac n2(\lg n-1)=\Omega(n\lg n)$</span>.</p>
+<h4>الأسئلة الأربعة الإلزامية (الدوال الشائعة)</h4>
+<p><strong>إزاي أحل؟ (How)</strong></p>
+<ul>
+<li><strong>تبسيط الأسس:</strong> استخدم <span class="math-inline">$a^m a^n=a^{m+n}$</span> و<span class="math-inline">$(a^m)^n=a^{mn}$</span>.</li>
+<li><strong>تبسيط اللوغاريتمات:</strong> حوّل كل اللوغاريتمات إلى نفس الأساس ثم استخدم قوانين الضرب/القسمة/الأس.</li>
+<li><strong>مقارنة log/poly/exp:</strong> استخدم النهايات <span class="math-inline">$\lim n^b/a^n=0$</span> و<span class="math-inline">$\lim \lg^b n/n^a=0$</span>.</li>
+<li><strong>المضروب:</strong> طبّق <code dir="ltr">Stirling</code> ثم خذ <span class="math-inline">$\lg$</span> واختصر الحدود الدنيا.</li>
+</ul>
+<p><strong>ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>ظهور <span class="math-inline">$n!$</span> → <code dir="ltr">Stirling</code> أو حدّ <span class="math-inline">$n^n$</span>.</li>
+<li>ظهور <span class="math-inline">$\log_b a$</span> بأساس مختلف → غيّر الأساس إلى 2 أو <span class="math-inline">$e$</span>.</li>
+<li>ظهور <span class="math-inline">$n^b$</span> مع <span class="math-inline">$a^n$</span> → النهاية تفيد <span class="math-inline">$n^b=o(a^n)$</span>.</li>
+</ul>
+<p><strong>ليه كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>اختيار الأساس 2 في الـ <code dir="ltr">lg</code> لأنه الاتفاقية في المحاضرة ولأن <span class="math-inline">$2^{\lg n}=n$</span>.</li>
+<li>في تعويض <span class="math-inline">$n\to\lg n$</span> و<span class="math-inline">$a\to2^a$</span>: يصبح <span class="math-inline">$(2^a)^{\lg n}=n^a$</span> بالضبط، ولذلك النتيجة <span class="math-inline">$\lg^b n=o(n^a)$</span>.</li>
+<li>في Stirling لا تنسَ أن <span class="math-inline">$\lg(1+\Theta(1/n))$</span> هو <span class="math-inline">$\Theta(1/n)$</span> وهي مهملة أمام <span class="math-inline">$n\lg n$</span>.</li>
+</ul>
+<p><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing/Formulation)</strong></p>
+<ul>
+<li>اكتب &quot;changing the base ... changes only by a constant factor&quot; ثم &quot;<span class="math-inline">$f=\Theta(g)$</span> unchanged&quot; لأن الثابت لا يؤثر في <span class="math-inline">$\Theta$</span>.</li>
+<li>اكتب <span class="math-inline">$\lg(n!)=\Theta(n\lg n)$</span> (وليس <span class="math-inline">$O$</span> فقط) لأن المحاضرة/CLRS تريد الحدّ الضيق.</li>
+<li>عند كتابة الصيغة: <span class="math-inline">$n!=\sqrt{2\pi n}(n/e)^n(1+\Theta(1/n))$</span> لا تحذف معامل <span class="math-inline">$\sqrt{2\pi n}$</span> عند الاشتقاق قبل أخذ <span class="math-inline">$\lg$</span>.</li>
+</ul>
+<hr />
+<h3 id="sec-19">3.13 <code dir="ltr">Task 10 Min</code> — حل السلايدين 46–47</h3>
+<p><strong>السؤال:</strong></p>
+<blockquote>
+<p>Is <span class="math-inline">$2^{n+1}=O(2^n)$</span>? Is <span class="math-inline">$2^{2n}=O(2^n)$</span>? Justify your answer.</p>
+</blockquote>
+<h4>الجزء الأول: هل <span class="math-inline">$2^{n+1}=O(2^n)$</span>؟</h4>
+<p><strong>الإجابة: نعم (<code dir="ltr">Yes</code>).</strong></p>
+<p><strong>الاشتقاق:</strong>
+<span class="math-display">$$2^{n+1}=2^1\cdot 2^n=2\cdot 2^n.$$</span>
+نريد إيجاد <span class="math-inline">$c$</span> بحيث:
+<span class="math-display">$$2\cdot2^n\le c\cdot2^n\qquad \forall n\ge n_0.$$</span>
+نختار <span class="math-inline">$c=2$</span> فتصبح:
+<span class="math-display">$$2\cdot2^n\le2\cdot2^n,$$</span>
+وهي متحققة دائماً (لكل <span class="math-inline">$n\ge0$</span> أو <span class="math-inline">$n\ge1$</span>). إذن <span class="math-inline">$2^{n+1}=O(2^n)$</span> لأن الدالتين تختلفان بمعامل ثابت فقط (<span class="math-inline">$=2$</span>).</p>
+<h4>الجزء الثاني: هل <span class="math-inline">$2^{2n}=O(2^n)$</span>؟</h4>
+<p><strong>الإجابة: لا (<code dir="ltr">No</code>).</strong></p>
+<p><strong>الاشتقاق:</strong>
+<span class="math-display">$$2^{2n}=(2^2)^n=4^n=2^n\cdot2^n.$$</span>
+نفترض أن <span class="math-inline">$2^{2n}=O(2^n)$</span>؛ إذن يوجد ثابت <span class="math-inline">$c&gt;0$</span> و<span class="math-inline">$n_0$</span> بحيث لكل <span class="math-inline">$n\ge n_0$</span>:
+<span class="math-display">$$2^n\cdot2^n\le c\cdot2^n.$$</span>
+نقسم الطرفين على <span class="math-inline">$2^n&gt;0$</span> (القسمة على كمية موجبة تحافظ على اتجاه المتباينة):
+<span class="math-display">$$2^n\le c.$$</span>
+لكن الدالة <span class="math-inline">$2^n$</span> تكبر بلا حد عندما <span class="math-inline">$n\to\infty$</span>؛ لأي ثابت <span class="math-inline">$c$</span> يمكن اختيار <span class="math-inline">$n&gt;\log_2 c$</span> فتصبح <span class="math-inline">$2^n&gt;c$</span>، وهو تناقض. إذن لا يوجد ثابت <span class="math-inline">$c$</span> يحقق المتباينة لكل <span class="math-inline">$n$</span> كبيرة، وبالتالي:
+<span class="math-display">$$2^{2n}\ne O(2^n).$$</span>
+(في الواقع <span class="math-inline">$2^{2n}=\omega(2^n)$</span> و<span class="math-inline">$2^{2n}=\Theta(4^n)$</span>، لأن النسبة <span class="math-inline">$2^{2n}/2^n=2^n\to\infty$</span>.)</p>
+<h4>الأسئلة الأربعة الإلزامية (Task)</h4>
+<p><strong>إزاي أحل؟ (How)</strong></p>
+<ol>
+<li>بسّط التعبير باستخدام قوانين الأسس.</li>
+<li>اكتب تعريف <span class="math-inline">$O$</span> الذي تريد تحقيقه.</li>
+<li>جرّب إيجاد <span class="math-inline">$c$</span> (و<span class="math-inline">$n_0$</span>).</li>
+<li>إن لم تجد أو ظهرت متباينة مثل <span class="math-inline">$2^n\le c$</span> مستحيلة → أثبت الاستحالة بقسمة الطرفين على العامل المشترك.</li>
+<li>اختم بـ نعم/لا مع التبرير.</li>
+</ol>
+<p><strong>ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>السؤال &quot;Is ... <span class="math-inline">$O(...)$</span>? Justify&quot; → لا بد من تعريف <span class="math-inline">$O$</span> وإيجاد الثوابت أو إثبات استحالتها؛ الحكم الحدسي غير كافٍ.</li>
+</ul>
+<p><strong>ليه كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>فك <span class="math-inline">$2^{n+1}=2\cdot2^n$</span> هو ما يظهر أن النسبة ثابتة.</li>
+<li>فك <span class="math-inline">$2^{2n}=2^n\cdot2^n$</span> هو ما يظهر أن النسبة <span class="math-inline">$2^n$</span> غير محدودة.</li>
+<li>قسمة الطرفين على <span class="math-inline">$2^n$</span> تبسّط الشرط إلى <span class="math-inline">$2^n\le c$</span> وهو شرط مستحيل لأن <span class="math-inline">$2^n\to\infty$</span>.</li>
+</ul>
+<p><strong>ليه كتبتها بالصياغة دي تحديداً؟ (Why This Exact Phrasing/Formulation)</strong></p>
+<ul>
+<li>في الجزء الأول اكتب &quot;<span class="math-inline">$c=2$</span>, and the inequality holds for all <span class="math-inline">$n\ge1$</span>&quot; — لا بد من إعطاء <span class="math-inline">$c$</span> صريحاً.</li>
+<li>في الجزء الثاني اكتب &quot;Suppose for contradiction that there exists <span class="math-inline">$c&gt;0$</span>...&quot; ثم &quot;dividing both sides by <span class="math-inline">$2^n$</span> gives <span class="math-inline">$2^n\le c$</span>, which is impossible for sufficiently large <span class="math-inline">$n$</span>.&quot;</li>
+<li>لا تقل &quot;لا لأن <span class="math-inline">$2n&gt;n$</span>&quot; فقط؛ لا بد من ربط ذلك بتعريف <span class="math-inline">$O$</span>.</li>
+</ul>
+<hr />
+<h3 id="sec-20">3.14 ترتيب النمو وأسماء التعقيدات (سلايدات 48–49)</h3>
+<h4>الرسم البياني (سلايد 48)</h4>
+<p>يرسم الزمن مقابل حجم الدخل (<code dir="ltr">Input (number)</code>), ويوضح أن الترتيب من الأسرع إلى الأبطأ:
+<span class="math-display">$$O(1) \subset O(\log n) \subset O(\sqrt n) \subset O(n) \subset O(n^2) \subset O(n^3) \subset \dots$$</span>
+ويظهر منحنيات تتقاطع عند قيم صغيرة ثم ينفصل ترتيبها عند القيم الكبيرة.</p>
+<p><strong>الترتيب الكامل المعتمد (بما فيه نتائج المحاضرة):</strong>
+<span class="math-display">$$1 \;&lt;\; \log n \;&lt;\; \sqrt n \;&lt;\; n \;&lt;\; n\log n \;&lt;\; n^2 \;&lt;\; n^3 \;&lt;\; 2^n \;&lt;\; n!$$</span></p>
+<ul>
+<li><span class="math-inline">$\log n$</span> أبطأ من <span class="math-inline">$\sqrt n$</span> (من سلايد 45: <span class="math-inline">$\lg^b n=o(n^a)$</span> مع <span class="math-inline">$a=1/2$</span>).</li>
+<li><span class="math-inline">$n!$</span> أسرع من أي <span class="math-inline">$2^n$</span> (من <code dir="ltr">Stirling</code>: <span class="math-inline">$\lg(n!)=\Theta(n\lg n)$</span> مقابل <span class="math-inline">$\lg(2^n)=n$</span>، و<span class="math-inline">$n\lg n\gg n$</span>).</li>
+</ul>
+<h4>أسماء التعقيدات (سلايد 49)</h4>
+<table>
+<thead>
+<tr>
+<th>التقرير</th>
+<th>الاسم الإنجليزي</th>
+<th>الاسم العربي/الشرح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">$O(1)$</span></td>
+<td><code dir="ltr">Constant time</code></td>
+<td>زمن ثابت لا يعتمد على <span class="math-inline">$n$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$O(\log n)$</span></td>
+<td><code dir="ltr">Logarithmic time</code></td>
+<td>زمن لوغاريتمي</td>
+</tr>
+<tr>
+<td><span class="math-inline">$O(\log^2 n)$</span></td>
+<td><code dir="ltr">Log-squared time</code></td>
+<td>لوغاريتمي مربع</td>
+</tr>
+<tr>
+<td><span class="math-inline">$O(n)$</span></td>
+<td><code dir="ltr">Linear time</code></td>
+<td>زمن خطي</td>
+</tr>
+<tr>
+<td><span class="math-inline">$O(n^2)$</span></td>
+<td><code dir="ltr">Quadratic time</code></td>
+<td>زمن تربيعي</td>
+</tr>
+<tr>
+<td><span class="math-inline">$O(n^3)$</span></td>
+<td><code dir="ltr">Cubic time</code></td>
+<td>زمن تكعيبي</td>
+</tr>
+<tr>
+<td><span class="math-inline">$O(n^i)$</span> for some <span class="math-inline">$i$</span></td>
+<td><code dir="ltr">Polynomial time</code></td>
+<td>زمن كثير الحدود</td>
+</tr>
+<tr>
+<td><span class="math-inline">$O(2^n)$</span></td>
+<td><code dir="ltr">Exponential time</code></td>
+<td>زمن أسي</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-21">4. دليل الحل العملي (كيف ولماذا؟)</h2>
+<p>هذا القسم يحوّل كل نوع سؤال في المحاضرة إلى وصفة قابلة للتطبيق في الامتحان، مع تبرير كل قرار.</p>
+<h3 id="sec-22">4.1 نوع السؤال: تتبع <code dir="ltr">MERGE</code> / كتابة Pseudocode</h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;Write the <code dir="ltr">MERGE</code> procedure and trace it on <span class="math-inline">$A=...$</span>&quot;</li>
+<li>&quot;Apply <code dir="ltr">MergeSort</code> to <span class="math-inline">$[99,6,86,15,58,35,86,4,0]$</span>.&quot;</li>
+</ul>
+<p><strong>قرار اختيار الحل (ليه الحل ده؟):</strong></p>
+<ul>
+<li>وجود &quot;merge two sorted arrays&quot; أو &quot;combine&quot; → <code dir="ltr">MERGE</code> فقط.</li>
+<li>وجود مصفوفة كاملة غير مرتبة وطلب &quot;sort&quot; → <code dir="ltr">MergeSort</code> كاملة (تقسيم ثم <code dir="ltr">MERGE</code>).</li>
+</ul>
+<p><strong>الحل الكامل خطوة بخطوة (إزاي أحل؟):</strong></p>
+<ol>
+<li>اكتب التوقيع <code dir="ltr">MERGE(A,p,q,r)</code>.</li>
+<li>احسب <span class="math-inline">$n_1=q-p+1$</span>، <span class="math-inline">$n_2=r-q$</span>، <span class="math-inline">$n=n_1+n_2$</span>.</li>
+<li>جهّز <span class="math-inline">$L[1..n_1+1]$</span> و<span class="math-inline">$R[1..n_2+1]$</span> وانسخ العناصر بـ <span class="math-inline">$L[i]=A[p+i-1]$</span> و<span class="math-inline">$R[j]=A[q+j]$</span>.</li>
+<li>ضع <span class="math-inline">$\infty$</span> في آخر كل مصفوفة.</li>
+<li>صفّر المؤشرين <span class="math-inline">$i=1,j=1$</span>، وامسح <span class="math-inline">$k=p..r$</span> بمقارنة <span class="math-inline">$L[i]\le R[j]$</span>.</li>
+<li>سجّل في كل مقارنة: <span class="math-inline">$i,j,L[i],R[j],A[k]$</span>.</li>
+<li>انتهِ بالناتج المرتب.</li>
+</ol>
+<p><strong>تشريح الخطوات والصياغة:</strong> راجع جدول 3.3 و3.8؛ ركّز أن كل سطر يجب أن يظهر في التتبع، وأن الشرط <code dir="ltr">≤</code> (لا <code dir="ltr">&lt;</code>) للحفاظ على الاستقرار.</p>
+<hr />
+<h3 id="sec-23">4.2 نوع السؤال: حساب عدد العمليات في <code dir="ltr">MERGE</code></h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;Analyze lines (1–9) of <code dir="ltr">MERGE</code>&quot; أو &quot;count the running time of <code dir="ltr">MERGE</code>&quot;.</li>
+<li>&quot;Show that <code dir="ltr">MERGE</code> takes <span class="math-inline">$\Theta(n)$</span> time.&quot;</li>
+</ul>
+<p><strong>قرار اختيار الحل:</strong> أي طلب &quot;line by line analysis&quot; → جدول تكلفة لكل سطر.</p>
+<p><strong>الحل الكامل:</strong></p>
+<ol>
+<li>اكتب جدول: السطر | التكلفة.</li>
+<li>تذكّر أن <code dir="ltr">for i=1 to n1</code> تكلفتها <span class="math-inline">$n_1+1$</span> (اختبار أخير فاشل).</li>
+<li>اجمع:
+<span class="math-display">$$T_{1-9}=4+(n_1+1)+n_1+(n_2+1)+n_2+1+1 = 2(n_1+n_2)+8=2n+8.$$</span></li>
+<li>للأسطر 10–17: كل أسطر الجسم <span class="math-inline">$\le n$</span>، والحلقة <span class="math-inline">$n+1$</span>:
+<span class="math-display">$$T_{10-17}\le 1+(n+1)+5n=6n+2.$$</span></li>
+<li>المجموع: <span class="math-inline">$8n+10=O(n)$</span> (أو <span class="math-inline">$\Theta(n)$</span>).</li>
+</ol>
+<p><strong>لماذا الصياغة هذه؟</strong> اكتب <span class="math-inline">$n=n_1+n_2$</span> صريحاً؛ لأن المصحح يريد رؤية كيف تحول المصفوفتين إلى <span class="math-inline">$n$</span> واحدة. واكتب &quot;upper bound&quot; عند استخدام <span class="math-inline">$n_1+n_2$</span> كحد أقصى لأسطر <code dir="ltr">if/else</code>.</p>
+<hr />
+<h3 id="sec-24">4.3 نوع السؤال: اشتقاق <code dir="ltr">Recurrence</code> لـ MergeSort</h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;Write the recurrence for MergeSort&quot; / &quot;Give <span class="math-inline">$T(n)$</span>&quot;.</li>
+<li>&quot;Analyze Merge Sort&quot; (سلايد 24).</li>
+</ul>
+<p><strong>قرار اختيار الحل:</strong> أي خوارزمية موصوفة بـ <code dir="ltr">Divide and Conquer</code> → <span class="math-inline">$T(n)=aT(n/b)+f(n)$</span>.</p>
+<p><strong>الحل الكامل:</strong></p>
+<ol>
+<li>الحالة القاعدة: <span class="math-inline">$n=1$</span> (أو <span class="math-inline">$n\le1$</span>) → <span class="math-inline">$T(n)=\Theta(1)$</span>.</li>
+<li>التقسيم: <span class="math-inline">$D(n)=\Theta(1)$</span> (حساب المنتصف).</li>
+<li>الحل: نداءان على <span class="math-inline">$n/2$</span> → <span class="math-inline">$2T(n/2)$</span>؛ إذن <span class="math-inline">$a=2,b=2$</span>.</li>
+<li>الدمج: <code dir="ltr">MERGE</code> → <span class="math-inline">$C(n)=\Theta(n)$</span>.</li>
+<li>المعادلة:
+<span class="math-display">$$T(n)=2T(n/2)+\Theta(n)$$</span>
+مع الافتراض <span class="math-inline">$n$</span> قوة للعدد 2.</li>
+<li>الحل (بأي طريقة):
+<span class="math-display">$$\Theta(n\lg n).$$</span></li>
+</ol>
+<p><strong>الصياغة:</strong> اكتب <span class="math-inline">$T(n)$</span> بنظام القوس، ووضح أن <span class="math-inline">$\Theta(1)+O(n)=O(n)$</span>؛ لا تنسَ ذكر الافتراض &quot;assume <span class="math-inline">$n$</span> is a power of 2&quot; إذا كنت ستستخدم شجرة التكرار.</p>
+<hr />
+<h3 id="sec-25">4.4 نوع السؤال: حل <code dir="ltr">Recurrence</code> بـ <code dir="ltr">Recursion Tree</code></h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;Use a recursion tree to solve <span class="math-inline">$T(n)=2T(n/2)+cn$</span>.&quot;</li>
+<li>&quot;Solve the recurrence for Merge Sort.&quot;</li>
+</ul>
+<p><strong>الحل الكامل (مثال المحاضرة):</strong></p>
+<ol>
+<li>الجذر <span class="math-inline">$T(n)$</span>، كلفته <span class="math-inline">$cn$</span>.</li>
+<li>المستوى 1: عقدتان <span class="math-inline">$T(n/2)$</span>، كل واحدة كلفتها <span class="math-inline">$c(n/2)$</span> → المجموع <span class="math-inline">$2\cdot c(n/2)=cn$</span>.</li>
+<li>المستوى 2: <span class="math-inline">$4$</span> عقد <span class="math-inline">$T(n/4)$</span>، كل واحدة <span class="math-inline">$c(n/4)$</span> → <span class="math-inline">$4\cdot c(n/4)=cn$</span>.</li>
+<li>المستوى <span class="math-inline">$i$</span>: <span class="math-inline">$2^i$</span> عقدة، كلفة العقدة <span class="math-inline">$c(n/2^i)$</span> → <span class="math-inline">$2^i\cdot c(n/2^i)=cn$</span>.</li>
+<li>النهاية: عندما <span class="math-inline">$n/2^i=1\Rightarrow i=\lg n$</span>؛ عدد المستويات <span class="math-inline">$\lg n+1$</span>.</li>
+<li>المجموع:
+<span class="math-display">$$T(n)=\sum_{i=0}^{\lg n} cn = cn(\lg n+1)=cn\lg n+cn=\Theta(n\lg n).$$</span></li>
+</ol>
+<p><strong>الصياغة:</strong> اكتب &quot;each level contributes a total cost of <span class="math-inline">$cn$</span>&quot; ثم &quot;there are <span class="math-inline">$\lg n+1$</span> levels&quot; ثم &quot;total cost <span class="math-inline">$= cn(\lg n+1)=\Theta(n\lg n)$</span>&quot;.</p>
+<hr />
+<h3 id="sec-26">4.5 نوع السؤال: حل <code dir="ltr">Recurrence</code> بـ <code dir="ltr">Substitution</code></h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;Use the substitution method to prove <span class="math-inline">$T(n)=O(n\lg n)$</span>.&quot;</li>
+</ul>
+<p><strong>الحل الكامل:</strong></p>
+<ol>
+<li>الخمّن: <span class="math-inline">$T(n)\le d\,n\lg n$</span> لبعض <span class="math-inline">$d&gt;0$</span>.</li>
+<li>الاستقراء: افترض للـ <span class="math-inline">$n/2$</span>:
+<span class="math-display">$$T(n)\le 2\cdot d\frac n2\lg\frac n2+cn=d\,n(\lg n-1)+cn=d\,n\lg n-(d-c)n\le d\,n\lg n$$</span>
+بشرط <span class="math-inline">$d\ge c$</span>.</li>
+<li>القاعدة: <span class="math-inline">$n=2$</span>: <span class="math-inline">$T(2)=2T(1)+2c=4c\le d\cdot2\lg2=2d$</span> بشرط <span class="math-inline">$d\ge2c$</span>. اختر <span class="math-inline">$d=\max(2c,c)=2c$</span>.</li>
+<li>النتيجة: <span class="math-inline">$T(n)=O(n\lg n)$</span>.</li>
+</ol>
+<p><strong>تفصيل رياضي مهم:</strong> لا تنسَ أن <span class="math-inline">$\lg(n/2)=\lg n-\lg2=\lg n-1$</span>. هذه هي الخطوة التي تجعل الحد ناقصاً <span class="math-inline">$(d-c)n$</span>؛ لو كانت سالبة (أي <span class="math-inline">$d&lt;c$</span>) لفشل الإثبات.</p>
+<p><strong>اثبات <span class="math-inline">$\Omega$</span> بشكل مشابه:</strong> خمّن <span class="math-inline">$T(n)\ge d' n\lg n$</span>؛ ستحتاج <span class="math-inline">$d'\le c$</span>، فتصل إلى <span class="math-inline">$T(n)=\Omega(n\lg n)$</span> ثم <span class="math-inline">$\Theta$</span>.</p>
+<hr />
+<h3 id="sec-27">4.6 نوع السؤال: حل بـ <code dir="ltr">Master Theorem</code></h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;Solve <span class="math-inline">$T(n)=2T(n/2)+n$</span> using Master Theorem&quot; أو أي معادلة بالصيغة <span class="math-inline">$aT(n/b)+f(n)$</span>.</li>
+</ul>
+<p><strong>الحل الكامل:</strong></p>
+<ol>
+<li>حدد <span class="math-inline">$a,b,f(n)$</span>.</li>
+<li>احسب <span class="math-inline">$n^{\log_b a}$</span>.</li>
+<li>قارن:
+<ul>
+<li>إذا <span class="math-inline">$f$</span> أصغر بكثير → الحالة 1: <span class="math-inline">$\Theta(n^{\log_b a})$</span>.</li>
+<li>إذا متساوية الرتبة → الحالة 2: <span class="math-inline">$\Theta(n^{\log_b a}\lg n)$</span>.</li>
+<li>إذا أكبر بكثير مع شرط الانتظام → الحالة 3: <span class="math-inline">$\Theta(f(n))$</span>.</li>
+</ul>
+</li>
+<li>لـ <span class="math-inline">$T(n)=2T(n/2)+n$</span>: <span class="math-inline">$a=2,b=2$</span>، <span class="math-inline">$n^{\log_2 2}=n$</span>، <span class="math-inline">$f(n)=n=\Theta(n)$</span> → الحالة 2 → <span class="math-inline">$\Theta(n\lg n)$</span>.</li>
+</ol>
+<p><strong>الصياغة:</strong> اكتب الحساب &quot;<span class="math-inline">$n^{\log_b a}=n^{\log_2 2}=n$</span>&quot; ثم &quot;since <span class="math-inline">$f(n)=\Theta(n)$</span>, Case 2 applies&quot; ثم النتيجة.</p>
+<hr />
+<h3 id="sec-28">4.7 نوع السؤال: إثبات <span class="math-inline">$f(n)=O(g(n))$</span> (تعريف مباشر)</h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;Show that <span class="math-inline">$2n^2=O(n^3)$</span>.&quot;</li>
+<li>&quot;Find <span class="math-inline">$c$</span> and <span class="math-inline">$n_0$</span> that prove ...&quot;</li>
+</ul>
+<p><strong>الحل الكامل:</strong></p>
+<ol>
+<li>اكتب التعريف: نريد <span class="math-inline">$0\le f(n)\le c g(n)$</span> لكل <span class="math-inline">$n\ge n_0$</span>.</li>
+<li>عوّض: <span class="math-inline">$2n^2\le c\,n^3$</span>.</li>
+<li>اقسم على <span class="math-inline">$n^2&gt;0$</span> (لـ <span class="math-inline">$n&gt;0$</span>): <span class="math-inline">$2\le c\,n$</span>.</li>
+<li>اختر <span class="math-inline">$c=1$</span>؛ يلزم <span class="math-inline">$n\ge2$</span>.</li>
+<li>إذن <span class="math-inline">$c=1,n_0=2$</span>.</li>
+<li>اكتب الخاتمة: &quot;Therefore <span class="math-inline">$2n^2=O(n^3)$</span>.&quot;</li>
+</ol>
+<p><strong>الاختبار السريع:</strong> إذا كبرت <span class="math-inline">$g$</span> بسرعة أكبر من <span class="math-inline">$f$</span>، فحدّ <span class="math-inline">$O$</span> صحيح؛ لكن تحقق من <span class="math-inline">$n_0$</span> (قد يكون <span class="math-inline">$&gt;1$</span>).</p>
+<hr />
+<h3 id="sec-29">4.8 نوع السؤال: إثبات <span class="math-inline">$f(n)=\Omega(g(n))$</span></h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;Show that <span class="math-inline">$\sqrt n=\Omega(\lg n)$</span>.&quot;</li>
+<li>&quot;Prove <span class="math-inline">$n^2-n=\Omega(n^2)$</span>.&quot;</li>
+</ul>
+<p><strong>الحل الكامل (مثال <span class="math-inline">$\sqrt n$</span>):</strong></p>
+<ol>
+<li>التعريف: نريد <span class="math-inline">$0\le c\,g(n)\le f(n)$</span> أي <span class="math-inline">$c\lg n\le\sqrt n$</span> لكل <span class="math-inline">$n\ge n_0$</span>.</li>
+<li>جرّب <span class="math-inline">$c=1$</span>. نتحقق من <span class="math-inline">$n\ge16$</span>: عند 16 الطرفان 4، وللدالة <span class="math-inline">$\sqrt n-\lg n$</span> تزايدية بعد <span class="math-inline">$n\ge16$</span> (أو بسّط: لكل <span class="math-inline">$n\ge16$</span>، <span class="math-inline">$\sqrt n$</span> يزيد بمقدار أكبر).</li>
+<li>إذن <span class="math-inline">$c=1,n_0=16$</span>، فيكون <span class="math-inline">$\sqrt n=\Omega(\lg n)$</span>.</li>
+</ol>
+<p><strong>ملاحظة:</strong> السلايد أعطت <span class="math-inline">$c=1,n_0=16$</span>؛ احفظها لأنها أمثلة الكتاب الشائعة.</p>
+<hr />
+<h3 id="sec-30">4.9 نوع السؤال: إثبات <span class="math-inline">$\Theta$</span></h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;Prove <span class="math-inline">$f(n)=\Theta(g(n))$</span>.&quot;</li>
+<li>&quot;What is the tight bound of <span class="math-inline">$f(n)=5n^2+3n$</span>?&quot;</li>
+</ul>
+<p><strong>قرار اختيار الحل:</strong> لإثبات <span class="math-inline">$\Theta$</span> استخدم النظرية: أثبت <span class="math-inline">$O$</span> و<span class="math-inline">$\Omega$</span> منفصلين (أو أثبت المتباينتين مباشرة مع <span class="math-inline">$c_1,c_2$</span>).</p>
+<p><strong>الحل الكامل (مثال السلايد <span class="math-inline">$5n^2+3n$</span>):</strong></p>
+<ol>
+<li><strong><code dir="ltr">O</code>:</strong> <span class="math-inline">$5n^2+3n\le 5n^2+3n^2=8n^2$</span> لكل <span class="math-inline">$n\ge1$</span> → <span class="math-inline">$c_2=8,n_0=1$</span>.</li>
+<li><strong><code dir="ltr">Ω</code>:</strong> <span class="math-inline">$5n^2+3n\ge5n^2$</span> لكل <span class="math-inline">$n\ge0$</span> → <span class="math-inline">$c_1=5$</span>.</li>
+<li><strong>النتيجة:</strong> <span class="math-inline">$5n^2+3n=\Theta(n^2)$</span>.</li>
+</ol>
+<p><strong>الصياغة:</strong> لا تكتب &quot;بالنظر واضح أنها <span class="math-inline">$n^2$</span>&quot;؛ اكتب المتباينتين بالأرقام ثم اربطهما بالنظرية <span class="math-inline">$f=\Theta(g)\iff f=O(g)\land f=\Omega(g)$</span>.</p>
+<hr />
+<h3 id="sec-31">4.10 نوع السؤال: إثبات/نفي <span class="math-inline">$o$</span> أو <span class="math-inline">$\omega$</span></h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;Is <span class="math-inline">$n^{1.9999}=o(n^2)$</span>?&quot; / &quot;Prove <span class="math-inline">$n^2/\lg n=o(n^2)$</span>.&quot;</li>
+<li>&quot;Is <span class="math-inline">$n^2=\omega(n^2)$</span>?&quot;</li>
+</ul>
+<p><strong>الحل الميكانيكي:</strong></p>
+<ol>
+<li>احسب النسبة <span class="math-inline">$r(n)=f(n)/g(n)$</span>.</li>
+<li>احسب النهاية <span class="math-inline">$n\to\infty$</span>.</li>
+<li>احكم:
+<ul>
+<li><span class="math-inline">$r\to0$</span> → <span class="math-inline">$f=o(g)$</span> (وأيضاً <span class="math-inline">$f=O(g)$</span> لكن ليس <span class="math-inline">$\Omega$</span>).</li>
+<li><span class="math-inline">$r\to\infty$</span> → <span class="math-inline">$f=\omega(g)$</span>.</li>
+<li><span class="math-inline">$r\to L\in(0,\infty)$</span> → <span class="math-inline">$f=\Theta(g)$</span>.</li>
+<li>لا نهاية (تذبذب) → غير قابلة للمقارنة.</li>
+</ul>
+</li>
+<li>اكتب السبب بالنهاية.</li>
+</ol>
+<p><strong>أمثلة السلايد:</strong></p>
+<ul>
+<li><span class="math-inline">$n^{1.9999}/n^2=n^{-0.0001}\to0\Rightarrow o$</span>.</li>
+<li><span class="math-inline">$(n^2/\lg n)/n^2=1/\lg n\to0\Rightarrow o$</span>.</li>
+<li><span class="math-inline">$n^2/n^2=1\not\to0\Rightarrow n^2\ne o(n^2)$</span>.</li>
+<li><span class="math-inline">$(n^2/1000)/n^2=1/1000\not\to0\Rightarrow n^2/1000\ne o(n^2)$</span>.</li>
+<li><span class="math-inline">$n^{2.0001}/n^2=n^{0.0001}\to\infty\Rightarrow\omega$</span>.</li>
+<li><span class="math-inline">$(n^2\lg n)/n^2=\lg n\to\infty\Rightarrow\omega$</span>.</li>
+<li><span class="math-inline">$n^2/n^2=1\not\to\infty\Rightarrow n^2\ne\omega(n^2)$</span>.</li>
+</ul>
+<hr />
+<h3 id="sec-32">4.11 نوع السؤال: <code dir="ltr">No Trichotomy</code> / مقارنة دالتين</h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;Are <span class="math-inline">$n^{1+\sin n}$</span> and <span class="math-inline">$n$</span> comparable asymptotically? Justify.&quot;</li>
+<li>&quot;Give an example showing no trichotomy.&quot;</li>
+</ul>
+<p><strong>الحل:</strong></p>
+<ol>
+<li>اكتب <span class="math-inline">$f/g=n^{\sin n}$</span>.</li>
+<li>لاحظ تذبذب <span class="math-inline">$\sin n$</span> بين <span class="math-inline">$-1$</span> و<span class="math-inline">$1$</span> (الأس <span class="math-inline">$1+\sin n$</span> بين <span class="math-inline">$0$</span> و<span class="math-inline">$2$</span>).</li>
+<li>توجد متتاليات <span class="math-inline">$n$</span> يجعل فيها <span class="math-inline">$\sin n\to-1$</span> فتصغر النسبة إلى <span class="math-inline">$0$</span>، وأخرى يجعل فيها <span class="math-inline">$\sin n\to1$</span> فتكبر النسبة بلا حد.</li>
+<li>لذلك لا <span class="math-inline">$f=O(n)$</span> ولا <span class="math-inline">$f=\Omega(n)$</span>، فالدالتان <strong>غير قابلتين للمقارنة</strong>؛ وهذا يدحض <code dir="ltr">trichotomy</code>.</li>
+</ol>
+<p><strong>ملاحظة دقة:</strong> القيم الصحيحة <span class="math-inline">$n$</span> تقارب جميع النقاط على محيط الدائرة (dense) لذا يمكن إيجاد متتاليات صحيحة ذات سلوكين؛ الكتاب يستخدم <span class="math-inline">$n$</span> الحقيقي للتوضيح.</p>
+<hr />
+<h3 id="sec-33">4.12 نوع السؤال: <code dir="ltr">Asymptotic Notation in Equations</code></h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;What does <span class="math-inline">$2n^2+3n+1=2n^2+\Theta(n)$</span> mean?&quot;</li>
+<li>&quot;Is <span class="math-inline">$\sum_{i=1}^n O(i)$</span> valid? What about <span class="math-inline">$O(1)+O(2)+\dots+O(n)$</span>?&quot;</li>
+</ul>
+<p><strong>الحل:</strong></p>
+<ol>
+<li>اشرح أن الرمز على اليمين يعني دالة مجهولة في المجموعة: <span class="math-inline">$\Theta(n)$</span> → <span class="math-inline">$f(n)\in\Theta(n)$</span>.</li>
+<li>في المثال: <span class="math-inline">$f(n)=3n+1$</span> لأن <span class="math-inline">$3n+1=\Theta(n)$</span>.</li>
+<li>في المجموع: <span class="math-inline">$\sum_{i=1}^n O(i)$</span> يحتوي رمزاً واحداً → مقبول، ويساوي <span class="math-inline">$\Theta(n^2)$</span> (لأن <span class="math-inline">$\sum_{i=1}^n i=\Theta(n^2)$</span>).</li>
+<li><span class="math-inline">$O(1)+O(2)+\dots+O(n)$</span> فيه <span class="math-inline">$n$</span> رمزاً → <span class="math-inline">$n$</span> ثوابت مجهولة مختلفة، فلا تفسير نظيف؛ غير مقبول.</li>
+</ol>
+<hr />
+<h3 id="sec-34">4.13 نوع السؤال: <code dir="ltr">Stirling</code> و<span class="math-inline">$\lg(n!)$</span></h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;Use Stirling's approximation to show <span class="math-inline">$\lg(n!)=\Theta(n\lg n)$</span>.&quot;</li>
+<li>&quot;Compare <span class="math-inline">$n!$</span> and <span class="math-inline">$2^n$</span>.&quot;</li>
+</ul>
+<p><strong>الحل الكامل:</strong></p>
+<ol>
+<li>اكتب <code dir="ltr">Stirling</code>.</li>
+<li>خذ <span class="math-inline">$\lg$</span>: <span class="math-inline">$\lg(n!)=\lg(\sqrt{2\pi n})+n\lg(n/e)+\lg(1+\Theta(1/n))$</span>.</li>
+<li>بسّط: <span class="math-inline">$\Theta(\lg n)+n\lg n-O(n)+\Theta(1/n)$</span>.</li>
+<li>الحد المهيمن <span class="math-inline">$n\lg n$</span> → <span class="math-inline">$\Theta(n\lg n)$</span>.</li>
+<li>للمقارنة مع <span class="math-inline">$2^n$</span>: <span class="math-inline">$\lg(2^n)=n$</span>، ونسبة اللوغاريتمات <span class="math-inline">$n\lg n/n=\lg n\to\infty$</span>؛ إذن <span class="math-inline">$n!$</span> أسرع بكثير من <span class="math-inline">$2^n$</span> (أي <span class="math-inline">$\lg(n!)$</span> أكبر رتبة).</li>
+</ol>
+<p><strong>الصياغة:</strong> اكتب <span class="math-inline">$\Theta$</span> في النهاية لأنك أثبتت الحدين العلوي والسفلي (من Stirling أو بحدّ <span class="math-inline">$n^n$</span> و<span class="math-inline">$(n/2)^{n/2}$</span>).</p>
+<hr />
+<h3 id="sec-35">4.14 نوع السؤال: تبسيط لوغاريتمات/أسس</h3>
+<p><strong>شكل السؤال:</strong></p>
+<ul>
+<li>&quot;Simplify <span class="math-inline">$\log_b a$</span> using change of base&quot; / &quot;Evaluate <span class="math-inline">$\log_2(8n)$</span>&quot; / &quot;Is <span class="math-inline">$\log_3 n=O(\log_2 n)$</span>?&quot;</li>
+<li>&quot;Compare <span class="math-inline">$n!$</span> vs <span class="math-inline">$2^n$</span>&quot; أو &quot;Prove <span class="math-inline">$n^2=o(3^n)$</span>&quot;.</li>
+</ul>
+<p><strong>الحل:</strong></p>
+<ol>
+<li>غيّر الأساس: <span class="math-inline">$\log_b a=\frac{\log_c a}{\log_c b}$</span> (الثابت <span class="math-inline">$\frac1{\log_c b}$</span>).</li>
+<li>استخدم <span class="math-inline">$\log_c(ab)=\log_c a+\log_c b$</span> و<span class="math-inline">$\log_b a^n=n\log_b a$</span>.</li>
+<li>للأسس: <span class="math-inline">$(a^m)^n=a^{mn}$</span> و<span class="math-inline">$a^m a^n=a^{m+n}$</span>.</li>
+<li>النتيجة: <span class="math-inline">$\log_3 n=\frac{\log_2 n}{\log_2 3}=\Theta(\log_2 n)$</span>.</li>
+<li>لـ <span class="math-inline">$n^2=o(3^n)$</span>: استخدم <span class="math-inline">$n^b=o(a^n)$</span> مع <span class="math-inline">$a=3&gt;1$</span> و<span class="math-inline">$b=2$</span>.</li>
+</ol>
+<hr />
+<h3 id="sec-36">4.15 نوع السؤال: تطبيق متطابقات اللوغاريتمات (سلايد 44)</h3>
+<p><strong>أمثلة تدريبية سريعة (مشتقة من المتطابقات المطلوبة):</strong></p>
+<ul>
+<li><span class="math-inline">$a=b^{\log_b a}$</span>: تحقق بالتعريف.</li>
+<li><span class="math-inline">$\log_c(ab)=\log_c a+\log_c b$</span>: لأن <span class="math-inline">$c^{\log_c a+\log_c b}=c^{\log_c a}c^{\log_c b}=ab$</span>.</li>
+<li><span class="math-inline">$\log_b a^n=n\log_b a$</span>: لأن <span class="math-inline">$b^{n\log_b a}=(b^{\log_b a})^n=(a)^n$</span>.</li>
+<li><span class="math-inline">$\log_b a=\frac{\log_c a}{\log_c b}$</span>: لأن <span class="math-inline">$b^{\log_c a/\log_c b}=(c^{\log_c b})^{\log_c a/\log_c b}=c^{\log_c a}=a$</span>.</li>
+<li><span class="math-inline">$\log_b(1/a)=-\log_b a$</span>: لأن <span class="math-inline">$\log_b(a^{-1})=-1\cdot\log_b a$</span>.</li>
+<li><span class="math-inline">$\log_b a=1/\log_a b$</span>: حالة خاصة من تغيير الأساس مع <span class="math-inline">$c=a$</span> (تحقق: <span class="math-inline">$\log_b a=\frac{\log_a a}{\log_a b}=\frac{1}{\log_a b}$</span>).</li>
+<li><span class="math-inline">$a^{\log_b c}=c^{\log_b a}$</span>: لأن <span class="math-inline">$a^{\log_b c}=(b^{\log_b a})^{\log_b c}=b^{\log_b a\cdot\log_b c}=c^{\log_b a}$</span>.</li>
+</ul>
+<p><strong>الصياغة:</strong> في الامتحان يمكنك كتابة &quot;By the change-of-base identity...&quot; ثم السطر الناتج.</p>
+<hr />
+<h2 id="sec-37">5. أفخاخ الامتحان والأخطاء الشائعة</h2>
+<h3 id="sec-38">5.1 أخطاء المفاهيم والصياغة</h3>
+<ol>
+<li>
+<p><strong>الخلط بين <span class="math-inline">$O$</span> و<span class="math-inline">$\Theta$</span>:</strong></p>
+<ul>
+<li><span class="math-inline">$n=O(n^2)$</span> صحيحة لكن ليست <code dir="ltr">tight</code>؛ إذا طُلب &quot;the complexity&quot; أو &quot;tight bound&quot; فالإجابة <span class="math-inline">$\Theta$</span> (هنا <span class="math-inline">$\Theta(n)$</span>).</li>
+<li>إثبات <span class="math-inline">$f=O(g)$</span> لا يكفي لإثبات <span class="math-inline">$f=\Theta(g)$</span>.</li>
+</ul>
+</li>
+<li>
+<p><strong>نسيان <span class="math-inline">$0\le$</span> في التعريف:</strong> صياغة <span class="math-inline">$O$</span> تشترط <span class="math-inline">$0\le f(n)$</span> للدوال غير السالبة.</p>
+</li>
+<li>
+<p><strong>اعتبار <code dir="ltr">o</code> مثل <code dir="ltr">O</code>:</strong> في <span class="math-inline">$O$</span> ثابت واحد يكفي؛ في <span class="math-inline">$o$</span> يجب أن يعمل <strong>لكل</strong> <span class="math-inline">$c&gt;0$</span>؛ لذلك <span class="math-inline">$n^2/1000\ne o(n^2)$</span> رغم أنه <span class="math-inline">$O(n^2)$</span> (بل <span class="math-inline">$\Theta(n^2)$</span>).</p>
+</li>
+<li>
+<p><strong>اعتبار <span class="math-inline">$\lim f/g=L$</span>:</strong> إذا كانت النهاية ثابتاً موجباً <span class="math-inline">$L$</span> فذلك <span class="math-inline">$f=\Theta(g)$</span> <strong>وليس</strong> <span class="math-inline">$f=o(g)$</span>؛ وإذا لم توجد النهاية (تذبذب) لا تحكم بالخطأ.</p>
+</li>
+<li>
+<p><strong>قلب اتجاه <span class="math-inline">$\Omega$</span>:</strong> <span class="math-inline">$\Omega$</span> تعني <span class="math-inline">$c g(n)\le f(n)$</span> (أي <span class="math-inline">$f$</span> فوق <span class="math-inline">$g$</span>)، وليست العكس.</p>
+</li>
+<li>
+<p><strong><code dir="ltr">Transpose Symmetry</code>:</strong> <span class="math-inline">$f=O(g)\iff g=\Omega(f)$</span>؛ خطأ شائع كتابة <span class="math-inline">$f=O(g)\iff g=O(f)$</span>.</p>
+</li>
+<li>
+<p><strong>الخلط بين <span class="math-inline">$\log$</span> والأس:</strong> <span class="math-inline">$n^b=o(a^n)$</span> لكل <span class="math-inline">$a&gt;1$</span> مهما كان <span class="math-inline">$b$</span>؛ ولا يصح إذا <span class="math-inline">$a=1$</span> (وهو غير مسموح أصلاً في الشرط <span class="math-inline">$a&gt;1$</span>).</p>
+</li>
+<li>
+<p><strong><code dir="ltr">lg² n</code> مقابل <code dir="ltr">lg lg n</code>:</strong> <span class="math-inline">$\lg^2 n=(\lg n)^2$</span> (تربيع القيمة)، أما <span class="math-inline">$\lg\lg n=\lg(\lg n)$</span> (تركيب). لا تخلط بينهما!</p>
+</li>
+<li>
+<p><strong><code dir="ltr">Stirling</code>:</strong> ناتج <span class="math-inline">$\lg(n!)=\Theta(n\lg n)$</span> وليس <span class="math-inline">$O(n)$</span> أو <span class="math-inline">$\Theta(n)$</span>؛ الحد المهيمن <span class="math-inline">$n\lg n$</span>.</p>
+</li>
+<li>
+<p><strong>حلقة <code dir="ltr">MERGE</code> وتفاصيل <code dir="ltr">i/j</code>:</strong> استخدام <code dir="ltr">&lt;</code> بدل <code dir="ltr">≤</code> يفقد الاستقرار؛ نسيان <span class="math-inline">$\infty$</span> يجعل حلقة <span class="math-inline">$k$</span> تخرج عن الحدود؛ نسيان <code dir="ltr">+1</code> في <code dir="ltr">n1</code> يسبب قراءة خاطئة.</p>
+</li>
+<li>
+<p><strong>تسلسل الاستدعاءات:</strong> <code dir="ltr">MERGE</code> يجب أن يُستدعى <strong>بعد</strong> النداءين التكراريين؛ استدعاؤه بينهما يدمج نصفاً مرتباً مع نصف غير مرتب فيتلف الناتج.</p>
+</li>
+<li>
+<p><strong>افتراض <span class="math-inline">$n$</span> قوة للعدد 2:</strong> يُذكر صراحة في السلايد 24؛ نسيه قد يُفقد درجة عند حل الـ Recurrence بالشجرة.</p>
+</li>
+<li>
+<p><strong>عدد مستويات الشجرة:</strong> عدد المستويات = <span class="math-inline">$\lg n+1$</span> وارتفاع الشجرة (عدد الأضلاع) = <span class="math-inline">$\lg n$</span>؛ الخلط بينهما خطأ شائع.</p>
+</li>
+<li>
+<p><strong>الرد على <span class="math-inline">$2^{2n}=O(2^n)$</span> بـ &quot;نعم لأن <span class="math-inline">$2n$</span> أكبر من <span class="math-inline">$n$</span>&quot;!</strong> هذا خطأ منطقي؛ لا بد من إثبات استحالة وجود <span class="math-inline">$c$</span> ثابت.</p>
+</li>
+<li>
+<p><strong><code dir="ltr">No Trichotomy</code>:</strong> لا تتسرع بالحكم أن الدالتين متقاربتان أو إحداهما <span class="math-inline">$O$</span> للأخرى عند التذبذب.</p>
+</li>
+<li>
+<p><strong><code dir="ltr">Reflexivity</code>:</strong> ليست صحيحة لـ <span class="math-inline">$o$</span> و<span class="math-inline">$\omega$</span> (فقط <span class="math-inline">$O,\Omega,\Theta$</span>).</p>
+</li>
+<li>
+<p><strong><code dir="ltr">log_b a</code> مع <span class="math-inline">$0&lt;b&lt;1$</span>:</strong> خصائص الرتابة في السلايد 43 تفترض <span class="math-inline">$b&gt;1$</span>؛ احترس إذا أعطاك السؤال قاعدة بين 0 و1.</p>
+</li>
+<li>
+<p><strong><code dir="ltr">2n²+3n+1 = 2n² + Θ(n)</code>:</strong> لا تفهمها كمساواة عددية عادية، بل كاختصار لدالة مجهولة.</p>
+</li>
+</ol>
+<h3 id="sec-39">5.2 أخطاء مطبعية في سلايدات المحاضرة (تنبيه صريح)</h3>
+<table>
+<thead>
+<tr>
+<th>السلايد</th>
+<th>الخطأ المكتوب</th>
+<th>التصحيح العلمي</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>سلايد 3</strong></td>
+<td><code dir="ltr">n₁ = q - p - 1</code></td>
+<td><code dir="ltr">n₁ = q - p + 1</code> (كما في سلايد 4)</td>
+</tr>
+<tr>
+<td><strong>سلايد 3</strong></td>
+<td><code dir="ltr">r = n₁ + n₂</code></td>
+<td>الصحيح: <span class="math-inline">$n = r-p+1 = n_1+n_2$</span>، أي <span class="math-inline">$r = p+n_1+n_2-1$</span> (وليس <span class="math-inline">$r=n_1+n_2$</span> بدقة)</td>
+</tr>
+<tr>
+<td><strong>سلايد 5</strong></td>
+<td><code dir="ltr">R[1, ··· , n₁ + 1]</code></td>
+<td><code dir="ltr">R[1, ··· , n₂ + 1]</code></td>
+</tr>
+<tr>
+<td><strong>سلايد 7</strong></td>
+<td>الحالة القاعدية مكتوبة <span class="math-inline">$\theta(1)$</span> لـ <span class="math-inline">$n\le1$</span> (استخدام <span class="math-inline">$\theta$</span> صغير)</td>
+<td>المقصود <span class="math-inline">$\Theta(1)$</span> (كبير)؛ الرمز <span class="math-inline">$\theta$</span> الصغير له معنى مختلف في نظرية الأعداد</td>
+</tr>
+<tr>
+<td><strong>سلايد 24</strong></td>
+<td><code dir="ltr">D(n) = (1)</code></td>
+<td><code dir="ltr">D(n) = Θ(1)</code></td>
+</tr>
+<tr>
+<td><strong>سلايدات 9–21 (المثال)</strong></td>
+<td>شجرة التقسيم تقسم 9 إلى <strong>4 + 5</strong> (يسار 4)</td>
+<td>Pseudocode بـ <span class="math-inline">$q=\lfloor(p+r)/2\rfloor$</span> يعطي <strong>5 + 4</strong> (يسار 5) عند <span class="math-inline">$p=1,r=9$</span>؛ الشكل المرسوم يستخدم تقسيم <span class="math-inline">$\lfloor n/2\rfloor$</span> يساراً. الاختلاف لا يؤثر على النتيجة النهائية</td>
+</tr>
+<tr>
+<td><strong>سلايد 25</strong></td>
+<td>&quot;a tree with <span class="math-inline">$h$</span> levels has <span class="math-inline">$2^{h-1}=n$</span> nodes&quot;</td>
+<td>صحيحة إذا <span class="math-inline">$h$</span> عدد المستويات؛ لكن انتبه: ارتفاع الشجرة (<code dir="ltr">height</code>) = <span class="math-inline">$\lg n$</span> وليس <span class="math-inline">$\lg n+1$</span> (السلايد 26 توضح ذلك)</td>
+</tr>
+<tr>
+<td><strong>سلايد 45</strong></td>
+<td>بعض الطبعات/OCR تظهر <span class="math-inline">$\lg(n!)=O(n\lg n)$</span></td>
+<td>الصحيح من <code dir="ltr">Stirling</code> هو <span class="math-inline">$\lg(n!)=\Theta(n\lg n)$</span> (كما في صورة السلايد)</td>
+</tr>
+<tr>
+<td><strong>سلايد 46</strong></td>
+<td><code dir="ltr">Task 10 Min</code> مع ترقيم <code dir="ltr">1-</code></td>
+<td>مجرد ترقيم للسؤال، لا يوجد جزء <code dir="ltr">2-</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>قاعدة التعامل في الامتحان:</strong> إذا واجهت في ورقة الامتحان خطأً مماثلاً، اتبع <strong>الصحيح الرياضي</strong> واذكر التصحيح؛ أما إذا كان السؤال يعتمد على رقم السلايد (مثل شكل الشجرة المرسوم) فاتبع الشكل المطلوب ووضّح أنه اختيار توازن بديل لنفس الخوارزمية.</p>
+</blockquote>
+<hr />
+<h2 id="sec-40">6. ورقة المراجعة السريعة قبل اللجنة (<code dir="ltr">Cheat Sheet</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>الموضوع</th>
+<th>القاعدة / المعادلة / النتيجة</th>
+<th>ملاحظة القرار السريع</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code dir="ltr">MergeSort</code> معادلة</strong></td>
+<td><span class="math-inline">$T(n)=\Theta(1)$</span> إن <span class="math-inline">$n\le1$</span>، وإلا <span class="math-inline">$2T(n/2)+\Theta(n)$</span></td>
+<td><span class="math-inline">$a=2,b=2,f=\Theta(n)$</span> → <span class="math-inline">$\Theta(n\lg n)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">MERGE</code> سطور 1–9</strong></td>
+<td><span class="math-inline">$2(n_1+n_2)+8=2n+8$</span></td>
+<td><span class="math-inline">$\Theta(n)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">MERGE</code> سطور 10–17</strong></td>
+<td><span class="math-inline">$\le 6n+2$</span></td>
+<td><span class="math-inline">$\Theta(n)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">MERGE</code> كامل</strong></td>
+<td><span class="math-inline">$8n+10$</span></td>
+<td><span class="math-inline">$O(n)$</span> / <span class="math-inline">$\Theta(n)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Recursion Tree</code> MergeSort</strong></td>
+<td>كل مستوى <span class="math-inline">$cn$</span>، المستويات <span class="math-inline">$\lg n+1$</span></td>
+<td>المجموع <span class="math-inline">$cn\lg n+cn=\Theta(n\lg n)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Master Theorem</code> حالة 2</strong></td>
+<td><span class="math-inline">$f(n)=\Theta(n^{\log_b a})\Rightarrow\Theta(n^{\log_b a}\lg n)$</span></td>
+<td>لـ MergeSort <span class="math-inline">$\log_2 2=1$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Substitution</code></strong></td>
+<td>خمّن <span class="math-inline">$d n\lg n$</span>، استخدم <span class="math-inline">$\lg(n/2)=\lg n-1$</span></td>
+<td>تحتاج <span class="math-inline">$d\ge c$</span> و<span class="math-inline">$d\ge2c$</span> للقاعدة</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">O</code></strong></td>
+<td><span class="math-inline">$\exists c,n_0&gt;0:\ 0\le f\le cg\ \forall n\ge n_0$</span></td>
+<td>حد علوي؛ مثل <span class="math-inline">$2n^2=O(n^3)$</span> (<span class="math-inline">$c=1,n_0=2$</span>)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Ω</code></strong></td>
+<td><span class="math-inline">$\exists c,n_0&gt;0:\ 0\le cg\le f\ \forall n\ge n_0$</span></td>
+<td>حد سفلي؛ مثل <span class="math-inline">$\sqrt n=\Omega(\lg n)$</span> (<span class="math-inline">$c=1,n_0=16$</span>)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Θ</code></strong></td>
+<td><span class="math-inline">$c_1g\le f\le c_2g$</span></td>
+<td><span class="math-inline">$f=\Theta(g)\iff f=O(g)\land f=\Omega(g)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">o</code></strong></td>
+<td><span class="math-inline">$\forall c&gt;0\ \exists n_0:\ f&lt;cg$</span>؛ مكافئ <span class="math-inline">$\lim f/g=0$</span></td>
+<td>حد علوي غير حاد؛ <span class="math-inline">$n^2/1000\ne o(n^2)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">ω</code></strong></td>
+<td><span class="math-inline">$\forall c&gt;0\ \exists n_0:\ cg&lt;f$</span>؛ مكافئ <span class="math-inline">$\lim f/g=\infty$</span></td>
+<td>حد سفلي غير حاد</td>
+</tr>
+<tr>
+<td><strong>المقارنة بالحدود</strong></td>
+<td><span class="math-inline">$O:\le,\ \Omega:\ge,\ \Theta:=,\ o:&lt;,\ \omega:&gt;$</span></td>
+<td>لا <code dir="ltr">trichotomy</code> للدوال</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Transitivity</code></strong></td>
+<td><span class="math-inline">$f=O(g),g=O(h)\Rightarrow f=O(h)$</span></td>
+<td>تنطبق لكل الرموز</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Transpose Symmetry</code></strong></td>
+<td><span class="math-inline">$f=O(g)\iff g=\Omega(f)$</span></td>
+<td>وكذلك <span class="math-inline">$o\leftrightarrow\omega$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Symmetry</code></strong></td>
+<td><span class="math-inline">$f=\Theta(g)\iff g=\Theta(f)$</span></td>
+<td>للـ <span class="math-inline">$\Theta$</span> فقط</td>
+</tr>
+<tr>
+<td><strong>الأسس</strong></td>
+<td><span class="math-inline">$a^{-1}=1/a$</span>، <span class="math-inline">$(a^m)^n=a^{mn}$</span>، <span class="math-inline">$a^ma^n=a^{m+n}$</span></td>
+<td><span class="math-inline">$2^{n+1}=2\cdot2^n$</span>؛ <span class="math-inline">$2^{2n}=4^n$</span></td>
+</tr>
+<tr>
+<td><strong>Poly vs Exp</strong></td>
+<td><span class="math-inline">$\lim n^b/a^n=0$</span> (<span class="math-inline">$a&gt;1$</span>) <span class="math-inline">$\Rightarrow n^b=o(a^n)$</span></td>
+<td><span class="math-inline">$n^2=o(3^n)$</span></td>
+</tr>
+<tr>
+<td><strong>Log vs Poly</strong></td>
+<td><span class="math-inline">$\lg^b n=o(n^a)$</span></td>
+<td><span class="math-inline">$\lg^2 n$</span> أبطأ من <span class="math-inline">$\sqrt n$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">e^x</code> متباينة</strong></td>
+<td><span class="math-inline">$e^x\ge1+x$</span> لكل <span class="math-inline">$x$</span></td>
+<td>عند 0 يقتربان</td>
+</tr>
+<tr>
+<td><strong>اللوغاريتمات</strong></td>
+<td><span class="math-inline">$\lg n=\log_2 n$</span>، <span class="math-inline">$\lg^2n=(\lg n)^2$</span>، <span class="math-inline">$\lg\lg n=\lg(\lg n)$</span></td>
+<td>لا تخلط بين التربيع والتركيب</td>
+</tr>
+<tr>
+<td><strong>تغيير الأساس</strong></td>
+<td><span class="math-inline">$\log_b a=\frac{\log_c a}{\log_c b}$</span></td>
+<td>يغيّر القيمة بثابت</td>
+</tr>
+<tr>
+<td><strong>اللوغاريتم متطابقات</strong></td>
+<td><span class="math-inline">$\log_c(ab)=\log_c a+\log_c b$</span>، <span class="math-inline">$\log_b a^n=n\log_b a$</span>، <span class="math-inline">$a^{\log_b c}=c^{\log_b a}$</span></td>
+<td>استخدمها في التبسيط</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Stirling</code></strong></td>
+<td><span class="math-inline">$n!=\sqrt{2\pi n}(n/e)^n(1+\Theta(1/n))$</span></td>
+<td><span class="math-inline">$\lg(n!)=\Theta(n\lg n)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Task</code></strong></td>
+<td><span class="math-inline">$2^{n+1}=O(2^n)$</span> بـ <span class="math-inline">$c=2$</span>؛ <span class="math-inline">$2^{2n}\ne O(2^n)$</span></td>
+<td>الأخيرة: <span class="math-inline">$2^n\le c$</span> مستحيل</td>
+</tr>
+<tr>
+<td><strong>ترتيب النمو</strong></td>
+<td><span class="math-inline">$1&lt;\lg n&lt;\sqrt n&lt;n&lt;n\lg n&lt;n^2&lt;n^3&lt;2^n&lt;n!$</span></td>
+<td>من سلايد 48–49</td>
+</tr>
+<tr>
+<td><strong>أسماء التعقيد</strong></td>
+<td>constant, logarithmic, log-squared, linear, quadratic, cubic, polynomial, exponential</td>
+<td>احفظ الجدول</td>
+</tr>
+<tr>
+<td><strong>أفضل/أسوأ/متوسط MergeSort</strong></td>
+<td>جميعها <span class="math-inline">$\Theta(n\lg n)$</span></td>
+<td>التقسيم لا يعتمد على القيم</td>
+</tr>
+<tr>
+<td><strong>مساحة MergeSort</strong></td>
+<td><span class="math-inline">$\Theta(n)$</span> إضافية + <span class="math-inline">$\Theta(\lg n)$</span> مكدس</td>
+<td>ليس <code dir="ltr">in-place</code></td>
+</tr>
+<tr>
+<td><strong>استقرار MergeSort</strong></td>
+<td><code dir="ltr">Stable</code></td>
+<td>بسبب <code dir="ltr">L[i] ≤ R[j]</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-41">7. اختبر فهمك (أسئلة امتحان محلولة بالتبرير)</h2>
+<blockquote>
+<p><strong>10 أسئلة متنوعة:</strong> اختيار من متعدد، صح/خطأ مع التصويب، ومسائل قصيرة. لكل سؤال الإجابة الصحيحة + سببها + سبب خطأ البدائل.</p>
+</blockquote>
+<h3 id="sec-42">السؤال 1 (MCQ) — <code dir="ltr">MergeSort</code> Recurrence</h3>
+<p>ما هي المعادلة التكرارية الصحيحة لـ <code dir="ltr">MergeSort</code> (بافتراض <span class="math-inline">$n$</span> قوة للعدد 2)؟</p>
+<p>A) <span class="math-inline">$T(n)=2T(n/2)+\Theta(n)$</span>
+B) <span class="math-inline">$T(n)=T(n/2)+T(n/2)+\Theta(1)$</span>
+C) <span class="math-inline">$T(n)=T(n-1)+\Theta(n)$</span>
+D) <span class="math-inline">$T(n)=2T(n/2)+\Theta(n^2)$</span></p>
+<p><strong>الإجابة الصحيحة: A</strong>
+<strong>لماذا؟</strong> <code dir="ltr">MergeSort</code> يقسّم إلى مسألتين حجم كل منهما <span class="math-inline">$n/2$</span> (فـ <span class="math-inline">$2T(n/2)$</span>) والدمج خطي <span class="math-inline">$\Theta(n)$</span>. الخيار B يخطئ في تكلفة الدمج (يضع ثابتاً بدل <span class="math-inline">$\Theta(n)$</span>)؛ C هي recurrence لخوارزمية تطرح عنصراً واحداً (مثل <code dir="ltr">Insertion Sort</code> في أسوأ حالة)؛ D تضع تكلفة دمج تربيعية وهو خطأ لأن <code dir="ltr">MERGE</code> خطي.</p>
+<hr />
+<h3 id="sec-43">السؤال 2 (MCQ) — تحليل <code dir="ltr">MERGE</code></h3>
+<p>كم عدد مرات تنفيذ جسم الحلقة <code dir="ltr">for k = p to r</code> في <code dir="ltr">MERGE</code> على جزء حجمه <span class="math-inline">$n$</span>؟</p>
+<p>A) <span class="math-inline">$n-1$</span>
+B) <span class="math-inline">$n$</span>
+C) <span class="math-inline">$n+1$</span>
+D) <span class="math-inline">$2n$</span></p>
+<p><strong>الإجابة الصحيحة: B (<span class="math-inline">$n$</span>)</strong>
+<strong>لماذا؟</strong> عدد المواضع من <span class="math-inline">$p$</span> إلى <span class="math-inline">$r$</span> شاملاً الطرفين هو <span class="math-inline">$r-p+1=n_1+n_2=n$</span>، والحلقة تنفّذ الجسم مرة واحدة لكل قيمة <span class="math-inline">$k$</span>. الخيار C هو عدد <strong>اختبارات الشرط</strong> في رأس الحلقة (وليس تنفيذ الجسم)، والخيار A يخطئ بفقدان عنصر، وD يضاعف العدد.</p>
+<hr />
+<h3 id="sec-44">السؤال 3 (صح/خطأ) — <code dir="ltr">Θ</code> و<code dir="ltr">O</code></h3>
+<p><strong>العبارة:</strong> &quot;إذا كان <span class="math-inline">$f(n)=O(g(n))$</span> فإن <span class="math-inline">$f(n)=\Theta(g(n))$</span>.&quot;</p>
+<p><strong>الإجابة: خطأ.</strong>
+<strong>التصويب:</strong> <span class="math-inline">$f=O(g)$</span> تعني حداً علويًا فقط؛ مثال: <span class="math-inline">$n=O(n^2)$</span> صحيح لكن <span class="math-inline">$n\ne\Theta(n^2)$</span> (لأن <span class="math-inline">$n$</span> تنمو أبطأ بكثير). للوصول إلى <span class="math-inline">$\Theta$</span> يجب إثبات <span class="math-inline">$\Omega$</span> أيضاً: <span class="math-inline">$f=\Theta(g)\iff f=O(g)\land f=\Omega(g)$</span>.</p>
+<hr />
+<h3 id="sec-45">السؤال 4 (صح/خطأ) — <code dir="ltr">o</code> و<code dir="ltr">ω</code></h3>
+<p><strong>العبارة:</strong> &quot;<span class="math-inline">$n^2/1000=o(n^2)$</span>.&quot;</p>
+<p><strong>الإجابة: خطأ.</strong>
+<strong>التصويب:</strong> حسب تعريف <span class="math-inline">$o$</span> يجب أن تنجح <span class="math-inline">$n^2/1000&lt;c\,n^2$</span> <strong>لكل</strong> <span class="math-inline">$c&gt;0$</span>، أي <span class="math-inline">$1/1000&lt;c$</span> لكل <span class="math-inline">$c&gt;0$</span>، وهذا مستحيل عند <span class="math-inline">$c=1/2000$</span>. وبالنهاية: <span class="math-inline">$\lim (n^2/1000)/n^2=1/1000\ne0$</span>. الصحيح: <span class="math-inline">$n^2/1000=\Theta(n^2)$</span> (لأن النسبة ثابت موجب).</p>
+<hr />
+<h3 id="sec-46">السؤال 5 (MCQ) — <code dir="ltr">MERGE</code> والاستقرار</h3>
+<p>أي شرط في <code dir="ltr">MERGE</code> يحافظ على <code dir="ltr">Stability</code>؟</p>
+<p>A) <code dir="ltr">if L[i] &lt; R[j]</code>
+B) <code dir="ltr">if L[i] &lt;= R[j]</code>
+C) <code dir="ltr">if L[i] &gt; R[j]</code>
+D) <code dir="ltr">if R[j] &lt;= L[i]</code></p>
+<p><strong>الإجابة الصحيحة: B</strong>
+<strong>لماذا؟</strong> عند التساوي (<code dir="ltr">L[i] == R[j]</code>) نأخذ من <span class="math-inline">$L$</span> (النصف الأيسر) أولاً، فيبقى الترتيب النسبي للعناصر المتساوية كما كان في الدخل. الخيار A عند التساوي يذهب إلى <code dir="ltr">else</code> فيأخذ من <span class="math-inline">$R$</span> أولاً فيقلب ترتيب المتساويين ويفقد الاستقرار؛ C وD يعكسان منطق المقارنة أصلاً (ويؤديان إلى فرز تنازلي/خاطئ).</p>
+<hr />
+<h3 id="sec-47">السؤال 6 (مسألة قصيرة) — إثبات <span class="math-inline">$O$</span></h3>
+<p><strong>أثبت أن <span class="math-inline">$3n^2+7n=O(n^2)$</span> مع تحديد <span class="math-inline">$c$</span> و<span class="math-inline">$n_0$</span>.</strong></p>
+<p><strong>الحل:</strong>
+نريد <span class="math-inline">$0\le 3n^2+7n\le c\,n^2$</span> لكل <span class="math-inline">$n\ge n_0$</span>.</p>
+<ul>
+<li><span class="math-inline">$3n^2+7n\le 3n^2+7n^2=10n^2$</span> لكل <span class="math-inline">$n\ge1$</span>.</li>
+<li>إذن <span class="math-inline">$c=10$</span> و<span class="math-inline">$n_0=1$</span> (أيضاً <span class="math-inline">$c=10$</span>، أو يمكن <span class="math-inline">$c=4$</span> و<span class="math-inline">$n_0=7$</span> لأن <span class="math-inline">$7n\le n^2$</span> إن <span class="math-inline">$n\ge7$</span>).
+<strong>لماذا الصياغة؟</strong> لا بد من كتابة المتباينة وسلسلة التبسيط ثم <span class="math-inline">$c,n_0$</span> صريحين؛ الإجابة &quot;لأن الحد المهيمن <span class="math-inline">$n^2$</span>&quot; وحدها لا تكفي لإثبات التعريف.</li>
+</ul>
+<hr />
+<h3 id="sec-48">السؤال 7 (مسألة قصيرة) — <code dir="ltr">Recursion Tree</code></h3>
+<p>حل <span class="math-inline">$T(n)=2T(n/2)+cn$</span>، <span class="math-inline">$T(1)=c$</span>، باستخدام <code dir="ltr">Recursion Tree</code>، ثم بيّن لماذا الناتج <span class="math-inline">$\Theta(n\lg n)$</span>.</p>
+<p><strong>الحل:</strong></p>
+<ol>
+<li>المستوى 0: كلفة <span class="math-inline">$cn$</span>.</li>
+<li>المستوى 1: <span class="math-inline">$2$</span> عقدتان كلفة كل منهما <span class="math-inline">$c(n/2)$</span> → المجموع <span class="math-inline">$cn$</span>.</li>
+<li>بالاستقراء المستوى <span class="math-inline">$i$</span>: <span class="math-inline">$2^i\cdot c(n/2^i)=cn$</span>.</li>
+<li>الشجرة تنتهي عند حجم 1: <span class="math-inline">$n/2^i=1\Rightarrow i=\lg n$</span>؛ عدد المستويات <span class="math-inline">$\lg n+1$</span>.</li>
+<li>المجموع: <span class="math-inline">$T(n)=cn(\lg n+1)=cn\lg n+cn$</span>.</li>
+<li>الحد المهيمن <span class="math-inline">$cn\lg n$</span> → <span class="math-inline">$\Theta(n\lg n)$</span> (الإسقاط: <span class="math-inline">$cn=O(n\lg n)$</span> فلا يزيد الرتبة).</li>
+</ol>
+<p><strong>لماذا <span class="math-inline">$\Theta$</span> وليس <span class="math-inline">$O$</span>؟</strong> حصلنا على مجموع <strong>مساوٍ</strong> لـ <span class="math-inline">$cn\lg n+cn$</span>، فهو حد علوي وسفلي معاً.</p>
+<hr />
+<h3 id="sec-49">السؤال 8 (مسألة قصيرة) — <code dir="ltr">Task 10 Min</code></h3>
+<p>أجب مع التبرير: هل <span class="math-inline">$2^{n+1}=O(2^n)$</span>؟ وهل <span class="math-inline">$2^{2n}=O(2^n)$</span>؟</p>
+<p><strong>الحل:</strong></p>
+<ul>
+<li><strong>الأولى: نعم.</strong> <span class="math-inline">$2^{n+1}=2\cdot2^n\le c\cdot2^n$</span> باختيار <span class="math-inline">$c=2$</span> لكل <span class="math-inline">$n\ge0$</span>.</li>
+<li><strong>الثانية: لا.</strong> لو وُجد <span class="math-inline">$c&gt;0$</span> و<span class="math-inline">$n_0$</span> بحيث <span class="math-inline">$2^{2n}=(2^n)^2\le c\,2^n$</span> لكل <span class="math-inline">$n\ge n_0$</span>، لغيّرنا بالقسمة على <span class="math-inline">$2^n$</span>: <span class="math-inline">$2^n\le c$</span> لكل <span class="math-inline">$n\ge n_0$</span>، وهو مستحيل لأن <span class="math-inline">$2^n\to\infty$</span>؛ لأي <span class="math-inline">$c$</span> اختر <span class="math-inline">$n&gt;\log_2 c$</span> فتحصل على تناقض. إذن <span class="math-inline">$2^{2n}\ne O(2^n)$</span>.</li>
+</ul>
+<p><strong>لماذا الصياغة؟</strong> في &quot;لا&quot; اكتب فرضاً للتناقض وقسمة صريحة؛ في &quot;نعم&quot; اكتب <span class="math-inline">$c$</span> و<span class="math-inline">$n_0$</span> صريحين.</p>
+<hr />
+<h3 id="sec-50">السؤال 9 (MCQ) — الخصائص العلائقية</h3>
+<p>أي علاقة من التالي <strong>صحيحة دائماً</strong>؟</p>
+<p>A) <span class="math-inline">$f(n)=\Theta(g(n))\Rightarrow g(n)=O(f(n))$</span> فقط، وليس العكس
+B) <span class="math-inline">$f(n)=O(g(n))\iff g(n)=\Theta(f(n))$</span>
+C) <span class="math-inline">$f(n)=O(g(n))\iff g(n)=\Omega(f(n))$</span>
+D) <span class="math-inline">$f(n)=o(g(n))\Rightarrow f(n)=\Theta(g(n))$</span></p>
+<p><strong>الإجابة الصحيحة: C</strong>
+<strong>لماذا؟</strong> هذه هي <code dir="ltr">Transpose Symmetry</code>: <span class="math-inline">$f=O(g)\iff g=\Omega(f)$</span>. الخيار A صحيح جزئياً لكنه ليس &quot;العكس&quot; الصحيح؛ العلاقة في الواقع تكافؤ <code dir="ltr">iff</code> (<code dir="ltr">Symmetry</code> للـ <span class="math-inline">$\Theta$</span>). الخيار B يخلط بين <span class="math-inline">$O$</span> و<span class="math-inline">$\Theta$</span>؛ الخيار D خطأ لأن <span class="math-inline">$o$</span> هي علاقة حد أعلى غير حاد (تنافي <span class="math-inline">$\Theta$</span>، لأن <span class="math-inline">$\Theta$</span> تتطلب حداً سفلياً أيضاً).</p>
+<hr />
+<h3 id="sec-51">السؤال 10 (مسألة قصيرة) — <code dir="ltr">Stirling</code> واللوغاريتمات</h3>
+<p>استخدم <code dir="ltr">Stirling&#x27;s approximation</code> لبيان <span class="math-inline">$\lg(n!)=\Theta(n\lg n)$</span>، ثم رتّب تصاعدياً: <span class="math-inline">$n!$</span>، <span class="math-inline">$2^n$</span>، <span class="math-inline">$n^2$</span>، <span class="math-inline">$\lg n$</span>، <span class="math-inline">$n\lg n$</span>.</p>
+<p><strong>الحل:</strong></p>
+<ol>
+<li>من <code dir="ltr">Stirling</code>: <span class="math-inline">$n!=\sqrt{2\pi n}\,(n/e)^n\,(1+\Theta(1/n))$</span>.</li>
+<li>خذ <span class="math-inline">$\lg$</span>:
+<span class="math-display">$$\lg(n!)=\Theta(\lg n)+n\lg n-n\lg e+\Theta(1/n).$$</span></li>
+<li>الحد المهيمن <span class="math-inline">$n\lg n$</span> (لأن <span class="math-inline">$\lg n=o(n\lg n)$</span> و<span class="math-inline">$n=o(n\lg n)$</span>) → <span class="math-inline">$\lg(n!)=\Theta(n\lg n)$</span>. وبالمثل <span class="math-inline">$n!$</span> نفسها تنمو أسرع من <span class="math-inline">$2^n$</span> (لأن <span class="math-inline">$\lg(2^n)=n$</span> و<span class="math-inline">$\lg(n!)=\Theta(n\lg n)$</span> أكبر).</li>
+<li>الترتيب التصاعدي:
+<span class="math-display">$$\lg n \;&lt;\; n\lg n \;&lt;\; n^2 \;&lt;\; 2^n \;&lt;\; n!$$</span>
+لأن <span class="math-inline">$n\lg n=o(n^2)$</span>، <span class="math-inline">$n^2=o(2^n)$</span>، و<span class="math-inline">$2^n=o(n!)$</span> (من Stirling: <span class="math-inline">$2^n/n!=o(1)$</span>).</li>
+</ol>
+<p><strong>فخ شائع:</strong> كثير من الطلاب يضعون <span class="math-inline">$n^2$</span> قبل <span class="math-inline">$n\lg n$</span> خطأً؛ تذكّر أن <span class="math-inline">$n\lg n$</span> تسبق <span class="math-inline">$n^2$</span> لأن <span class="math-inline">$\lg n$</span> أقل من <span class="math-inline">$n$</span>.</p>
+<hr />
+<h2 id="sec-52">ملحق: تغطية سلايدات المحاضرة</h2>
+<table>
+<thead>
+<tr>
+<th>السلايدات</th>
+<th>المحتوى</th>
+<th>القسم في هذا الملف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–2</td>
+<td>الغلاف وقواعد المحاضرة</td>
+<td>— (إداري)</td>
+</tr>
+<tr>
+<td>3–4</td>
+<td><code dir="ltr">MergeSort</code> + <code dir="ltr">MERGE</code> pseudocode</td>
+<td>3.2، 3.3</td>
+</tr>
+<tr>
+<td>5–7</td>
+<td>تحليل <code dir="ltr">MERGE</code> lines 1–9 / 10–17 و<code dir="ltr">MergeSort</code></td>
+<td>3.4، 3.5</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code dir="ltr">Recursion Relation</code></td>
+<td>3.6</td>
+</tr>
+<tr>
+<td>9–21</td>
+<td>مثال 9 عناصر</td>
+<td>3.8</td>
+</tr>
+<tr>
+<td>22</td>
+<td>طرق حل الـ Recurrence</td>
+<td>3.7</td>
+</tr>
+<tr>
+<td>23–24</td>
+<td>تحليل <code dir="ltr">Divide and Conquer</code> و<code dir="ltr">MergeSort</code></td>
+<td>3.6، 3.9</td>
+</tr>
+<tr>
+<td>25–26</td>
+<td><code dir="ltr">Recursion Tree</code></td>
+<td>3.7، 3.9</td>
+</tr>
+<tr>
+<td>27–28</td>
+<td>مقدمة <code dir="ltr">Growth of Functions</code></td>
+<td>3.10.1</td>
+</tr>
+<tr>
+<td>29–30</td>
+<td><code dir="ltr">O-notation</code> + مثال</td>
+<td>3.10.2، 3.10.5</td>
+</tr>
+<tr>
+<td>31–32</td>
+<td><code dir="ltr">Ω-notation</code> + مثال</td>
+<td>3.10.3، 3.10.6</td>
+</tr>
+<tr>
+<td>33–34</td>
+<td><code dir="ltr">Θ-notation</code> + النظرية + المثال العربي</td>
+<td>3.10.4، 3.10.7</td>
+</tr>
+<tr>
+<td>35</td>
+<td><code dir="ltr">Asymptotic notation in equations</code></td>
+<td>3.10.8</td>
+</tr>
+<tr>
+<td>36</td>
+<td><code dir="ltr">o-notation</code></td>
+<td>3.10.9</td>
+</tr>
+<tr>
+<td>37</td>
+<td><code dir="ltr">ω-notation</code></td>
+<td>3.10.10</td>
+</tr>
+<tr>
+<td>38–40</td>
+<td>الخصائص العلائقية + <code dir="ltr">No Trichotomy</code></td>
+<td>3.11</td>
+</tr>
+<tr>
+<td>41</td>
+<td><code dir="ltr">Monotonicity</code></td>
+<td>3.12.1</td>
+</tr>
+<tr>
+<td>42</td>
+<td><code dir="ltr">Exponentials</code></td>
+<td>3.12.2</td>
+</tr>
+<tr>
+<td>43–44</td>
+<td><code dir="ltr">Logarithms</code> + المتطابقات</td>
+<td>3.12.3، 4.15</td>
+</tr>
+<tr>
+<td>45</td>
+<td><code dir="ltr">log vs poly</code> + <code dir="ltr">Factorials</code> + <code dir="ltr">Stirling</code></td>
+<td>3.12.3، 3.12.4، 4.13</td>
+</tr>
+<tr>
+<td>46–47</td>
+<td><code dir="ltr">Task 10 Min</code> + الحل</td>
+<td>3.13، سؤال 8</td>
+</tr>
+<tr>
+<td>48</td>
+<td>رسم نمو الدوال</td>
+<td>3.14</td>
+</tr>
+<tr>
+<td>49</td>
+<td>جدول <code dir="ltr">Complexity</code></td>
+<td>3.14</td>
+</tr>
+<tr>
+<td>50</td>
+<td>خاتمة</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>انتهى ملف المحاضرة 3.</strong> بالتوفيق في اللجنة.</p>
+
+</main>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  },
+  chtml: { scale: 1.05 }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  function setTheme(t) {
+    root.setAttribute('data-theme', t);
+    btn.textContent = t === 'dark' ? '☀️ نهاري' : '🌙 ليلي';
+    try { localStorage.setItem('cs301_lec3_theme', t); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('cs301_lec3_theme'); } catch (e) {}
+  setTheme(saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  btn.addEventListener('click', function () {
+    setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2900 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS301 — Lecture 4: Heapsort &amp; Priority Queues</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --surface-2: #eef3f8;
+  --text: #1c2733;
+  --muted: #5b6b7c;
+  --border: #d8e1ea;
+  --accent: #0b7285;
+  --accent-2: #e8590c;
+  --code-bg: #0f172a;
+  --code-text: #e6edf6;
+  --inline-code-bg: #e9f1f8;
+  --inline-code-text: #0b4a6f;
+  --mark: #fff3bf;
+  --shadow: 0 8px 24px rgba(16, 42, 67, 0.08);
+}
+html[data-theme="dark"] {
+  --bg: #0d141c;
+  --surface: #121c26;
+  --surface-2: #182633;
+  --text: #e7eef6;
+  --muted: #9db0c2;
+  --border: #24384a;
+  --accent: #4dd0e1;
+  --accent-2: #ffa94d;
+  --code-bg: #0a1017;
+  --code-text: #e6edf6;
+  --inline-code-bg: #1b2c3b;
+  --inline-code-text: #8fe3f0;
+  --mark: #5c4b00;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+* { box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Cairo", "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif;
+  line-height: 1.95;
+  -webkit-font-smoothing: antialiased;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar .brand { font-weight: 800; font-size: 0.98rem; color: var(--accent); }
+.topbar .actions { display: flex; gap: 8px; }
+.topbar button {
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease;
+}
+.topbar button:hover { background: var(--border); }
+.topbar button:active { transform: scale(0.97); }
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 22px 80px;
+}
+h1, h2, h3, h4 {
+  line-height: 1.45;
+  scroll-margin-top: 78px;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  margin: 8px 0 18px;
+  color: var(--accent);
+}
+h2 {
+  font-size: clamp(1.28rem, 2.1vw, 1.7rem);
+  margin: 46px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--border);
+  color: var(--accent);
+}
+h3 {
+  font-size: clamp(1.1rem, 1.7vw, 1.32rem);
+  margin: 32px 0 10px;
+  color: var(--accent-2);
+}
+h4 { font-size: 1.05rem; margin: 24px 0 8px; }
+p, li { font-size: 1rem; }
+p { margin: 10px 0; }
+ul, ol { padding-inline-start: 1.5em; }
+li { margin: 5px 0; }
+strong { font-weight: 700; }
+a { color: var(--accent); }
+blockquote {
+  margin: 16px 0;
+  padding: 12px 18px;
+  background: var(--surface);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 10px;
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+blockquote p { margin: 6px 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--inline-code-bg);
+  color: var(--inline-code-text);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 6px;
+  padding: 1px 6px;
+  direction: ltr;
+  unicode-bidi: embed;
+  white-space: nowrap;
+}
+pre.code-block {
+  direction: ltr;
+  text-align: left;
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 18px;
+  border-radius: 12px;
+  overflow-x: auto;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  line-height: 1.65;
+  tab-size: 4;
+}
+pre.code-block code {
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 0;
+  font-size: 0.88rem;
+  white-space: pre;
+  unicode-bidi: normal;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  font-size: 0.95rem;
+}
+thead th {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  text-align: start;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--border);
+}
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
+td code, th code { white-space: normal; }
+.math-inline, .math-display, mjx-container {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.math-inline { display: inline-block; }
+.math-display {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 14px 0;
+  text-align: center;
+}
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 18px 0 26px;
+  box-shadow: var(--shadow);
+}
+.toc summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 1.02rem;
+}
+.toc ul { list-style: none; padding: 8px 0 0; margin: 0; columns: 2; column-gap: 28px; }
+.toc li { break-inside: avoid; margin: 4px 0; }
+.toc-h2 { font-weight: 700; }
+.toc-h3 { padding-inline-start: 14px; font-size: 0.92rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+@media (max-width: 720px) {
+  body { line-height: 1.85; }
+  main { padding: 18px 14px 64px; }
+  .toc ul { columns: 1; }
+  table { display: block; overflow-x: auto; white-space: normal; }
+}
+@media print {
+  .topbar, .toc, .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  main { max-width: none; padding: 0; }
+  table, blockquote, pre.code-block { box-shadow: none; break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="brand">CS301 · Lecture 4 — Heapsort &amp; Priority Queues</div>
+  <div class="actions">
+    <button type="button" id="themeBtn" aria-label="تبديل الوضع الليلي">🌙 ليلي</button>
+    <button type="button" onclick="window.print()">🖨️ طباعة</button>
+  </div>
+</header>
+<main>
+<nav class="toc" aria-label="فهرس المحتويات"><details open><summary>فهرس المحتويات</summary><ul>
+<li class="toc-h2"><a href="#sec-1">1. الصورة الكبيرة وخريطة المحاضرة</a></li>
+<li class="toc-h3"><a href="#sec-2">1.1 ما المشكلة الأساسية التي تعالجها هذه المحاضرة؟</a></li>
+<li class="toc-h3"><a href="#sec-3">1.2 كيف ترتبط هذه المحاضرة بباقي المنهج؟</a></li>
+<li class="toc-h3"><a href="#sec-4">1.3 قائمة الموضوعات الفرعية التي ستتقنها بنهاية الملف</a></li>
+<li class="toc-h2"><a href="#sec-5">2. قاموس المصطلحات المضبوطة</a></li>
+<li class="toc-h2"><a href="#sec-6">3. الشرح التفصيلي للمفاهيم والخوارزميات</a></li>
+<li class="toc-h3"><a href="#sec-7">3.1 بنية الـ Heap وتمثيلها في مصفوفة</a></li>
+<li class="toc-h3"><a href="#sec-8">3.2 خاصية الـ Max-Heap وMin-Heap</a></li>
+<li class="toc-h3"><a href="#sec-9">3.3 إثبات أن ارتفاع الـ Heap ذي $n$ عنصر هو $\lfloor\lg n\rfloor$</a></li>
+<li class="toc-h3"><a href="#sec-10">3.4 MAX-HEAPIFY</a></li>
+<li class="toc-h3"><a href="#sec-11">3.5 BUILD-MAX-HEAP</a></li>
+<li class="toc-h3"><a href="#sec-12">3.6 HEAPSORT</a></li>
+<li class="toc-h3"><a href="#sec-13">3.7 Priority Queues (سلايد 76–81)</a></li>
+<li class="toc-h2"><a href="#sec-14">4. دليل الحل العملي (كيف ولماذا؟)</a></li>
+<li class="toc-h3"><a href="#sec-15">4.1 نوع السؤال: فحص هل المصفوفة max-heap؟ — Task 2 (سلايد 82)</a></li>
+<li class="toc-h3"><a href="#sec-16">4.2 نوع السؤال: تتبع MAX-HEAPIFY(A, i) — Task 1 (سلايد 82) ومثال السلايدات</a></li>
+<li class="toc-h3"><a href="#sec-17">4.3 نوع السؤال: تتبع BUILD-MAX-HEAP</a></li>
+<li class="toc-h3"><a href="#sec-18">4.4 نوع السؤال: تتبع HEAPSORT</a></li>
+<li class="toc-h3"><a href="#sec-19">4.5 نوع السؤال: إثبات ارتفاع الـ heap</a></li>
+<li class="toc-h3"><a href="#sec-20">4.6 نوع السؤال: تحليل MAX-HEAPIFY (Recurrence + Master Theorem)</a></li>
+<li class="toc-h3"><a href="#sec-21">4.7 نوع السؤال: تحليل BUILD-MAX-HEAP وزمن HEAPSORT</a></li>
+<li class="toc-h3"><a href="#sec-22">4.8 نوع السؤال: تتبع EXTRACT-MAX وINCREASE-KEY</a></li>
+<li class="toc-h3"><a href="#sec-23">4.9 نوع السؤال: التحقق من Build-Max-Min-Heap Example (سلايد 70)</a></li>
+<li class="toc-h2"><a href="#sec-24">5. أفخاخ الامتحان والأخطاء الشائعة</a></li>
+<li class="toc-h3"><a href="#sec-25">5.1 أخطاء الطلاب الشائعة (وكيف تتفاداها)</a></li>
+<li class="toc-h3"><a href="#sec-26">5.2 أخطاء السلايدات وتصحيحها (Errata)</a></li>
+<li class="toc-h2"><a href="#sec-27">6. ورقة المراجعة السريعة قبل اللجنة (Cheat Sheet)</a></li>
+<li class="toc-h3"><a href="#sec-28">6.1 جدول القوانين والتعقيدات</a></li>
+<li class="toc-h3"><a href="#sec-29">6.2 قواعد القرار السريعة (أي طريقة تختار عند رؤية السؤال؟)</a></li>
+<li class="toc-h2"><a href="#sec-30">7. اختبر فهمك (أسئلة امتحان محلولة بالتبرير)</a></li>
+<li class="toc-h3"><a href="#sec-31">Q1 (اختيار من متعدد)</a></li>
+<li class="toc-h3"><a href="#sec-32">Q2 (اختيار من متعدد)</a></li>
+<li class="toc-h3"><a href="#sec-33">Q3 (اختيار من متعدد)</a></li>
+<li class="toc-h3"><a href="#sec-34">Q4 (اختيار من متعدد)</a></li>
+<li class="toc-h3"><a href="#sec-35">Q5 (اختيار من متعدد)</a></li>
+<li class="toc-h3"><a href="#sec-36">Q6 (صح / خطأ مع التصويب)</a></li>
+<li class="toc-h3"><a href="#sec-37">Q7 (صح / خطأ مع التصويب)</a></li>
+<li class="toc-h3"><a href="#sec-38">Q8 (صح / خطأ مع التصويب)</a></li>
+<li class="toc-h3"><a href="#sec-39">Q9 (مسألة قصيرة — تتبع)</a></li>
+<li class="toc-h3"><a href="#sec-40">Q10 (مسألة قصيرة — Task 2 مع الإصلاح)</a></li>
+<li class="toc-h2"><a href="#sec-41">ملحق: تغطية سلايدات المحاضرة (Slide Coverage Map)</a></li>
+</ul></details></nav>
+<h1>CS301 — Lecture 4: Heapsort &amp; Priority Queues</h1>
+<blockquote>
+<p><strong>ملف مرجعي مستقل بالكامل</strong> لمحاضرة <em>Analysis and Design of Algorithms (CS301)</em> — Lecture 4 (الفصل السادس: <code dir="ltr">Heapsort</code>).
+كل ما تحتاجه للامتحان موجود هنا: بنية الـ <code dir="ltr">Heap</code> وتمثيلها بالمصفوفة، <code dir="ltr">Max-Heap Property</code>، إثبات ارتفاع الـ <code dir="ltr">Heap</code>، <code dir="ltr">MAX-HEAPIFY</code> سطراً بسطر مع تتبع كامل وتحليل <code dir="ltr">Recurrence</code>، <code dir="ltr">BUILD-MAX-HEAP</code> مع التتبع الكامل وإثبات <span class="math-inline">$O(n)$</span>، <code dir="ltr">HEAPSORT</code> مع التتبع الكامل، <code dir="ltr">Priority Queues</code> و<code dir="ltr">HEAP-INCREASE-KEY</code>، حل <code dir="ltr">Task 20 Min</code> كاملاً، تصحيح أخطاء السلايدات، <code dir="ltr">Cheat Sheet</code>، وعشرة أسئلة امتحان محلولة بالتبرير.</p>
+</blockquote>
+<hr />
+<h2 id="sec-1">1. الصورة الكبيرة وخريطة المحاضرة</h2>
+<h3 id="sec-2">1.1 ما المشكلة الأساسية التي تعالجها هذه المحاضرة؟</h3>
+<p>المحاضرة تعالج سؤالاً محورياً في الفرز:</p>
+<blockquote>
+<p><strong>كيف نجمع أفضل ما في <code dir="ltr">Insertion Sort</code> وأفضل ما في <code dir="ltr">Merge Sort</code> في خوارزمية واحدة؟</strong></p>
+</blockquote>
+<ul>
+<li><code dir="ltr">Merge Sort</code> يفرز في <span class="math-inline">$O(n\lg n)$</span> لكنه <strong>ليس <code dir="ltr">in-place</code></strong> (يحتاج مصفوفات مساعدة <span class="math-inline">$L, R$</span>).</li>
+<li><code dir="ltr">Insertion Sort</code> يفرز <strong><code dir="ltr">in-place</code></strong> لكنه يصل إلى <span class="math-inline">$\Theta(n^2)$</span> في أسوأ حالة.</li>
+<li>الحل: <strong><code dir="ltr">Heapsort</code></strong> الذي يستخدم بنية بيانات جديدة هي <strong><code dir="ltr">Heap</code> (Max-Heap)</strong> ليحقق:
+<ul>
+<li>زمن <strong><span class="math-inline">$O(n\lg n)$</span> في جميع الحالات</strong> (مثل <code dir="ltr">Merge Sort</code>).</li>
+<li><strong><code dir="ltr">in-place</code></strong> أي ذاكرة إضافية ثابتة <span class="math-inline">$O(1)$</span> (مثل <code dir="ltr">Insertion Sort</code>).</li>
+<li>ولذلك يُستخدم كدالة فرز مدمجة (<code dir="ltr">built-in sorting function</code>) في كثير من لغات البرمجة (كما تذكر السلايد 4).</li>
+</ul>
+</li>
+</ul>
+<p>البناء المنطقي للمحاضرة من الأسفل إلى الأعلى:</p>
+<p><pre class="code-block" dir="ltr"><code>Heap (شجرة ثنائية شبه كاملة مخزّنة في مصفوفة)
+   │
+   ├── Max-Heap Property  (الأب ≥ أبنائه)
+   │
+   ├── MAX-HEAPIFY(A, i)   ← يُصلح خطأً واحداً في عقدة i (زمن O(lg n))
+   │        │
+   │        └── BUILD-MAX-HEAP(A) ← يستدعي MAX-HEAPIFY من floor(n/2) حتى 1 (زمن O(n))
+   │                 │
+   │                 └── HEAPSORT(A) ← يستخرج الأكبر مراراً ويضعه في النهاية (زمن O(n lg n))
+   │
+   └── Priority Queue تطبيق مباشر للـ Heap:
+         INSERT / MAXIMUM / EXTRACT-MAX / INCREASE-KEY</code></pre></p>
+<h3 id="sec-3">1.2 كيف ترتبط هذه المحاضرة بباقي المنهج؟</h3>
+<table>
+<thead>
+<tr>
+<th>قبل هذه المحاضرة</th>
+<th>هذه المحاضرة</th>
+<th>بعدها</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="ltr">Insertion Sort</code> (<span class="math-inline">$\Theta(n^2)$</span>، <code dir="ltr">in-place</code>)، <code dir="ltr">Merge Sort</code> (<span class="math-inline">$\Theta(n\lg n)$</span>، ليس <code dir="ltr">in-place</code>)، <code dir="ltr">Recurrences</code>، <code dir="ltr">Master Theorem</code>، <code dir="ltr">Asymptotic Notation</code></td>
+<td><code dir="ltr">Heap</code>، <code dir="ltr">MAX-HEAPIFY</code>، <code dir="ltr">BUILD-MAX-HEAP</code>، <code dir="ltr">HEAPSORT</code>، <code dir="ltr">Priority Queues</code></td>
+<td><code dir="ltr">Quicksort</code> (مقارنة عملية مهمة)، <code dir="ltr">Sorting in Linear Time</code>، <code dir="ltr">Binary Search Trees</code>، <code dir="ltr">Greedy Algorithms</code> (مثل <code dir="ltr">Huffman</code> الذي يستخدم <code dir="ltr">Min-Priority Queue</code>)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code dir="ltr">Heapsort</code> هو أول تطبيق كامل لـ <strong><code dir="ltr">Master Theorem</code></strong> على <code dir="ltr">Recurrence</code> غير متوازنة: <span class="math-inline">$T(n)=T(2n/3)+\Theta(1)$</span>.</li>
+<li>فكرة <code dir="ltr">MAX-HEAPIFY</code> (&quot;أصلح خطأً واحداً ثم انزل للأسفل&quot;) هي نفس فكرة <code dir="ltr">sift-down</code> التي تُستخدم في <code dir="ltr">Priority Queues</code> وخوارزميات الرسم البياني.</li>
+<li><code dir="ltr">Min-Priority Queue</code> ستُستخدم لاحقاً في خوارزميات مثل <code dir="ltr">Prim</code> و<code dir="ltr">Dijkstra</code> وفي <code dir="ltr">Huffman Coding</code>.</li>
+</ul>
+<h3 id="sec-4">1.3 قائمة الموضوعات الفرعية التي ستتقنها بنهاية الملف</h3>
+<ul>
+<li>[ ] تعريف <code dir="ltr">Heap</code> كشجرة ثنائية شبه كاملة (<code dir="ltr">nearly complete binary tree</code>) وتمثيلها في مصفوفة <code dir="ltr">A[1..n]</code>.</li>
+<li>[ ] قوانين العلاقة بين العقد: <code dir="ltr">Parent(i)</code>، <code dir="ltr">Left(i)</code>، <code dir="ltr">Right(i)</code> و<code dir="ltr">Last Parent = floor(heap size / 2)</code>.</li>
+<li>[ ] تعريف <code dir="ltr">height of node</code> و<code dir="ltr">height of tree</code> واشتقاق <span class="math-inline">$h=\lfloor\lg n\rfloor$</span>.</li>
+<li>[ ] حساب أقل وأكبر عدد عقد في <code dir="ltr">Heap</code> بارتفاع <span class="math-inline">$h$</span>: <span class="math-inline">$2^h$</span> و<span class="math-inline">$2^{h+1}-1$</span>.</li>
+<li>[ ] تعريف <code dir="ltr">Max-Heap Property</code> و<code dir="ltr">Min-Heap Property</code> (بالتساوي <code dir="ltr">≥</code> و<code dir="ltr">≤</code> لا <code dir="ltr">&gt;</code> و<code dir="ltr">&lt;</code>).</li>
+<li>[ ] <code dir="ltr">MAX-HEAPIFY</code>: الكود سطراً بسطر، الشرط المسبق، التتبع الكامل، وتحليل أسوأ حالة <span class="math-inline">$T(n)=T(2n/3)+1$</span> والحد <code dir="ltr">2n/3</code>.</li>
+<li>[ ] <code dir="ltr">BUILD-MAX-HEAP</code>: الكود، التتبع الكامل للمصفوفة <code dir="ltr">⟨4,1,3,2,16,9,10,14,8,7⟩</code>، وإثبات <span class="math-inline">$O(n)$</span>.</li>
+<li>[ ] <code dir="ltr">HEAPSORT</code>: الكود، اشتقاق <span class="math-inline">$T(n)=O(n\lg n)$</span>، والتتبع الكامل خطوة A إلى J.</li>
+<li>[ ] <code dir="ltr">Priority Queue</code>: العمليات الأربع لكل من <code dir="ltr">Max-Priority Queue</code> و<code dir="ltr">Min-Priority Queue</code> وتطبيقاتها.</li>
+<li>[ ] <code dir="ltr">HEAP-EXTRACT-MAX</code> خطوة بخطوة.</li>
+<li>[ ] <code dir="ltr">HEAP-INCREASE-KEY</code>: الكود، التحليل <span class="math-inline">$O(\lg n)$</span>، والتتبع الكامل.</li>
+<li>[ ] حل <code dir="ltr">Task 20 Min</code>: (1) <code dir="ltr">MAX-HEAPIFY(A,3)</code> على مصفوفة 14 عنصراً، (2) فحص هل مصفوفة معينة <code dir="ltr">max-heap</code>.</li>
+<li>[ ] تصحيح جميع الأخطاء المطبعية في السلايدات و<code dir="ltr">Cheat Sheet</code> وأسئلة محلولة.</li>
+</ul>
+<blockquote>
+<p><strong>ملاحظة تغطية:</strong> المحاضرة تحتوي على <code dir="ltr">Task 20 Min</code> فقط (لا يوجد <code dir="ltr">Assignment</code> منفصل مسمى بهذا الاسم). جميع السلايدات (83 صفحة) مغطاة، بما فيها السلايدات الصورية التي لا يظهر نصها في <code dir="ltr">pdftotext</code> وقد فُحصت بصرياً. راجع القسم 5.2 وجدول تغطية السلايدات في الملحق.</p>
+</blockquote>
+<hr />
+<h2 id="sec-5">2. قاموس المصطلحات المضبوطة</h2>
+<table>
+<thead>
+<tr>
+<th>المصطلح الإنجليزي (ثابت حرفياً)</th>
+<th>المعنى الدقيق بالعربية</th>
+<th>متى ولماذا نستخدمه في صياغة الإجابة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code dir="ltr">Heap</code></strong></td>
+<td>شجرة ثنائية شبه كاملة (<code dir="ltr">nearly complete binary tree</code>) مخزّنة في مصفوفة وتخضع لخاصية الـ heap</td>
+<td>اسم بنية البيانات الأساسية؛ كُتب في السلايد 5 مصحوباً بملاحظة &quot;not garbage-collected storage&quot; للتمييز عن ذاكرة الـ heap</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">nearly complete binary tree</code></strong></td>
+<td>شجرة ثنائية ممتلئة في كل المستويات ما عدا المستوى الأخير الذي يُملأ من اليسار إلى اليمين</td>
+<td>التعريف الدقيق لشكل الـ <code dir="ltr">Heap</code>؛ يفسر لماذا يُمكِن تخزينه في مصفوفة بلا فراغات</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Max-Heap Property</code></strong></td>
+<td>لكل عقدة <span class="math-inline">$i$</span> (ما عدا الجذر): <span class="math-inline">$A[\text{PARENT}(i)] \ge A[i]$</span></td>
+<td>خاصية الـ max-heap؛ تُكتب بصيغة &quot;for all nodes <span class="math-inline">$i$</span>, excluding the root&quot;</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Min-Heap Property</code></strong></td>
+<td>لكل عقدة <span class="math-inline">$i$</span> (ما عدا الجذر): <span class="math-inline">$A[\text{PARENT}(i)] \le A[i]$</span></td>
+<td>خاصية الـ min-heap؛ تُستخدم في <code dir="ltr">Min-Priority Queue</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Height of node</code></strong></td>
+<td>عدد الحواف (<code dir="ltr">edges</code>) في أطول مسار بسيط من العقدة نزولاً إلى ورقة (<code dir="ltr">leaf</code>)</td>
+<td>التعريف الحرفي في السلايد 5 و12؛ الورقة ارتفاعها 0</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Height of heap</code></strong></td>
+<td>ارتفاع الجذر (<code dir="ltr">height of root</code>)</td>
+<td>يساوي <span class="math-inline">$\Theta(\lg n)$</span>، والقيمة الدقيقة <span class="math-inline">$\lfloor\lg n\rfloor$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">heapSize(A)</code> / <code dir="ltr">A.heap-size</code></strong></td>
+<td>عدد العناصر الفعالة داخل الـ heap (قد يقل عن <code dir="ltr">A.length</code> أثناء الفرز)</td>
+<td>متغير يجب التفريق بينه وبين <code dir="ltr">A.length</code>؛ في <code dir="ltr">HEAPSORT</code> ينقص تدريجياً</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">A.length</code></strong></td>
+<td>طول المصفوفة الكامل (عدد الخانات المخصصة)</td>
+<td>يظهر في <code dir="ltr">BUILD-MAX-HEAP</code> وفي حلقة <code dir="ltr">HEAPSORT</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Parent(i)</code></strong></td>
+<td><span class="math-inline">$\lfloor i/2 \rfloor$</span> (بالفهرسة <code dir="ltr">1-based</code>)</td>
+<td>إيجاد الأب في المصفوفة؛ يكتب دوماً بصيغة <code dir="ltr">1-based indexing</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Left(i)</code> / <code dir="ltr">Right(i)</code></strong></td>
+<td><span class="math-inline">$2i$</span> و <span class="math-inline">$2i+1$</span> على الترتيب</td>
+<td>إيجاد الابن الأيسر/الأيمن في المصفوفة</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Last Parent</code></strong></td>
+<td><span class="math-inline">$\lfloor \text{heap size}/2 \rfloor$</span></td>
+<td>آخر عقدة غير ورقة؛ هي نقطة بداية حلقة <code dir="ltr">BUILD-MAX-HEAP</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">MAX-HEAPIFY</code></strong></td>
+<td>الإجراء الذي يُصلح خاصية الـ max-heap في شجرة فرعية جذرها <span class="math-inline">$i$</span> بفرض أن الشجرتين الفرعيتين لابنيه max-heaps</td>
+<td>الخوارزمية الأساسية في المحاضرة؛ تُكتب بخط كبير لأنها اسم إجراء (procedure)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">BUILD-MAX-HEAP</code></strong></td>
+<td>إجراء بناء max-heap من مصفوفة غير مرتبة باستدعاء <code dir="ltr">MAX-HEAPIFY</code> من <span class="math-inline">$\lfloor n/2\rfloor$</span> حتى 1</td>
+<td>يُستخدم أول خطوة في <code dir="ltr">HEAPSORT</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">HEAPSORT</code></strong></td>
+<td>خوارزمية الفرز التي تبني max-heap ثم تستخرج الأكبر مراراً</td>
+<td>اسم الخوارزمية النهائية</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">in-place</code></strong></td>
+<td>خوارزمية تفرز داخل نفس المصفوفة بذاكرة مساعدة ثابتة</td>
+<td>تُستخدم لوصف ميزة <code dir="ltr">Heapsort</code> و<code dir="ltr">Insertion Sort</code> مقابل <code dir="ltr">Merge Sort</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Priority Queue</code></strong></td>
+<td>بنية بيانات تحفظ مجموعة ديناميكية (<code dir="ltr">dynamic set</code>) من العناصر لكل منها قيمة مرتبطة اسمها <code dir="ltr">key</code></td>
+<td>موضوع القسم الثاني من المحاضرة</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">key</code></strong></td>
+<td>القيمة المرتبطة بالعنصر والتي تحدّد أولويته</td>
+<td>تُكتب <code dir="ltr">key</code> بحروف صغيرة مائلة أو بين علامتي تنصيص كما في السلايد 76</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Max-Priority Queue</code></strong></td>
+<td>طابور أولوية يعيد/يحذف العنصر ذا <strong>أكبر</strong> <code dir="ltr">key</code></td>
+<td>تطبيقه: جدولة مهام على حاسوب مشترك (<code dir="ltr">schedule jobs on shared computer</code>)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Min-Priority Queue</code></strong></td>
+<td>طابور أولوية يعيد/يحذف العنصر ذا <strong>أصغر</strong> <code dir="ltr">key</code></td>
+<td>تطبيقه: محاكي الأحداث (<code dir="ltr">event-driven simulator</code>)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">INSERT(S, x)</code></strong></td>
+<td>إدخال العنصر <span class="math-inline">$x$</span> إلى المجموعة <span class="math-inline">$S$</span></td>
+<td>عملية في حدسي الـ Priority Queue</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">MAXIMUM(S)</code> / <code dir="ltr">MINIMUM(S)</code></strong></td>
+<td>إرجاع العنصر ذي أكبر/أصغر <code dir="ltr">key</code> دون حذف</td>
+<td>عملية قراءة فقط</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">EXTRACT-MAX(S)</code> / <code dir="ltr">EXTRACT-MIN(S)</code></strong></td>
+<td>حذف وإرجاع العنصر ذي أكبر/أصغر <code dir="ltr">key</code></td>
+<td>عملية حذف؛ تُنفَّذ على الـ heap بـ <code dir="ltr">O(lg n)</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">INCREASE-KEY(S, x, k)</code></strong></td>
+<td>زيادة <code dir="ltr">key</code> للعنصر <span class="math-inline">$x$</span> إلى <span class="math-inline">$k$</span> بشرط <span class="math-inline">$k \ge$</span> قيمته الحالية</td>
+<td>عملية في <code dir="ltr">Max-Priority Queue</code>؛ تطبق على max-heap بالصعود للأعلى</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">DECREASE-KEY(S, x, k)</code></strong></td>
+<td>إنقاص <code dir="ltr">key</code> للعنصر <span class="math-inline">$x$</span> إلى <span class="math-inline">$k$</span> بشرط <span class="math-inline">$k \le$</span> قيمته الحالية</td>
+<td>عملية في <code dir="ltr">Min-Priority Queue</code></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">HEAP-EXTRACT-MAX</code></strong></td>
+<td>إجراء تنفيذ <code dir="ltr">EXTRACT-MAX</code> على max-heap</td>
+<td>يظهر في مثال السلايد 79</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">HEAP-INCREASE-KEY</code></strong></td>
+<td>إجراء تنفيذ <code dir="ltr">INCREASE-KEY</code> على max-heap</td>
+<td>يظهر في السلايد 80</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Recurrence Equation</code></strong></td>
+<td>معادلة تعبّر عن زمن دالة استدعاء ذاتي: <span class="math-inline">$T(n)=aT(n/b)+f(n)$</span></td>
+<td>تُستخدم لتحليل <code dir="ltr">MAX-HEAPIFY</code>: <span class="math-inline">$T(n)=T(2n/3)+1$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Master Theorem</code></strong></td>
+<td>النظرية الرئيسية لحل الـ recurrences</td>
+<td>تُستخدم في السلايد 35 لإيجاد <span class="math-inline">$T(n)=O(\lg n)$</span></td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Worst Case</code></strong></td>
+<td>أسوأ حالة إدخال تعطي أكبر زمن</td>
+<td>في <code dir="ltr">MAX-HEAPIFY</code> عندما ينزل العود في أكبر شجرة فرعية (حجم <span class="math-inline">$\le 2n/3$</span>)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Loop Invariant</code></strong></td>
+<td>خاصية ثابتة للحلقة التكرارية تُستخدم لإثبات الصحة</td>
+<td>إضافة توضيحية من <code dir="ltr">CLRS</code> لإثبات صحة <code dir="ltr">HEAPSORT</code> (لم ترد صراحة في السلايدات)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">Stable Sort</code></strong></td>
+<td>فرز يحافظ على الترتيب النسبي للعناصر المتساوية</td>
+<td>ملاحظة إضافية: <code dir="ltr">Heapsort</code> <strong>غير مستقر</strong> (not stable)</td>
+</tr>
+<tr>
+<td><strong><code dir="ltr">1-based indexing</code></strong></td>
+<td>فهرسة المصفوفة تبدأ من 1 (الجذر عند <code dir="ltr">A[1]</code>)</td>
+<td>نظام الترقيم في جميع سلايدات المحاضرة؛ لا تستخدم صيغ 0-based إلا في تنبيه صريح</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-6">3. الشرح التفصيلي للمفاهيم والخوارزميات</h2>
+<h3 id="sec-7">3.1 بنية الـ <code dir="ltr">Heap</code> وتمثيلها في مصفوفة</h3>
+<h4>الفكرة الجوهرية</h4>
+<p><strong><code dir="ltr">Heap</code></strong> (كما في السلايد 5) هو <strong><code dir="ltr">nearly complete binary tree</code></strong>: شجرة ثنائية كل مستوياتها ممتلئة تماماً ما عدا المستوى الأخير (الأسفل) فيُملأ بالعناصر <strong>من اليسار إلى اليمين</strong> دون فجوات.</p>
+<p>هذا الشكل الخاص له نتيجتان:</p>
+<ol>
+<li><strong>يُخزَّن في مصفوفة <code dir="ltr">A[1..n]</code> بلا أي فراغ</strong> (لا pointers ولا nodes منفصلة): قراءة العقدة i تعني <code dir="ltr">A[i]</code>.</li>
+<li><strong>العلاقات بين العقد تُحسب بحساب بسيط</strong> بدل تتبع المؤشرات:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>العلاقة</th>
+<th>الصيغة (1-based)</th>
+<th>السلايد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الجذر (<code dir="ltr">root</code>)</td>
+<td><code dir="ltr">A[1]</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td><code dir="ltr">Parent(i)</code></td>
+<td><span class="math-inline">$\left\lfloor i/2 \right\rfloor$</span></td>
+<td>5، 10</td>
+</tr>
+<tr>
+<td><code dir="ltr">Left(i)</code></td>
+<td><span class="math-inline">$2i$</span></td>
+<td>5، 10</td>
+</tr>
+<tr>
+<td><code dir="ltr">Right(i)</code></td>
+<td><span class="math-inline">$2i+1$</span></td>
+<td>5، 10</td>
+</tr>
+<tr>
+<td><code dir="ltr">Last Parent</code></td>
+<td><span class="math-inline">$\left\lfloor \text{heapSize}/2 \right\rfloor$</span></td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>تمثيل الشجرة المتحاورين:</strong> في المثال (سلايد 6–7) الشجرة هي:</p>
+<p><pre class="code-block" dir="ltr"><code>                    1:16
+                  /      \
+              2:14        3:10
+             /    \       /   \
+          4:8    5:7   6:9   7:3
+          / \      |
+       8:2 9:4  10:1</code></pre></p>
+<p>والمصفوفة المقابلة (الفهارس من 1 إلى 10):</p>
+<table>
+<thead>
+<tr>
+<th>الفهرس</th>
+<th style="text-align:center">1</th>
+<th style="text-align:center">2</th>
+<th style="text-align:center">3</th>
+<th style="text-align:center">4</th>
+<th style="text-align:center">5</th>
+<th style="text-align:center">6</th>
+<th style="text-align:center">7</th>
+<th style="text-align:center">8</th>
+<th style="text-align:center">9</th>
+<th style="text-align:center">10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="ltr">A[i]</code></td>
+<td style="text-align:center">16</td>
+<td style="text-align:center">14</td>
+<td style="text-align:center">10</td>
+<td style="text-align:center">8</td>
+<td style="text-align:center">7</td>
+<td style="text-align:center">9</td>
+<td style="text-align:center">3</td>
+<td style="text-align:center">2</td>
+<td style="text-align:center">4</td>
+<td style="text-align:center">1</td>
+</tr>
+</tbody>
+</table>
+<p>تحقق سريع: <code dir="ltr">Parent(4)=floor(4/2)=2</code> فيوجد <code dir="ltr">A[2]=14</code> وهو أب <code dir="ltr">A[4]=8</code>. و<code dir="ltr">Left(2)=4</code> (<code dir="ltr">A[4]=8</code>)، <code dir="ltr">Right(2)=5</code> (<code dir="ltr">A[5]=7</code>). و<code dir="ltr">Parent(7)=floor(7/2)=3</code> (<code dir="ltr">A[3]=10</code>)، و<code dir="ltr">Left(10)=20&gt;10</code> فلا ابن لها → <code dir="ltr">10</code> ورقة.</p>
+<p><strong>مثال السلايد 9 (شجرة أخرى):</strong> الجذر 10، أبناؤه 5 و2، أحفادُه 3,1,1,2 بالفهارس 1..7. هنا <code dir="ltr">heapSize=7</code> و<code dir="ltr">Last Parent = floor(7/2) = 3</code>؛ لأن العقدة 3 هي آخر عقدة لها ابن (أبناؤها 6 و7). العقد 4،5،6،7 أوراق.</p>
+<p><strong>مثال السلايد 10–11:</strong> لأجل <span class="math-inline">$i=2$</span>:
+<span class="math-display">$$\text{Parent}(2)=\left\lfloor\frac{2}{2}\right\rfloor=1,\qquad \text{Left}(2)=2\cdot 2=4,\qquad \text{Right}(2)=2\cdot 2+1=5.$$</span></p>
+<h4>الارتفاع (<code dir="ltr">Height</code>)</h4>
+<ul>
+<li><strong><code dir="ltr">height of node</code></strong> = عدد الحواف (<code dir="ltr">edges</code>) في أطول مسار بسيط من العقدة نزولاً حتى ورقة (<code dir="ltr">leaf</code>). (سلايد 12)
+<ul>
+<li>الورقة (<code dir="ltr">leaf</code>) ارتفاعها <span class="math-inline">$0$</span>.</li>
+<li>في شجرة السلايد 9: ارتفاع العقد 4،5،6،7 هو <span class="math-inline">$0$</span>؛ ارتفاع العقد 2 و3 هو <span class="math-inline">$1$</span> (حافة واحدة للورقة)؛ ارتفاع الجذر (العقدة 1) هو <span class="math-inline">$2$</span>.</li>
+</ul>
+</li>
+<li><strong><code dir="ltr">height of tree</code> = <code dir="ltr">height of root</code></strong>.</li>
+<li><strong><code dir="ltr">height of heap</code> = <span class="math-inline">$\Theta(\lg n)$</span></strong> (وفي الحقيقة <span class="math-inline">$\lfloor\lg n\rfloor$</span> كما سنثبت في 3.3).</li>
+</ul>
+<p><strong>الحد الأعلى/الأدنى لعدد العقد لارتفاع <span class="math-inline">$h$</span> (سلايد 13–14):</strong></p>
+<ol>
+<li><strong>أقل عدد عقد ممكن:</strong> عندما يكون في المستوى الأخير (المستوى <span class="math-inline">$h$</span>) <strong>عقدة واحدة فقط</strong>؛ فيكون المستويات <span class="math-inline">$0,1,\dots,h-1$</span> كاملة:
+<span class="math-display">$$(2^h-1)+1 = 2^h \text{ nodes}.$$</span>
+(مثال السلايد 13: ارتفاع <span class="math-inline">$h=2$</span>، الشجرة فيها 4 عقد = <span class="math-inline">$2^2$</span>؛ الجذر 10، الأبناء 5 و2، وابن واحد 3 للعقدة 5.)</li>
+<li><strong>أكبر عدد عقد ممكن:</strong> عندما يكون المستوى الأخير ممتلئاً تماماً:
+<span class="math-display">$$1+2+4+\dots+2^h = \sum_{k=0}^{h}2^k=2^{h+1}-1 \text{ nodes}.$$</span>
+(مثال السلايد 14: <span class="math-inline">$h=2$</span>، شجرة كاملة بـ 7 عقد = <span class="math-inline">$2^3-1$</span>.)</li>
+</ol>
+<h4>🟦 الأسئلة الأربعة الإلزامية لتمثيل الـ Heap</h4>
+<p><strong>🟦 إزاي أحل؟ (How)</strong></p>
+<ul>
+<li>إذا أُعطيتَ شجرة: رقّم العقد من أعلى لأسفل ومن اليسار لليمين (<span class="math-inline">$1,2,3,\dots$</span>)، ثم اكتب القيم بنفس الترتيب في <code dir="ltr">A[1..n]</code>.</li>
+<li>إذا أُعطيتَ مصفوفة: ضع <code dir="ltr">A[i]</code> في العقدة رقم <span class="math-inline">$i$</span>.</li>
+<li>لأي استعلام عن علاقة: طبّق الصيغة <code dir="ltr">Parent=floor(i/2)</code>، <code dir="ltr">Left=2i</code>، <code dir="ltr">Right=2i+1</code>، وتأكد أن الفهرس الناتج <span class="math-inline">$\le n$</span> (وإلا فلا توجد العقدة).</li>
+<li><code dir="ltr">Last Parent</code>: احسب <span class="math-inline">$\lfloor n/2\rfloor$</span>.</li>
+</ul>
+<p><strong>🟦 ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>أي سؤال يذكر &quot;heap كما في المصفوفة&quot; أو &quot;index of left child/right child/parent&quot; يشير مباشرة إلى التمثيل الضمني (<code dir="ltr">implicit representation</code>) لأن الـ heap شجرة شبه كاملة. لا ترسم مؤشرات (<code dir="ltr">pointers</code>).</li>
+</ul>
+<p><strong>🟦 ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>الترقيم بالمستويات من اليسار لليمين يضمن أن الابن الأيسر للعقدة <span class="math-inline">$i$</span> دائماً في الخانة <span class="math-inline">$2i$</span> تماماً لأن الشجرة ممتلئة في كل المستويات السابقة للمستوى الأخير وتملأ الأخير من اليسار.</li>
+<li>وجود <code dir="ltr">Last Parent = floor(n/2)</code>: الشرط اللازم والكافي لوجود ابن أيسر هو <span class="math-inline">$2i\le n \iff i\le n/2 \iff i\le\lfloor n/2\rfloor$</span>. كل ما بعد <span class="math-inline">$\lfloor n/2\rfloor$</span> أوراق، ولذلك تبدأ <code dir="ltr">BUILD-MAX-HEAP</code> من هنا.</li>
+</ul>
+<p><strong>🟦 ليه كتبتها بالصياغة دي؟ (Why This Exact Phrasing)</strong></p>
+<ul>
+<li>اكتب <code dir="ltr">A[1]</code> للجذر وليس <code dir="ltr">A[0]</code>، مع ذكر &quot;1-based indexing&quot; إن لزم؛ باستخدام 0-based تتغيّر القوانين إلى <code dir="ltr">Left=2i+1</code>، <code dir="ltr">Right=2i+2</code>، <code dir="ltr">Parent=floor((i-1)/2)</code>، وهذه غلطة شائعة.</li>
+<li>في الامتحان اكتب: &quot;For node <span class="math-inline">$i$</span>, <span class="math-inline">$\text{Parent}(i)=\lfloor i/2\rfloor$</span>, <span class="math-inline">$\text{Left}(i)=2i$</span>, <span class="math-inline">$\text{Right}(i)=2i+1$</span>&quot; — الصيغة هي نفسها المعتمدة في السلايدات.</li>
+</ul>
+<hr />
+<h3 id="sec-8">3.2 خاصية الـ <code dir="ltr">Max-Heap</code> و<code dir="ltr">Min-Heap</code></h3>
+<h4>الفكرة الجوهرية</h4>
+<p><strong><code dir="ltr">Max-Heap Property</code></strong> (سلايد 7–8):
+<span class="math-display">$$\text{For all nodes } i \text{ (excluding the root): } A[\text{PARENT}(i)] \ge A[i].$$</span>
+وبصياغة السلايد 8:</p>
+<blockquote>
+<p>لكل عقدة <span class="math-inline">$x$</span> في الـ heap، الأب (<code dir="ltr">parent</code>) للـ <span class="math-inline">$x$</span> أكبر من أو يساوي قيمة <span class="math-inline">$x$</span>.</p>
+</blockquote>
+<p><strong><code dir="ltr">Min-Heap Property</code></strong> (سلايد 7):
+<span class="math-display">$$\text{For all nodes } i \text{ (excluding the root): } A[\text{PARENT}(i)] \le A[i].$$</span></p>
+<p><strong>أمثلة السلايد 8 (الأب 12):</strong></p>
+<ul>
+<li>الأب 12 والأبناء 8 و3: <span class="math-inline">$12\ge 8$</span> و<span class="math-inline">$12\ge 3$</span> → <strong>contains heap property</strong> ✔</li>
+<li>الأب 12 والأبناء 8 و12: <span class="math-inline">$12\ge 8$</span> و<span class="math-inline">$12\ge 12$</span> → <strong>contains heap property</strong> ✔ (المساواة مسموحة!)</li>
+<li>الأب 12 والأبناء 8 و14: <span class="math-inline">$12\ge 8$</span> لكن <span class="math-inline">$12 &lt; 14$</span> → <strong>does NOT have heap property</strong> ✘</li>
+</ul>
+<p>نقاط يجب حفظها:</p>
+<ol>
+<li>الشرط <strong>محلي</strong>: الأب <span class="math-inline">$\ge$</span> ابنه المباشر فقط، لكن بالانتقال (<code dir="ltr">transitivity</code>) ينتج أن كل جد <span class="math-inline">$\ge$</span> كل حفيد، وبالتالي <strong>الجذر هو أكبر عنصر في الـ heap كله</strong>.</li>
+<li>المساواة <strong>مقبولة</strong>: العلامة <span class="math-inline">$\ge$</span> (أو <span class="math-inline">$\le$</span>) وليست <span class="math-inline">$&gt;$</span> (أو <span class="math-inline">$&lt;$</span>). لو كتبت <code dir="ltr">parent &gt; child</code> فستكون الصياغة خاطئة في الامتحان.</li>
+<li>الفحص يقتصر على العقد الداخلية (<code dir="ltr">i = 1</code> إلى <code dir="ltr">floor(n/2)</code>)؛ الأوراق لا أبناء لها فلا تحقق فيها.</li>
+</ol>
+<p><strong>الصياغة الرسمية بدقة:</strong></p>
+<ul>
+<li><code dir="ltr">Max-Heap Property</code>: <span class="math-inline">$\forall i,\; 2\le i\le n:\; A[\lfloor i/2\rfloor]\ge A[i]$</span>.</li>
+<li>أو بشكل مكافئ: <span class="math-inline">$\forall i,\;1\le i\le \lfloor n/2\rfloor:\; A[i]\ge A[2i]$</span> (إن وُجد الابن) و <span class="math-inline">$A[i]\ge A[2i+1]$</span> (إن وُجد).</li>
+</ul>
+<hr />
+<h3 id="sec-9">3.3 إثبات أن ارتفاع الـ <code dir="ltr">Heap</code> ذي <span class="math-inline">$n$</span> عنصر هو <span class="math-inline">$\lfloor\lg n\rfloor$</span></h3>
+<h4>الفكرة الجوهرية</h4>
+<blockquote>
+<p><strong>السؤال (سلايد 15):</strong> Show that an <span class="math-inline">$n$</span>-element heap has height <span class="math-inline">$\lfloor\lg n\rfloor$</span>.</p>
+</blockquote>
+<p><strong>البرهان الكامل خطوة بخطوة (كما في السلايد مع توضيح أدق للصياغة):</strong></p>
+<p>ليكن ارتفاع الـ heap ذي <span class="math-inline">$n$</span> عنصر هو <span class="math-inline">$h$</span>. من كون الـ heap شجرة ثنائية شبه كاملة بارتفاع <span class="math-inline">$h$</span>، لدينا من القسم 3.1:</p>
+<p><span class="math-display">$$2^h \le n \le 2^{h+1}-1.$$</span></p>
+<p><strong>الخطوة 1 — خذ اللوغاريتم للأساس 2 (وهي دالة متزايدة تماماً):</strong></p>
+<p><span class="math-display">$$\lg(2^h)\le \lg n \le \lg(2^{h+1}-1).$$</span></p>
+<p><strong>الخطوة 2 — بسّط الطرفين مع ملاحظة أن <span class="math-inline">$2^{h+1}-1 &lt; 2^{h+1}$</span>:</strong></p>
+<p><span class="math-display">$$\lg(2^{h+1}-1) &lt; \lg(2^{h+1})=h+1.$$</span></p>
+<p>إذن العلاقة الدقيقة هي:</p>
+<p><span class="math-display">$$h\le \lg n &lt; h+1.$$</span></p>
+<p><strong>الخطوة 3 — استخدم تعريف دالة الأرضية (<code dir="ltr">floor</code>):</strong></p>
+<p><span class="math-inline">$h$</span> عدد صحيح يحقق <span class="math-inline">$h\le \lg n &lt; h+1$</span>، وهذا بالضبط تعريف:</p>
+<p><span class="math-display">$$\boxed{h=\lfloor\lg n\rfloor.}$$</span></p>
+<p><strong>توضيح طريق السلايد 15 (&quot;by ignoring 1&quot;):</strong> السلايد كتب:</p>
+<p><span class="math-display">$$2^h \le n \le 2^{h+1}-1 \;\Rightarrow\; 2^h\le n\le 2^{h+1}\quad(\text{by ignoring }1)$$</span>
+<span class="math-display">$$\Rightarrow\; h\lg 2 \le \lg n \le (h+1)\lg 2\;\Rightarrow\; h\le \lg n\le h+1\;\Rightarrow\;\therefore h=\lfloor\lg n\rfloor.$$</span></p>
+<p>هذا المسار صحيح في الفكرة، لكن <strong>التنبيه الدقيق</strong>: لمنع الخطأ في الإثبات، لا تكتب <span class="math-inline">$\lg n \le h+1$</span> فقط لأنها تسمح نظرياً بـ <span class="math-inline">$\lg n=h+1$</span> (أي <span class="math-inline">$n=2^{h+1}$</span>) وهذا مستحيل بسبب الحد <span class="math-inline">$2^{h+1}-1$</span>؛ الصواب أن تكتب <span class="math-inline">$\lg n &lt; h+1$</span> مستنتجاً من <span class="math-inline">$n\le 2^{h+1}-1&lt;2^{h+1}$</span>. (انظر 5.2.)</p>
+<p><strong>مثال عددي للتحقق:</strong></p>
+<ul>
+<li><span class="math-inline">$n=10$</span>: <span class="math-inline">$\lfloor\lg 10\rfloor=\lfloor3.32\rfloor=3$</span>. والشجرة في سلايد 6–7 (16 الجذر، مستويات حتى 8/9/10) ارتفاعها فعلاً 3 حواف من الجذر إلى 8/2 أو 10/1.</li>
+<li><span class="math-inline">$n=7$</span>: <span class="math-inline">$\lfloor\lg 7\rfloor=2$</span>. شجرة كاملة بـ 7 عقد ارتفاعها 2. ✔</li>
+<li><span class="math-inline">$n=4$</span>: <span class="math-inline">$\lfloor\lg 4\rfloor=2$</span>. أقل شجرة ارتفاع 2 فيها 4 عقد = <span class="math-inline">$2^2$</span>. ✔</li>
+<li><span class="math-inline">$n=1$</span>: <span class="math-inline">$\lfloor\lg 1\rfloor=0$</span>. عقدة واحدة (الجذر ورقة) ارتفاعها 0. ✔</li>
+</ul>
+<h4>🟦 الأسئلة الأربعة الإلزامية للإثبات</h4>
+<p><strong>🟦 إزاي أحل؟ (How)</strong></p>
+<ol>
+<li>اكتب &quot;Let the height of the <span class="math-inline">$n$</span>-element heap be <span class="math-inline">$h$</span>.&quot;</li>
+<li>اكتب حدود عدد العقد: <span class="math-inline">$2^h\le n\le 2^{h+1}-1$</span>.</li>
+<li>خذ <span class="math-inline">$\lg$</span> لكل الأطراف (الأساس 2).</li>
+<li>بسّط: <span class="math-inline">$h\le \lg n &lt; h+1$</span>.</li>
+<li>اكتب &quot;<span class="math-inline">$\therefore h=\lfloor\lg n\rfloor$</span>.&quot;</li>
+</ol>
+<p><strong>🟦 ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>سؤال &quot;show/log n&quot; عن ارتفاع heap إشارته: كلمات <code dir="ltr">height</code> + <code dir="ltr">n-element heap</code>. الطريقة الوحيدة المتاحة هي ربط <span class="math-inline">$h$</span> بعدد العقد عبر حدود <span class="math-inline">$2^h$</span> و<span class="math-inline">$2^{h+1}-1$</span> ثم أخذ اللوغاريتم.</li>
+</ul>
+<p><strong>🟦 ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>الحد الأدنى <span class="math-inline">$2^h$</span> ناتج من: مستوى <span class="math-inline">$0$</span> إلى <span class="math-inline">$h-1$</span> ممتلئان (<span class="math-inline">$2^h-1$</span> عقدة) + عقدة واحدة على الأقل في المستوى <span class="math-inline">$h$</span>.</li>
+<li>الحد الأعلى <span class="math-inline">$2^{h+1}-1$</span> ناتج من مجموع متتالية هندسية <span class="math-inline">$1+2+\dots+2^h$</span>.</li>
+<li>أخذ <span class="math-inline">$\lg$</span> يقلب الأس إلى معامل؛ لأن <span class="math-inline">$\lg(2^h)=h\lg 2=h$</span>، وهذا يسمح بعزل <span class="math-inline">$h$</span>.</li>
+<li>استعمال <strong>الأساس 2</strong> ضروري لأن <span class="math-inline">$2^h$</span> هو محل الحدود؛ لو استعملت <span class="math-inline">$\log_{10}$</span> سيظهر <span class="math-inline">$\log_{10}2$</span> ويصبح الرمز <span class="math-inline">$\lg$</span> غير مطابق للسلايدات.</li>
+</ul>
+<p><strong>🟦 ليه كتبتها بالصياغة دي؟ (Why This Exact Phrasing)</strong></p>
+<ul>
+<li>اكتب &quot;excluding the root&quot; أو &quot;<span class="math-inline">$\forall i$</span>&quot; عند صياغة الخاصية، ولا تكتبها للجذر (لا أب له).</li>
+<li>اكتب <span class="math-inline">$\lfloor\lg n\rfloor$</span> وليس <span class="math-inline">$\lg n$</span> (السلايد في <strong>السؤال</strong> يستخدم الأرضية، ولكن في متن السلايد 5 يكتب <span class="math-inline">$\Theta(\lg n)$</span> بمعنى مقارب فقط — انظر الفرق أدناه).</li>
+<li>في السطور الأخيرة اكتب <span class="math-inline">$\lg n &lt; h+1$</span> لا <span class="math-inline">$\le$</span>، ثم &quot;hence <span class="math-inline">$h=\lfloor\lg n\rfloor$</span>&quot; — الصياغة الدقيقة هي ما يجذب الدرجة الكاملة.</li>
+<li>لا تخلط بين كون ارتفاع الـ heap <strong>دقيقاً</strong> <span class="math-inline">$\lfloor\lg n\rfloor$</span> وكونه <strong>مقارباً</strong> <span class="math-inline">$\Theta(\lg n)$</span>: كلاهما صحيح، الأول قيمة رقمية والثاني حد نمو.</li>
+</ul>
+<hr />
+<h3 id="sec-10">3.4 <code dir="ltr">MAX-HEAPIFY</code></h3>
+<h4>الفكرة الجوهرية</h4>
+<p><code dir="ltr">MAX-HEAPIFY(A, i)</code> يفترض أن <strong>الشجرتين الفرعيتين للابن الأيسر والابن الأيمن للعقدة <span class="math-inline">$i$</span> هما بالفعل max-heaps</strong> (الشرط المسبق <code dir="ltr">precondition</code> في CLRS)، وأن <strong>العقدة <span class="math-inline">$i$</span> وحدها قد تكون مخالِفة</strong> (قيمتها أصغر من أحد أبنائها). وظيفته إعادة خاصية الـ max-heap للشجرة الفرعية الجذرية عند <span class="math-inline">$i$</span>:</p>
+<ol>
+<li>ابحث عن الأكبر بين: <span class="math-inline">$A[i]$</span>، <span class="math-inline">$A[\text{Left}(i)]$</span>، <span class="math-inline">$A[\text{Right}(i)]$</span>.</li>
+<li>إن كان <span class="math-inline">$A[i]$</span> هو الأكبر → انتهى.</li>
+<li>وإلا → بدّل <span class="math-inline">$A[i]$</span> مع الابن الأكبر، ثم <strong>أعد <code dir="ltr">MAX-HEAPIFY</code> على موضع الابن الذي هبطت إليه القيمة القديمة</strong> (لأن هذا الابن وحده قد يخالف بعد التبديل).</li>
+</ol>
+<h4>الكود (بعد تصحيح الأخطاء المطبعية في السلايد 16)</h4>
+<p><pre class="code-block" dir="ltr"><code>MAX-HEAPIFY(A, i)
+1   l = Left(i)                       // l ← 2i
+2   r = Right(i)                      // r ← 2i+1
+3   if (l ≤ heapSize(A) AND A[l] &gt; A[i])
+4       largest = l                   // left child is larger than parent
+5   else
+6       largest = i                   // parent remains the largest
+7   if (r ≤ heapSize(A) AND A[r] &gt; A[largest])
+8       largest = r                   // right child is larger than current largest
+9   if (largest ≠ i)                  // a child was larger → violation
+10      swap A[i] ↔ A[largest]        // move maximum up
+11      MAX-HEAPIFY(A, largest)       // recurse at lower level</code></pre></p>
+<blockquote>
+<p><strong>تصحيح السلايد 16:</strong> السلايد يكتب <code dir="ltr">largest = I</code> بحرف <code dir="ltr">I</code> كبير (خطأ مطبعي) والصواب <code dir="ltr">largest = i</code> (اسم المتغير الصغير <code dir="ltr">i</code>). كما أن تعليق السطر &quot;if (largest ≠ i)&quot; مبتور في السلايد: &quot;Check if the largest value is not (meaning a child was larger)&quot;.</p>
+</blockquote>
+<h4>تحليل الـ Pseudocode سطراً بسطر</h4>
+<table>
+<thead>
+<tr>
+<th>السطر</th>
+<th>ماذا يفعل؟</th>
+<th>لماذا كُتب بهذه الصياغة والحدود؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code dir="ltr">l = Left(i)</code> = <span class="math-inline">$2i$</span></td>
+<td>حساب فهرس الابن الأيسر؛ جاهز فوراً من التمثيل المصفوفي</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code dir="ltr">r = Right(i)</code> = <span class="math-inline">$2i+1$</span></td>
+<td>فهرس الابن الأيمن</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code dir="ltr">if (l ≤ heapSize(A) AND A[l] &gt; A[i])</code></td>
+<td><strong>الشرط الأول ضروري لمنع تجاوز حدود المصفوفة (out-of-bounds)</strong>: إن لم يوجد ابن أيسر فلا تقرأ <code dir="ltr">A[l]</code>. الشرط الثاني يفحص إن كان الابن أكبر من الأب</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code dir="ltr">largest = l</code></td>
+<td>يمثل &quot;الأكبر مؤقتاً&quot; بالابن الأيسر</td>
+</tr>
+<tr>
+<td>5–6</td>
+<td><code dir="ltr">else largest = i</code></td>
+<td>إن لم يكن الابن الأيسر أكبر، فالأب هو الأكبر مؤقتاً (وهذا يشمل حالة عدم وجود ابن أيسر)</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code dir="ltr">if (r ≤ heapSize(A) AND A[r] &gt; A[largest])</code></td>
+<td>شرط وجود الابن الأيمن، ثم مقارنته بالأكبر المحفوظ (سواء الأب أو الابن الأيسر) — لاحظ المقارنة مع <code dir="ltr">largest</code> لا مع <code dir="ltr">i</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code dir="ltr">largest = r</code></td>
+<td>تحديث الأكبر إلى الابن الأيمن</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code dir="ltr">if (largest ≠ i)</code></td>
+<td>إن كان الأكبر ابنًا، فهناك انتهاك للخاصية عند <span class="math-inline">$i$</span></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code dir="ltr">swap A[i] ↔ A[largest]</code></td>
+<td>يرفع الأكبر إلى العقدة <span class="math-inline">$i$</span>، وتهبط قيمة الأب القديمة إلى الابن الأكبر</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code dir="ltr">MAX-HEAPIFY(A, largest)</code></td>
+<td>نقلة العود الوحيدة: نُصلح الشجرة الفرعية للابن الذي استلم القيمة القديمة، لأن الابن الآخر لم يتغير فلا يمكن أن تنكسر خاصيته</td>
+</tr>
+</tbody>
+</table>
+<p><strong>لماذا لا نستدعي <code dir="ltr">MAX-HEAPIFY</code> على الابن الآخر؟</strong></p>
+<ul>
+<li>قبل التبديل، كانت شجرتا الابن الأيسر والابن الأيمن max-heaps (شرط مسبق). نحن نبدل مع <strong>الابن الأكبر فقط</strong>؛ فالابن الآخر لم تتغير قيمته وحتى علاقته بالأب تتحسن (الأب الجديد أكبر من الأب القديم). لذلك الابن الأكبر وحده هو الذي قد تنكسر خاصيته مع أبنائه.</li>
+<li>هذه الملاحظة هي سبب كون الزمن <span class="math-inline">$O(\lg n)$</span> بدلاً من <span class="math-inline">$O(n)$</span>: نتابع مساراً واحداً نزولاً فقط.</li>
+</ul>
+<p><strong>شروط التوقف (<code dir="ltr">Boundary Conditions</code>):</strong></p>
+<ul>
+<li>عند ورقة: <code dir="ltr">l &gt; heapSize</code> و<code dir="ltr">r &gt; heapSize</code> → <code dir="ltr">largest = i</code> → <code dir="ltr">largest ≠ i</code> خاطئ → يتوقف العود.</li>
+<li>عند عقدة قيمتها أكبر من الابنين: <code dir="ltr">largest = i</code> → يتوقف.</li>
+<li>في كل خطوة عود ينتقل الفهرس من <span class="math-inline">$i$</span> إلى <span class="math-inline">$2i$</span> أو <span class="math-inline">$2i+1$</span> (مستوى أعمق)؛ عمق الـ heap <span class="math-inline">$O(\lg n)$</span> → عدد النداءات <span class="math-inline">$O(\lg n)$</span>.</li>
+</ul>
+<h4>التتبع الكامل — مثال السلايدات (17–27)</h4>
+<p><strong>المدخل:</strong> المصفوفة (1-based) <span class="math-inline">$A=[2,\,5,\,7,\,3,\,1,\,4,\,6]$</span>، و<code dir="ltr">heapSize(A)=7</code>، والنداء: <code dir="ltr">MAX-HEAPIFY(A, 1)</code>.</p>
+<p>الشجرة الابتدائية:</p>
+<p><pre class="code-block" dir="ltr"><code>                 1:2
+                /   \
+            2:5       3:7
+            /  \      /  \
+         4:3  5:1  6:4  7:6</code></pre></p>
+<p><strong>الخطوة 1: <span class="math-inline">$i=1$</span></strong></p>
+<ul>
+<li><span class="math-inline">$l=2$</span>، <span class="math-inline">$r=3$</span>.</li>
+<li><span class="math-inline">$l\le 7$</span> و<span class="math-inline">$A[2]=5 &gt; A[1]=2$</span> → <code dir="ltr">largest=2</code>.</li>
+<li><span class="math-inline">$r\le 7$</span> و<span class="math-inline">$A[3]=7 &gt; A[2]=5$</span> → <code dir="ltr">largest=3</code>.</li>
+<li><code dir="ltr">largest ≠ i</code> (<span class="math-inline">$3\ne1$</span>) → <code dir="ltr">swap A[1] ↔ A[3]</code>:
+<span class="math-display">$$A=[7,\,5,\,2,\,3,\,1,\,4,\,6].$$</span></li>
+<li>نداء عود: <code dir="ltr">MAX-HEAPIFY(A, 3)</code>.</li>
+</ul>
+<p><strong>الخطوة 2: <span class="math-inline">$i=3$</span></strong></p>
+<ul>
+<li><span class="math-inline">$l=6$</span>، <span class="math-inline">$r=7$</span>.</li>
+<li><span class="math-inline">$l\le7$</span> و<span class="math-inline">$A[6]=4 &gt; A[3]=2$</span> → <code dir="ltr">largest=6</code>.</li>
+<li><span class="math-inline">$r\le7$</span> و<span class="math-inline">$A[7]=6 &gt; A[6]=4$</span> → <code dir="ltr">largest=7</code>.</li>
+<li><code dir="ltr">largest ≠ i</code> (<span class="math-inline">$7\ne3$</span>) → <code dir="ltr">swap A[3] ↔ A[7]</code>:
+<span class="math-display">$$A=[7,\,5,\,6,\,3,\,1,\,4,\,2].$$</span></li>
+<li>نداء عود: <code dir="ltr">MAX-HEAPIFY(A, 7)</code>.</li>
+</ul>
+<p><strong>الخطوة 3: <span class="math-inline">$i=7$</span></strong></p>
+<ul>
+<li><span class="math-inline">$l=14 &gt; 7$</span> (لا ابن أيسر)، <span class="math-inline">$r=15 &gt; 7$</span> (لا ابن أيمن).</li>
+<li>الشرطان 3 و7 خاطئان → <code dir="ltr">largest = i = 7</code>.</li>
+<li><code dir="ltr">largest ≠ i</code> خاطئ → <strong>يتوقف</strong>.</li>
+</ul>
+<p><strong>النتيجة النهائية:</strong> <span class="math-inline">$A=[7,\,5,\,6,\,3,\,1,\,4,\,2]$</span>، والشجرة:</p>
+<p><pre class="code-block" dir="ltr"><code>                 1:7
+                /   \
+            2:5       3:6
+            /  \      /  \
+         4:3  5:1  6:4  7:2</code></pre></p>
+<p>(Slide 21 → 25 → 26: يبرز السلايد 21 العقدتين 1 و3 قبل التبديل، ثم 3 و7، ثم 7.)</p>
+<h4>🟦 الأسئلة الأربعة الإلزامية لتتبع <code dir="ltr">MAX-HEAPIFY</code></h4>
+<p><strong>🟦 إزاي أحل؟ (How)</strong></p>
+<ol>
+<li>اكتب المصفوفة والشجرة، وحدد <code dir="ltr">heapSize</code>.</li>
+<li>ابدأ من الفهرس <span class="math-inline">$i$</span> المعطى، احسب <span class="math-inline">$l=2i$</span> و<span class="math-inline">$r=2i+1$</span>.</li>
+<li>قارن <span class="math-inline">$A[l]$</span> و<span class="math-inline">$A[r]$</span> بـ <span class="math-inline">$A[i]$</span> <strong>فقط إن كان الفهرس ≤ heapSize</strong>؛ حدد <code dir="ltr">largest</code>.</li>
+<li>إن كان <code dir="ltr">largest ≠ i</code>: بدّل القيمتين واذهب للخطوة التالية <strong>على индекс <code dir="ltr">largest</code></strong> (لا على الابن الآخر).</li>
+<li>كرر حتى يصبح <code dir="ltr">largest = i</code> أو لا يوجد أبناء.</li>
+<li>اكتب النتيجة النهائية (والمصفوفة النهائية).</li>
+</ol>
+<p><strong>🟦 ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>أي سؤال فيه &quot;MAX-HEAPIFY(A, i)&quot; أو &quot;illustrate the operation of MAX-HEAPIFY&quot; يعني تنفيذ هذا الإجراء بالضبط، وليس إعادة بناء الـ heap كامل (<code dir="ltr">BUILD-MAX-HEAP</code>). تنبيه: <code dir="ltr">MAX-HEAPIFY</code> يُفترض أن الشجرتين الفرعيتين للعقدة <span class="math-inline">$i$</span> سليمتان (max-heaps). في <code dir="ltr">Task 1</code> الشجرتان الفرعيتان للعقدة 3 (الجذران 6 و7) هما max-heaps قبل النداء؛ والمسارات بعد ذلك تتبع الابن الأكبر (6 ثم 13).</li>
+</ul>
+<p><strong>🟦 ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>المقارنة بالأبنين معاً (وليس مع الأب): لأن الانتهاك يحدث بين الأب وأحد أبنائه، ونقلد الأكبر إلى الأعلى لضمان عدم كسر خاصية الابن الذي ننتقل إليه.</li>
+<li>السماح بغياب الابن الأيمن دون قصْر الشجرة: في heap شبه كامل قد توجد عقدة بابن أيسر فقط (مثل العقدة 5 في الشجرة أعلاه)؛ لذلك <code dir="ltr">if (r &lt;= heapSize)</code> ضروري.</li>
+<li>التبديل شرطيّ بـ <code dir="ltr">largest != i</code>: إن لم يكن هناك انتهاك فلا تبديل ولا عود، وهذا هو سبب الحالة الأفضل <span class="math-inline">$\Theta(1)$</span>.</li>
+<li>في العود نمرر <code dir="ltr">largest</code> (فهرس الابن الذي استلم القيمة القديمة) لأن القيمة القديمة هي المرشح الوحيد لمخالفة أبنائها الجدد.</li>
+</ul>
+<p><strong>🟦 ليه كتبتها بالصياغة دي؟ (Why This Exact Phrasing)</strong></p>
+<ul>
+<li>اكتب <code dir="ltr">MAX-HEAPIFY(A, i)</code> بالشكل الموجود في السلايدات (اسم الإجراء بأحرف كبيرة) مع <code dir="ltr">heapSize(A)</code> لا <code dir="ltr">n</code> إذا كنت على نمط السلايد 16.</li>
+<li>لا تكتب <code dir="ltr">if (A[l] &gt; A[i])</code> دون فحص <code dir="ltr">l &lt;= heapSize(A)</code> — هذا خطأ منطقي قد يُفشل الإجابة.</li>
+<li>استخدم <code dir="ltr">&lt;&gt;</code> / <code dir="ltr">≠</code> و<code dir="ltr">≥</code> كما في السلايدات؛ وذكّر أن <code dir="ltr">largest</code> يبدأ من <code dir="ltr">i</code> ثم تُفحص الأبناء.</li>
+<li>في التتبع اكتب &quot;swap <span class="math-inline">$A[i] \leftrightarrow A[largest]$</span>&quot; صريحاً، مع القيم القديمة والجديدة، لأن المصحح يحتاج رؤية السلسلة (من 1 إلى 3 إلى 7 في المثال).</li>
+</ul>
+<h4>تحليل التعقيد الزمني (<code dir="ltr">Time Complexity</code>) — سلايد 28–35</h4>
+<h5>(أ) جدول تكلفة الأسطر (سلايد 28)</h5>
+<table>
+<thead>
+<tr>
+<th>السطر</th>
+<th style="text-align:center">التكلفة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="ltr">l = Left(i)</code></td>
+<td style="text-align:center"><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td><code dir="ltr">r = Right(i)</code></td>
+<td style="text-align:center"><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td><code dir="ltr">if (l ≤ heapSize(A) AND A[l] &gt; A[i])</code></td>
+<td style="text-align:center"><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td><code dir="ltr">largest = l</code></td>
+<td style="text-align:center"><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td><code dir="ltr">else largest = i</code></td>
+<td style="text-align:center"><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td><code dir="ltr">if (r ≤ heapSize(A) AND A[r] &gt; A[largest])</code></td>
+<td style="text-align:center"><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td><code dir="ltr">largest = r</code></td>
+<td style="text-align:center"><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td><code dir="ltr">if (largest ≠ i)</code></td>
+<td style="text-align:center"><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td><code dir="ltr">swap A[i] ↔ A[largest]</code></td>
+<td style="text-align:center"><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td><code dir="ltr">MAX-HEAPIFY(A, largest)</code></td>
+<td style="text-align:center"><span class="math-inline">$T(2n/3)$</span></td>
+</tr>
+</tbody>
+</table>
+<p>(تنبيه: السلايد يكتب <code dir="ltr">A[larget]</code> في سطر التبديل — خطأ مطبعي — والصحيح <code dir="ltr">A[largest]</code>.)</p>
+<p>كل تكاليف الأسطر الثابتة (سواء دخل <code dir="ltr">if</code> أو <code dir="ltr">else</code> فمسار واحد فقط ينفذ) مجموعها ثابت <span class="math-inline">$\Theta(1)$</span>؛ إذن:</p>
+<p><span class="math-display">$$T(n)=T(2n/3)+\Theta(1) \quad\text{أو بكتابة السلايد:}\quad T(n)=T(2n/3)+1.$$</span></p>
+<blockquote>
+<p><strong>لماذا <span class="math-inline">$2n/3$</span>؟</strong> إثبات الحد (CLRS):</p>
+<ul>
+<li>في أسوأ حالة يكون المستوى الأخير نصف ممتلئ (كل العقد في الشجرة الفرعية اليسرى).</li>
+<li>ليكن ارتفاع الـ heap <span class="math-inline">$h$</span> وعدد العقد في المستوى الأخير <span class="math-inline">$k\in[1,2^h]$</span>:
+<span class="math-display">$$n=(2^h-1)+k.$$</span></li>
+<li>حجم الشجرة الفرعية اليسرى: <span class="math-inline">$L=(2^{h-1}-1)+\min(k,2^{h-1})$</span>، وحجم اليمنى: <span class="math-inline">$R=(2^{h-1}-1)+\max(0,k-2^{h-1})$</span>.</li>
+<li>النسبة <span class="math-inline">$\frac{L}{n}$</span> تبلغ أقصاها عند <span class="math-inline">$k=2^{h-1}$</span> (نصف المستوى الأخير) حيث <span class="math-inline">$L=2^h-1$</span> و <span class="math-inline">$n=2^h-1+2^{h-1}=3\cdot2^{h-1}-1$</span>:
+<span class="math-display">$$\frac{L}{n}=\frac{2^h-1}{3\cdot2^{h-1}-1}&lt;\frac{2^h}{3\cdot2^{h-1}}=\frac{2}{3}.$$</span></li>
+<li>لذلك حجم أي شجرة فرعية من الأبناء <span class="math-inline">$\le \frac{2n}{3}$</span>، والأسوأ هو الابن الأكبر الذي نسمي عليه العود. (في مثال السلايد 29: <span class="math-inline">$n=5$</span>، الشجرة الفرعية اليسرى حجمها 3، و<span class="math-inline">$3\le 2\cdot5/3$</span>.)</li>
+</ul>
+</blockquote>
+<h5>(ب) مثال أسوأ حالة من السلايد (29–34)</h5>
+<p><pre class="code-block" dir="ltr"><code>بداية:  A = [1, 8, 4, 3, 7]  (n=5)
+                 1:1
+                /   \
+            2:8       3:4
+            /  \
+         4:3  5:7</code></pre></p>
+<ul>
+<li>النداء <code dir="ltr">MAX-HEAPIFY(A,1)</code>:
+<ul>
+<li><span class="math-inline">$i=1$</span>: <span class="math-inline">$l=2$</span> (8)، <span class="math-inline">$r=3$</span> (4) → <code dir="ltr">largest=2</code> → swap <span class="math-inline">$A[1]\leftrightarrow A[2]$</span>:
+<span class="math-inline">$A=[8,1,4,3,7]$</span>، ثم عود على <span class="math-inline">$i=2$</span>.</li>
+<li><span class="math-inline">$i=2$</span>: <span class="math-inline">$l=4$</span> (3)، <span class="math-inline">$r=5$</span> (7) → <code dir="ltr">largest=5</code> → swap <span class="math-inline">$A[2]\leftrightarrow A[5]$</span>:
+<span class="math-inline">$A=[8,7,4,3,1]$</span>، ثم عود على <span class="math-inline">$i=5$</span>.</li>
+<li><span class="math-inline">$i=5$</span>: لا أبناء → توقف.</li>
+</ul>
+</li>
+<li>النتيجة: <span class="math-inline">$A=[8,7,4,3,1]$</span> (وهي max-heap). عدد المستويات المقطوعة = 2 = ارتفاع الشجرة = <span class="math-inline">$\lfloor\lg5\rfloor=2$</span>.</li>
+</ul>
+<h5>(ج) حل الـ <code dir="ltr">Recurrence</code> بـ <code dir="ltr">Master Theorem</code> (سلايد 35)</h5>
+<p><span class="math-display">$$T(n)=T\!\left(\frac{2n}{3}\right)+\Theta(1).$$</span></p>
+<p>اكتبها بالشكل <span class="math-inline">$aT(n/b)+f(n)$</span>: هنا
+<span class="math-display">$$a=1,\qquad b=\frac{3}{2}\;\;(\text{لأن } \frac{n}{b}=\frac{2n}{3}),\qquad f(n)=\Theta(1).$$</span></p>
+<p>احسب:
+<span class="math-display">$$n^{\log_b a}=n^{\log_{3/2}1}=n^0=1.$$</span></p>
+<p>قارن: <span class="math-inline">$f(n)=\Theta(1)=\Theta(n^{\log_b a})$</span> → <strong>الحالة الثانية (Case 2)</strong> من <code dir="ltr">Master Theorem</code>:</p>
+<p><span class="math-display">$$T(n)=\Theta\!\left(n^{\log_b a}\lg n\right)=\Theta(1\cdot\lg n)=\Theta(\lg n).$$</span></p>
+<p>السلايد يكتب <span class="math-inline">$T(n)=O(\lg n)$</span> <strong>by Master Theorem</strong> — وهو صحيح كحد علوي، لكن <strong>الأدق هو <span class="math-inline">$\Theta(\lg n)$</span></strong> لأن النظرية تعطي حداً ضيقاً (انظر 5.2).</p>
+<p><strong>طريقة بديلة بدون Master Theorem (توسيع):</strong>
+<span class="math-display">$$T(n)=\Theta(1)+T\!\left(\frac{2}{3}n\right)=\Theta(1)+\Theta(1)+T\!\left(\frac{4}{9}n\right)=\dots=k\cdot\Theta(1)+T\!\left(\left(\frac{2}{3}\right)^kn\right).$$</span>
+نتوقف عندما <span class="math-inline">$\left(\frac{2}{3}\right)^k n=1$</span>، أي:
+<span class="math-display">$$k=\log_{3/2} n=\frac{\ln n}{\ln(3/2)}=\Theta(\lg n).$$</span>
+إذن <span class="math-inline">$T(n)=\Theta(\lg n)$</span>.</p>
+<p><strong>الحالات (Best / Average / Worst):</strong></p>
+<table>
+<thead>
+<tr>
+<th>الحالة</th>
+<th>السلوك</th>
+<th>التفسير</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Best Case</strong></td>
+<td><span class="math-inline">$\Theta(1)$</span></td>
+<td>العقدة <span class="math-inline">$i$</span> وأبناؤها يحققون الخاصية (<code dir="ltr">largest=i</code>) → لا تبديل ولا عود</td>
+</tr>
+<tr>
+<td><strong>Average Case</strong></td>
+<td><span class="math-inline">$\Theta(\lg n)$</span> (غالباً)</td>
+<td>لا توجد مدخلات &quot;عشوائية&quot; خاصة لتغيير الحد؛ التحليل يعتمد على أقصى عمق</td>
+</tr>
+<tr>
+<td><strong>Worst Case</strong></td>
+<td><span class="math-inline">$\Theta(\lg n)$</span></td>
+<td>القيمة تنزل إلى أعمق ورقة عبر أكبر شجرة فرعية: <span class="math-inline">$T(n)=T(2n/3)+\Theta(1)$</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>الذاكرة (<code dir="ltr">Space Complexity</code>):</strong></p>
+<ul>
+<li>الخوارزمية <strong><code dir="ltr">in-place</code></strong> (لا مصفوفة مساعدة): ذاكرة مساعدة <span class="math-inline">$O(1)$</span> بغض النظر عن مكدس العود.</li>
+<li>إن طُلب حساب مكدس الاستدعاء (<code dir="ltr">recursion stack</code>) فعمقه <span class="math-inline">$O(\lg n)$</span>.</li>
+</ul>
+<h4>🟦 الأسئلة الأربعة الإلزامية لتحليل <code dir="ltr">MAX-HEAPIFY</code></h4>
+<p><strong>🟦 إزاي أحل؟ (How)</strong></p>
+<ol>
+<li>اجمع تكاليف الأسطر الثابتة → <span class="math-inline">$\Theta(1)$</span>.</li>
+<li>اكتب الـ recurrence بناءً على أسوأ شجرة فرعية: <span class="math-inline">$T(n)=T(2n/3)+\Theta(1)$</span>.</li>
+<li>حدد <span class="math-inline">$a=1$</span>، <span class="math-inline">$b=3/2$</span>، <span class="math-inline">$f(n)=\Theta(1)$</span>.</li>
+<li>احسب <span class="math-inline">$n^{\log_b a}=1$</span> وقارنه بـ <span class="math-inline">$f(n)$</span> → Case 2.</li>
+<li>اكتب <span class="math-inline">$T(n)=\Theta(\lg n)$</span> (أو <span class="math-inline">$O(\lg n)$</span> كما في السلايد).</li>
+</ol>
+<p><strong>🟦 ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>وجود &quot;MAX-HEAPIFY – Analysis&quot; أو &quot;worst case recurrence&quot; إشارة إلى أن الخوارزمية <strong>recursive</strong> → لازم <code dir="ltr">Recurrence</code>، وبما أن العود على ابن واحد فقط فمعامل <span class="math-inline">$a=1$</span>.</li>
+<li>اختيار <span class="math-inline">$2n/3$</span> يأتي من كون أكبر شجرة فرعية (الابن الأكبر) هي التي نسمي عليها العود → أسوأ حالة → حجمها الأقصى <span class="math-inline">$2n/3$</span>.</li>
+</ul>
+<p><strong>🟦 ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li><code dir="ltr">Θ(1)</code> لأعمال المقارنات والتبديل (لا تعتمد على <span class="math-inline">$n$</span>).</li>
+<li>لا يوجد معامل <span class="math-inline">$2$</span> قبل <span class="math-inline">$T$</span> لأننا لا نستدعي الإجراء على الابنين (على عكس Merge Sort الذي يستدعي مرتين).</li>
+<li><span class="math-inline">$b=3/2$</span> لأن حجم المسألة يتقلص من <span class="math-inline">$n$</span> إلى <span class="math-inline">$2n/3$</span>.</li>
+<li>Case 2 لأن <span class="math-inline">$f(n)=1$</span> يساوي <span class="math-inline">$n^{\log_b a}=n^0=1$</span> بنفس الرتبة.</li>
+</ul>
+<p><strong>🟦 ليه كتبتها بالصياغة دي؟ (Why This Exact Phrasing)</strong></p>
+<ul>
+<li>اكتب السطر &quot;Compare <span class="math-inline">$f(n)$</span> with <span class="math-inline">$n^{\log_b a}$</span>&quot; صراحة عند الحل بـ Master Theorem.</li>
+<li>اكتب <span class="math-inline">$T(n)=T(2n/3)+\Theta(1)$</span> بدقة (أو <span class="math-inline">$+1$</span> كما في السلايد) ولا تكتب <span class="math-inline">$T(2n/3)+n$</span> أو <span class="math-inline">$T(n/2)$</span>.</li>
+<li>إن كتبت &quot;<span class="math-inline">$\Theta(\lg n)$</span>&quot; فأنت أدق من &quot;O(\lg n)&quot;، لكن إن كان المصحح يعتمد O فلا مشكلة؛ الصياغة المثالية: &quot;By Master Theorem (Case 2), <span class="math-inline">$T(n)=\Theta(\lg n)$</span> (hence <span class="math-inline">$O(\lg n)$</span>).&quot;</li>
+</ul>
+<hr />
+<h3 id="sec-11">3.5 <code dir="ltr">BUILD-MAX-HEAP</code></h3>
+<h4>الفكرة الجوهرية</h4>
+<p><code dir="ltr">BUILD-MAX-HEAP(A)</code> يحوّل مصفوفة <strong>غير مرتبة</strong> (أي شجرة بها انتهاكات كثيرة) إلى max-heap في <strong>زمن خطي <span class="math-inline">$O(n)$</span></strong>. الفكرة:</p>
+<ul>
+<li>لماذا نبدأ من <span class="math-inline">$\lfloor n/2\rfloor$</span>؟ لأن العقد <span class="math-inline">$\lfloor n/2\rfloor+1,\dots,n$</span> هي <strong>أوراق</strong> (<code dir="ltr">leaves</code>) وكل ورقة max-heap بحجم 1 (لا أبناء).</li>
+<li>نعمل من الأسفل للأعلى (<code dir="ltr">downto 1</code>)؛ فعند معالجة العقدة <span class="math-inline">$i$</span>، يكون الابنان <span class="math-inline">$2i$</span> و<span class="math-inline">$2i+1$</span> قد عولجا بالفعل (لأنهما أكبر من <span class="math-inline">$i$</span>) وشجرتاهما max-heaps، فيتحقق شرط <code dir="ltr">MAX-HEAPIFY</code> المسبق.</li>
+</ul>
+<h4>الكود (سلايد 36 / 68 / 69)</h4>
+<p><pre class="code-block" dir="ltr"><code>BUILD-MAX-HEAP(A, n)
+1   heapSize(A) = A.length
+2   for i = floor(A.length / 2) downto 1
+3       MAX-HEAPIFY(A, i)</code></pre></p>
+<p><strong>صيغة السلايد 68 (CLRS 4th ed. style):</strong></p>
+<p><pre class="code-block" dir="ltr"><code>BUILD-MAX-HEAP(A, n)
+    for i = floor(n/2) downto 1
+        MAX-HEAPIFY(A, i, n)</code></pre></p>
+<p>مع الملاحظة: &quot;[Parameter <span class="math-inline">$n$</span> replaces both attributes <span class="math-inline">$A.length$</span> and <span class="math-inline">$A.heap\text{-}size$</span>.]&quot;
+وفي سلايد 69 يظهر <code dir="ltr">BUILD-MAX-HEAP(A,n)</code> ثم <code dir="ltr">HeapSize(A)=A.length</code> ثم <code dir="ltr">MAX-HEAPIFY(A, i)</code> (بدون تمرير <span class="math-inline">$n$</span>). كلها <strong>صيغ مكافئة</strong>؛ المهم الصيغة المفهومة.</p>
+<blockquote>
+<p><strong>تنبيه خطأ مطبعي (سلايد 36 و69):</strong> كُتب <code dir="ltr">for i = A.length/2 downto 1</code> دون <code dir="ltr">floor</code>. الصحيح الذي مع السلايد 68:
+<span class="math-display">$$i=\left\lfloor\frac{n}{2}\right\rfloor,\;\left\lfloor\frac{n}{2}\right\rfloor-1,\dots,1.$$</span>
+عند <span class="math-inline">$n$</span> فردي، <span class="math-inline">$\lfloor n/2\rfloor$</span> ليس عدداً صحيحاً في الترميز الرياضي (وإن كان صحيحاً في القسمة الصحيحة بالبرمجة). (راجع 5.2.)</p>
+</blockquote>
+<h4>تحليل الـ Pseudocode سطراً بسطر</h4>
+<table>
+<thead>
+<tr>
+<th>السطر</th>
+<th>الفعل</th>
+<th>لماذا؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code dir="ltr">heapSize(A) = A.length</code></td>
+<td>الـ heap يبدأ ممتلئاً بكل عناصر المصفوفة (لا عناصر مستبعدة بعد)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code dir="ltr">for i = floor(n/2) downto 1</code></td>
+<td>يبدأ من آخر أب ثم يصعد نحو الجذر؛ يضمن أن ابنَي كل <span class="math-inline">$i$</span> جاهزان كـ max-heaps. حدود <code dir="ltr">downto 1</code> تشمل الجذر (1) لأن نفس الإصلاح لازم عليه أخيراً</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code dir="ltr">MAX-HEAPIFY(A, i)</code></td>
+<td>يُصلح الشجرة الفرعية للعقدة <span class="math-inline">$i$</span>؛ بعد انتهاء الحلقة تكون كل العقد الداخلية سليمة وبالتالي الـ heap كله max-heap</td>
+</tr>
+</tbody>
+</table>
+<h4>التتبع الكامل — مثال السلايدات (37–67)</h4>
+<p><strong>المدخل:</strong> <span class="math-inline">$A=[4,1,3,2,16,9,10,14,8,7]$</span>، <span class="math-inline">$n=10$</span>، و<code dir="ltr">heapSize(A)=10</code>.</p>
+<p>الشجرة الابتدائية:</p>
+<p><pre class="code-block" dir="ltr"><code>                       1:4
+                    /       \
+               2:1            3:3
+             /     \        /     \
+         4:2       5:16   6:9      7:10
+        /   \       |
+     8:14  9:8   10:7</code></pre></p>
+<p>الحلقة: <span class="math-inline">$i=\lfloor10/2\rfloor=5$</span> ثم <span class="math-inline">$4,3,2,1$</span>.</p>
+<p><strong>Iteration <span class="math-inline">$i=5$</span>:</strong> <span class="math-inline">$A[5]=16$</span>، ابنه الأيسر <span class="math-inline">$A[10]=7$</span> (الابن الأيمن 11 غير موجود). <span class="math-inline">$16&gt;7$</span> → لا تبديل.
+<span class="math-display">$$A=[4,1,3,2,16,9,10,14,8,7].$$</span></p>
+<p><strong>Iteration <span class="math-inline">$i=4$</span>:</strong> <span class="math-inline">$A[4]=2$</span>، أبناؤه <span class="math-inline">$A[8]=14$</span> و<span class="math-inline">$A[9]=8$</span>. <code dir="ltr">largest=8</code> (14). تبديل <span class="math-inline">$A[4]\leftrightarrow A[8]$</span>:
+<span class="math-display">$$A=[4,1,3,14,16,9,10,2,8,7].$$</span>
+عودة على <span class="math-inline">$i=8$</span>: <span class="math-inline">$l=16&gt;10$</span> → تتوقف فوراً (ورقة).</p>
+<p><strong>Iteration <span class="math-inline">$i=3$</span>:</strong> <span class="math-inline">$A[3]=3$</span>، أبناؤه <span class="math-inline">$A[6]=9$</span> و<span class="math-inline">$A[7]=10$</span>. <code dir="ltr">largest=7</code> (10). تبديل <span class="math-inline">$A[3]\leftrightarrow A[7]$</span>:
+<span class="math-display">$$A=[4,1,10,14,16,9,3,2,8,7].$$</span>
+عودة على <span class="math-inline">$i=7$</span>: <span class="math-inline">$l=14&gt;10$</span> → ورقة، تتوقف.</p>
+<p><strong>Iteration <span class="math-inline">$i=2$</span>:</strong> <span class="math-inline">$A[2]=1$</span>، أبناؤه <span class="math-inline">$A[4]=14$</span> و<span class="math-inline">$A[5]=16$</span>. <code dir="ltr">largest=5</code> (16). تبديل <span class="math-inline">$A[2]\leftrightarrow A[5]$</span>:
+<span class="math-display">$$A=[4,16,10,14,1,9,3,2,8,7].$$</span>
+عودة على <span class="math-inline">$i=5$</span>: <span class="math-inline">$A[5]=1$</span>، ابنه <span class="math-inline">$A[10]=7&gt;1$</span> → <code dir="ltr">largest=10</code> → تبديل <span class="math-inline">$A[5]\leftrightarrow A[10]$</span>:
+<span class="math-display">$$A=[4,16,10,14,7,9,3,2,8,1].$$</span>
+عودة على <span class="math-inline">$i=10$</span>: ورقة → تتوقف.</p>
+<p><strong>Iteration <span class="math-inline">$i=1$</span>:</strong> <span class="math-inline">$A[1]=4$</span>، أبناؤه <span class="math-inline">$A[2]=16$</span> و<span class="math-inline">$A[3]=10$</span>. <code dir="ltr">largest=2</code> (16). تبديل <span class="math-inline">$A[1]\leftrightarrow A[2]$</span>:
+<span class="math-display">$$A=[16,4,10,14,7,9,3,2,8,1].$$</span>
+عودة على <span class="math-inline">$i=2$</span>: <span class="math-inline">$A[2]=4$</span>، أبناؤه <span class="math-inline">$A[4]=14$</span> و<span class="math-inline">$A[5]=7$</span>. <code dir="ltr">largest=4</code> → تبديل <span class="math-inline">$A[2]\leftrightarrow A[4]$</span>:
+<span class="math-display">$$A=[16,14,10,4,7,9,3,2,8,1].$$</span>
+عودة على <span class="math-inline">$i=4$</span>: <span class="math-inline">$A[4]=4$</span>، أبناؤه <span class="math-inline">$A[8]=2$</span> و<span class="math-inline">$A[9]=8$</span>. <code dir="ltr">largest=9</code> → تبديل <span class="math-inline">$A[4]\leftrightarrow A[9]$</span>:
+<span class="math-display">$$A=[16,14,10,8,7,9,3,2,4,1].$$</span>
+عودة على <span class="math-inline">$i=9$</span>: ورقة → تتوقف. انتهت الحلقة.</p>
+<p><strong>النتيجة النهائية (سلايد 67):</strong>
+<span class="math-display">$$A=[16,14,10,8,7,9,3,2,4,1]$$</span>
+وهي نفس الـ max-heap في مثال السلايد 6–7. الشجرة النهائية:</p>
+<p><pre class="code-block" dir="ltr"><code>                       1:16
+                    /        \
+               2:14            3:10
+             /     \         /      \
+         4:8       5:7     6:9       7:3
+        /   \       |
+     8:2    9:4   10:1</code></pre></p>
+<h4>🟦 الأسئلة الأربعة الإلزامية لـ <code dir="ltr">BUILD-MAX-HEAP</code></h4>
+<p><strong>🟦 إزاي أحل؟ (How)</strong></p>
+<ol>
+<li>ضع <span class="math-inline">$n=A.length$</span> و<code dir="ltr">heapSize=n</code>.</li>
+<li>اكتب جدولاً لـ <span class="math-inline">$i$</span>: من <span class="math-inline">$\lfloor n/2\rfloor$</span> نزولاً حتى 1.</li>
+<li>لكل <span class="math-inline">$i$</span>: نفّذ <code dir="ltr">MAX-HEAPIFY(A,i)</code> بالكامل (بما فيه العود)، وسجّل المصفوفة بعد كل <span class="math-inline">$i$</span>.</li>
+<li>عند انتهاء <span class="math-inline">$i=1$</span>، تحقق من الخاصية للمكدسات الناتجة.</li>
+</ol>
+<p><strong>🟦 ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>أي سؤال يقول &quot;build a max-heap from the array&quot; أو &quot;illustrate BUILD-MAX-HEAP&quot; يطلب هذه الحلقة بالضبط؛ لا تبدأ من الجذر نزولاً (سيفشل لأن الإصلاح في الجذر قد يُفسد أبناءً لم تُصلَح بعد).</li>
+</ul>
+<p><strong>🟦 ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>البدء من <span class="math-inline">$\lfloor n/2\rfloor$</span>: العقد بعده أوراق (لا تحتاج إصلاحاً).</li>
+<li><code dir="ltr">downto 1</code> (من الأسفل للأعلى): يضمن الشرط المسبق لـ <code dir="ltr">MAX-HEAPIFY</code> أن الشجرتين الفرعيتين للابنين max-heaps.</li>
+<li>إنهاء الحلقة عند 1 ضروري: العقدة 1 (الجذر) هي آخر من يحتاج إصلاحاً، وبعدها لا يمكن أن تنكسر أي علاقة.</li>
+<li><code dir="ltr">heapSize = A.length</code>: في هذه المرحلة كل العناصر جزء من الـ heap (على عكس <code dir="ltr">HEAPSORT</code>).</li>
+</ul>
+<p><strong>🟦 ليه كتبتها بالصياغة دي؟ (Why This Exact Phrasing)</strong></p>
+<ul>
+<li>اكتب <code dir="ltr">for i = floor(n/2) downto 1</code> وليس <code dir="ltr">for i = n/2 downto 1</code> (أضف <code dir="ltr">floor</code>).</li>
+<li>اذكر أن <code dir="ltr">MAX-HEAPIFY</code> تُستدعى <code dir="ltr">floor(n/2)</code> مرة (وهذا عدد العقد الداخلية).</li>
+<li>عند تحليل الزمن اكتب &quot;each call costs <span class="math-inline">$O(\lg n)$</span> but the tighter analysis gives <span class="math-inline">$O(n)$</span>&quot; ثم قدّم الإثبات.</li>
+</ul>
+<h4>تحليل التعقيد الزمني — لماذا <span class="math-inline">$O(n)$</span> وليس <span class="math-inline">$O(n\lg n)$</span>؟</h4>
+<p><strong>النتيجة في السلايد 72:</strong> <code dir="ltr">BUILD-MAX-HEAP</code> تكلفته <span class="math-inline">$O(n)$</span>.</p>
+<p><strong>الإثبات القياسي (من CLRS — السلايد يعطي النتيجة مباشرة دون برهان، نضيفه هنا للفهم والامتحان):</strong></p>
+<ol>
+<li>
+<p>تكلفة <code dir="ltr">MAX-HEAPIFY</code> على عقدة ارتفاعها <span class="math-inline">$h$</span> هي <span class="math-inline">$O(h)$</span> (لأن العود ينزل مستوى واحداً كل مرة حتى ورقة).</p>
+</li>
+<li>
+<p>عدد العقد التي ارتفاعها <span class="math-inline">$h$</span> في heap من <span class="math-inline">$n$</span> عقدة لا يتجاوز <span class="math-inline">$\left\lceil \dfrac{n}{2^{h+1}}\right\rceil$</span>.</p>
+</li>
+<li>
+<p>إذن:
+<span class="math-display">$$T(n)=\sum_{h=0}^{\lfloor\lg n\rfloor}\left\lceil\frac{n}{2^{h+1}}\right\rceil\cdot O(h)
+=O\!\left(n\sum_{h=0}^{\lfloor\lg n\rfloor}\frac{h}{2^h}\right).$$</span></p>
+</li>
+<li>
+<p>المتتالية معروفة:
+<span class="math-display">$$\sum_{h=0}^{\infty}\frac{h}{2^h}=\frac{1/2}{(1-1/2)^2}=2.$$</span>
+(بصيغة عامة: <span class="math-inline">$\sum_{h\ge0}hx^h=\dfrac{x}{(1-x)^2}$</span> عند <span class="math-inline">$x=\frac12$</span> تساوي 2.)</p>
+</li>
+<li>
+<p>إذن:
+<span class="math-display">$$T(n)=O(n\cdot2)=O(n).$$</span></p>
+</li>
+</ol>
+<p>وبما أن الحلقة تزور كل العقد الداخلية مرة واحدة على الأقل، فالحد السفلي <span class="math-inline">$\Omega(n)$</span> أيضاً، إذن:</p>
+<p><span class="math-display">$$\boxed{T_{\text{BUILD-MAX-HEAP}}(n)=\Theta(n).}$$</span></p>
+<p><strong>فخ الفهم:</strong> لماذا لا نقول <span class="math-inline">$O(n\lg n)$</span>؟ لأن الحساب الساذج &quot;<span class="math-inline">$\lfloor n/2\rfloor$</span> نداء × <span class="math-inline">$O(\lg n)$</span>&quot; مفرط في التقدير؛ معظم العقد قريبة من الأوراق وارتفاعها صغير، والوزن الكبير للعقد القليلة القريبة من الجذر. المنتج <span class="math-inline">$h/2^h$</span> يتلاشى بسرعة، والمجموع ثابت (2). بينما الحد الساذج يهمل هذا التوزيع.</p>
+<p><strong>الذاكرة:</strong> <code dir="ltr">BUILD-MAX-HEAP</code> تعمل على نفس المصفوفة → ذاكرة مساعدة <span class="math-inline">$O(1)$</span> (باستثناء مكدس <code dir="ltr">MAX-HEAPIFY</code> الأقصى <span class="math-inline">$O(\lg n)$</span>).</p>
+<h4>مثال <code dir="ltr">Build-Max-Min-Heap Example</code> (سلايد 70)</h4>
+<p><strong>Max-Heap:</strong> الشجرة:</p>
+<p><pre class="code-block" dir="ltr"><code>            50
+          /    \
+        30      15
+       /  \    /  \
+      19  20  10   5
+     /
+    2</code></pre></p>
+<p>المصفوفة مع الفهارس 0..8 (الخانة 0 فارغة، والجذر في 1):</p>
+<table>
+<thead>
+<tr>
+<th>index</th>
+<th style="text-align:center">0</th>
+<th style="text-align:center">1</th>
+<th style="text-align:center">2</th>
+<th style="text-align:center">3</th>
+<th style="text-align:center">4</th>
+<th style="text-align:center">5</th>
+<th style="text-align:center">6</th>
+<th style="text-align:center">7</th>
+<th style="text-align:center">8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>value</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">50</td>
+<td style="text-align:center">30</td>
+<td style="text-align:center">15</td>
+<td style="text-align:center">19</td>
+<td style="text-align:center">20</td>
+<td style="text-align:center">10</td>
+<td style="text-align:center">5</td>
+<td style="text-align:center">2</td>
+</tr>
+</tbody>
+</table>
+<p>تحقق: 50≥30، 50≥15، 30≥19، 30≥20، 15≥10، 15≥5، 19≥2 ✔.</p>
+<p><strong>Min-Heap:</strong> الشجرة:</p>
+<p><pre class="code-block" dir="ltr"><code>            1
+          /   \
+         2     3
+        / \   / \
+       6   9 5  10
+      /
+    14</code></pre></p>
+<p>المصفوفة:</p>
+<table>
+<thead>
+<tr>
+<th>index</th>
+<th style="text-align:center">0</th>
+<th style="text-align:center">1</th>
+<th style="text-align:center">2</th>
+<th style="text-align:center">3</th>
+<th style="text-align:center">4</th>
+<th style="text-align:center">5</th>
+<th style="text-align:center">6</th>
+<th style="text-align:center">7</th>
+<th style="text-align:center">8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>value</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">2</td>
+<td style="text-align:center">3</td>
+<td style="text-align:center">6</td>
+<td style="text-align:center">9</td>
+<td style="text-align:center">5</td>
+<td style="text-align:center">10</td>
+<td style="text-align:center">14</td>
+</tr>
+</tbody>
+</table>
+<p>تحقق: 1≤2،1≤3،2≤6،2≤9،3≤5،3≤10،6≤14 ✔.</p>
+<blockquote>
+<p><strong>تنبيه مهم (سلايد 70):</strong> السلايد يكتب تحت الرسم:
+&quot;for Node at <span class="math-inline">$i$</span>: Left child will be <span class="math-inline">$2i$</span> and right child will be <span class="math-inline">$2i+1$</span> and parent node will be <span class="math-inline">$[i/2]$</span>.&quot;
+هذه الصيغ <strong>1-based</strong>، والرسم فعلاً يضع الجذر في الفهرس 1 ويترك الخانة 0 فارغة (مع أن التسميات تبدأ من 0). لو كانت المصفوفة <strong>0-based</strong> حقيقية (الجذر في 0) لَكان <code dir="ltr">Left=2i+1</code>، <code dir="ltr">Right=2i+2</code>، <code dir="ltr">Parent=floor((i-1)/2)</code>. لا تُطبّق صيغ 0-based على الجدول المعروض لأنه ليس 0-based (انظر 5.2).</p>
+</blockquote>
+<h4>🟦 الأسئلة الأربعة الإلزامية لتحليل <code dir="ltr">BUILD-MAX-HEAP</code></h4>
+<p><strong>🟦 إزاي أحل؟ (How)</strong></p>
+<ol>
+<li>ابدأ بالحساب: رابط التكلفة بأسوأ حالة <code dir="ltr">MAX-HEAPIFY</code> على كل عقدة.</li>
+<li>اكتب مجموع العقد حسب ارتفاعها وإحصائها.</li>
+<li>بسّط المتتالية <span class="math-inline">$h/2^h$</span> واعرف أن مجموعها 2.</li>
+<li>اكتب النتيجة <span class="math-inline">$\Theta(n)$</span> (أو <span class="math-inline">$O(n)$</span>).</li>
+</ol>
+<p><strong>🟦 ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>السؤال &quot;Why is BUILD-MAX-HEAP O(n)?&quot; يتطلب تحليلاً <strong>بعدد العقد لكل ارتفاع</strong> لا &quot;عدد النداءات × تكلفة كل نداء&quot;. كلمة &quot;tight bound&quot; أو &quot;not O(n log n)&quot; هي الإشارة.</li>
+</ul>
+<p><strong>🟦 ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>لأن <code dir="ltr">MAX-HEAPIFY</code> تكلف على عقدة من ارتفاع <span class="math-inline">$h$</span> هو <span class="math-inline">$O(h)$</span>، ونكرار عدد العقد بهذا الارتفاع يعطي عاملاً يضمحل <span class="math-inline">$\frac{1}{2^h}$</span> فتنقلب النتيجة إلى خطية.</li>
+<li>عدد العقد بارتفاع <span class="math-inline">$h$</span>: يُستنتج من أن كل شجرة فرعية لارتفاع <span class="math-inline">$h$</span> تحتاج <span class="math-inline">$2^{h+1}-1$</span> عقدة على الأقل للوجود بالعدد المذكور.</li>
+</ul>
+<p><strong>🟦 ليه كتبتها بالصياغة دي؟ (Why This Exact Phrasing)</strong></p>
+<ul>
+<li>اكتب <span class="math-inline">$\sum_{h=0}^{\lfloor\lg n\rfloor}\lceil n/2^{h+1}\rceil\cdot O(h)$</span> صريحاً ثم &quot;Since <span class="math-inline">$\sum_{h\ge0}h/2^h=2$</span>, <span class="math-inline">$T(n)=O(n)$</span>.&quot;</li>
+<li>لا تكتب <code dir="ltr">T(n)=O(n lg n)</code> واعتبره صحيحاً؛ هو صحيح لكنه ليس ضيقاً، وسؤال &quot;why not?&quot; يختبر فهمك.</li>
+</ul>
+<hr />
+<h3 id="sec-12">3.6 <code dir="ltr">HEAPSORT</code></h3>
+<h4>الفكرة الجوهرية</h4>
+<p><code dir="ltr">HEAPSORT</code> يتكون من مرحلتين:</p>
+<ol>
+<li><strong><code dir="ltr">BUILD-MAX-HEAP(A)</code></strong> — يحوّل المصفوفة إلى max-heap (زمن <span class="math-inline">$O(n)$</span>). الآن <span class="math-inline">$A[1]$</span> هو أكبر عنصر.</li>
+<li><strong>حلقة الاستخراج</strong> — تُكرر <span class="math-inline">$n-1$</span> مرة:
+<ul>
+<li>بدّل <span class="math-inline">$A[1]$</span> (الأكبر الحالي) مع <span class="math-inline">$A[i]$</span> (العنصر الأخير في الـ heap النشط).</li>
+<li>نقّص حجم الـ heap (يصبح <span class="math-inline">$i-1$</span>).</li>
+<li>استدعِ <code dir="ltr">MAX-HEAPIFY(A, 1)</code> لاستعادة الـ max-heap على <span class="math-inline">$A[1..i-1]$</span>.</li>
+</ul>
+</li>
+</ol>
+<p>النتيجة: العناصر تُوضع في النهاية من الأكبر للأصغر، فتصبح المصفوفة مرتبة تصاعدياً في المكان نفسه (<strong><code dir="ltr">in-place</code></strong>).</p>
+<h4>الكود مع تكلفة كل سطر (سلايد 72)</h4>
+<p><pre class="code-block" dir="ltr"><code>HEAPSORT(A)
+1   BUILD-MAX-HEAP(A, n)           O(n)
+2   for i = A.length downto 2      n − 1 iterations
+3       exchange A[1] ↔ A[i]       O(1)
+4       MAX-HEAPIFY(A, 1, i − 1)   (n − 1) · O(lg n)</code></pre></p>
+<p><strong>اشتقاق الزمن الكلي (كما في السلايد):</strong></p>
+<p><span class="math-display">$$T(n)=O(n)\;+\;cn\;+\;c(n-1)\;+\;c(n-1)\lg n$$</span>
+<span class="math-display">$$\therefore\;T(n)=O(n\lg n).$$</span></p>
+<p><strong>توضيح كل حد:</strong></p>
+<ul>
+<li><span class="math-inline">$O(n)$</span>: <code dir="ltr">BUILD-MAX-HEAP</code> مرة واحدة.</li>
+<li><span class="math-inline">$cn$</span>: تكلفة التحكم في الحلقة (السلايد كتب cn مع أن الحلقة n−1 مرة؛ الفرق ثابت لا يؤثر).</li>
+<li><span class="math-inline">$c(n-1)$</span>: تبديل العنصرين <span class="math-inline">$n-1$</span> مرة، كل تبديل <span class="math-inline">$O(1)$</span>.</li>
+<li><span class="math-inline">$c(n-1)\lg n$</span>: استدعاء <code dir="ltr">MAX-HEAPIFY</code> في كل مرة على heap بحجم <span class="math-inline">$\le n-1$</span>، تكلفته <span class="math-inline">$O(\lg n)$</span>.</li>
+</ul>
+<p><strong>صياغة أدق:</strong> بما أن النداء في التكرار <span class="math-inline">$i$</span> يعمل على heap حجمه <span class="math-inline">$i-1$</span>:</p>
+<p><span class="math-display">$$T(n)=O(n)+\sum_{i=2}^{n}\Big(\Theta(1)+O(\lg(i-1))\Big)=O(n)+O\!\left(\lg((n-1)!)\right)=O(n\lg n).$$</span></p>
+<p>(باستخدام <span class="math-inline">$\lg(n!)=\Theta(n\lg n)$</span> من تقريب ستيرلينغ — وهو ما يساوي الحد <span class="math-inline">$(n-1)\lg n$</span> تقريباً.)</p>
+<p><strong>النتيجة الضيقة (tight):</strong> <span class="math-inline">$\Theta(n\lg n)$</span> في جميع الحالات (انظر أدناه).</p>
+<h4>التتبع الكامل — سلايد 74–75 (<code dir="ltr">Heapsort Example</code>)</h4>
+<p><strong>المصفوفة الابتدائية (بعد البناء):</strong> <span class="math-inline">$A=[16,14,10,8,7,9,3,2,4,1]$</span>، <span class="math-inline">$heapSize=10$</span>.</p>
+<p>قاعدة قراءة سلايد 74–75: عبارة <strong>&quot;1 exchanges with 16&quot;</strong> تعني: العنصر الأخير في الـ heap الحالي (قيمته 1) يُبدَّل مع الجذر (قيمته 16) في بداية الخطوة. بعدها ينقص <code dir="ltr">heapSize</code> وتُنفَّذ <code dir="ltr">MAX-HEAPIFY</code> من الجذر.</p>
+<p><strong>الحالة الابتدائية (a):</strong></p>
+<p><pre class="code-block" dir="ltr"><code>                       1:16
+                    /        \
+               2:14            3:10
+             /     \         /      \
+         4:8       5:7     6:9       7:3
+        /   \       |
+     8:2    9:4   10:1</code></pre></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">الخطوة</th>
+<th>التبديل (العنصر الأخير ↔ الجذر)</th>
+<th style="text-align:center"><code dir="ltr">heapSize</code> بعد التبديل</th>
+<th><code dir="ltr">MAX-HEAPIFY(A,1)</code> (سلسلة التبديلات)</th>
+<th>المصفوفة بعد الخطوة (الجزء المرتب بعد <code dir="ltr">|</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>A</strong></td>
+<td><span class="math-inline">$1 \leftrightarrow 16$</span> (<span class="math-inline">$A[10]\leftrightarrow A[1]$</span>)</td>
+<td style="text-align:center">9</td>
+<td><span class="math-inline">$1\leftrightarrow14$</span> (idx1↔2)، ثم <span class="math-inline">$1\leftrightarrow8$</span> (idx2↔4)، ثم <span class="math-inline">$1\leftrightarrow4$</span> (idx4↔9)</td>
+<td><code dir="ltr">[14,8,10,4,7,9,3,2,1 | 16]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>B</strong></td>
+<td><span class="math-inline">$1 \leftrightarrow 14$</span> (<span class="math-inline">$A[9]\leftrightarrow A[1]$</span>)</td>
+<td style="text-align:center">8</td>
+<td><span class="math-inline">$1\leftrightarrow10$</span> (idx1↔3)، ثم <span class="math-inline">$1\leftrightarrow9$</span> (idx3↔6)</td>
+<td><code dir="ltr">[10,8,9,4,7,1,3,2 | 14,16]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>C</strong></td>
+<td><span class="math-inline">$2 \leftrightarrow 10$</span> (<span class="math-inline">$A[8]\leftrightarrow A[1]$</span>)</td>
+<td style="text-align:center">7</td>
+<td><span class="math-inline">$2\leftrightarrow9$</span> (idx1↔3)، ثم <span class="math-inline">$2\leftrightarrow3$</span> (idx3↔7)</td>
+<td><code dir="ltr">[9,8,3,4,7,1,2 | 10,14,16]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>D</strong></td>
+<td><span class="math-inline">$2 \leftrightarrow 9$</span> (<span class="math-inline">$A[7]\leftrightarrow A[1]$</span>)</td>
+<td style="text-align:center">6</td>
+<td><span class="math-inline">$2\leftrightarrow8$</span> (idx1↔2)، ثم <span class="math-inline">$2\leftrightarrow7$</span> (idx2↔5)</td>
+<td><code dir="ltr">[8,7,3,4,2,1 | 9,10,14,16]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>E</strong></td>
+<td><span class="math-inline">$1 \leftrightarrow 8$</span> (<span class="math-inline">$A[6]\leftrightarrow A[1]$</span>)</td>
+<td style="text-align:center">5</td>
+<td><span class="math-inline">$1\leftrightarrow7$</span> (idx1↔2)، ثم <span class="math-inline">$1\leftrightarrow4$</span> (idx2↔4)</td>
+<td><code dir="ltr">[7,4,3,1,2 | 8,9,10,14,16]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>F</strong></td>
+<td><span class="math-inline">$2 \leftrightarrow 7$</span> (<span class="math-inline">$A[5]\leftrightarrow A[1]$</span>)</td>
+<td style="text-align:center">4</td>
+<td><span class="math-inline">$2\leftrightarrow4$</span> (idx1↔2)</td>
+<td><code dir="ltr">[4,2,3,1 | 7,8,9,10,14,16]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>G</strong></td>
+<td><span class="math-inline">$1 \leftrightarrow 4$</span> (<span class="math-inline">$A[4]\leftrightarrow A[1]$</span>)</td>
+<td style="text-align:center">3</td>
+<td><span class="math-inline">$1\leftrightarrow3$</span> (idx1↔3)</td>
+<td><code dir="ltr">[3,2,1 | 4,7,8,9,10,14,16]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>H</strong></td>
+<td><span class="math-inline">$1 \leftrightarrow 3$</span> (<span class="math-inline">$A[3]\leftrightarrow A[1]$</span>)</td>
+<td style="text-align:center">2</td>
+<td><span class="math-inline">$1\leftrightarrow2$</span> (idx1↔2)</td>
+<td><code dir="ltr">[2,1 | 3,4,7,8,9,10,14,16]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>I</strong></td>
+<td><span class="math-inline">$1 \leftrightarrow 2$</span> (<span class="math-inline">$A[2]\leftrightarrow A[1]$</span>)</td>
+<td style="text-align:center">1</td>
+<td>لا حاجة (أصبحت ورقة/الحجم 1)</td>
+<td><code dir="ltr">[1 | 2,3,4,7,8,9,10,14,16]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>J</strong></td>
+<td>يتبقى 1 فقط</td>
+<td style="text-align:center">—</td>
+<td>—</td>
+<td><code dir="ltr">[1,2,3,4,7,8,9,10,14,16]</code> (مرتبة)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>تفصيل الخطوة A (للتأكد):</strong></p>
+<ul>
+<li>المصفوفة قبل: <code dir="ltr">[16,14,10,8,7,9,3,2,4,1]</code></li>
+<li>بدّل A[1]↔A[10]: <code dir="ltr">[1,14,10,8,7,9,3,2,4 | 16]</code>، <code dir="ltr">heapSize=9</code>.</li>
+<li>MAX-HEAPIFY(A,1) على الحجم 9:
+<ul>
+<li><span class="math-inline">$i=1$</span>: <span class="math-inline">$A[2]=14$</span>، <span class="math-inline">$A[3]=10$</span> → <code dir="ltr">largest=2</code> → <code dir="ltr">[14,1,10,8,7,9,3,2,4]</code>؛ عود <span class="math-inline">$i=2$</span>.</li>
+<li><span class="math-inline">$i=2$</span>: <span class="math-inline">$A[4]=8$</span>، <span class="math-inline">$A[5]=7$</span> → <code dir="ltr">largest=4</code> → <code dir="ltr">[14,8,10,1,7,9,3,2,4]</code>؛ عود <span class="math-inline">$i=4$</span>.</li>
+<li><span class="math-inline">$i=4$</span>: <span class="math-inline">$A[8]=2$</span>، <span class="math-inline">$A[9]=4$</span> → <code dir="ltr">largest=9</code> → <code dir="ltr">[14,8,10,4,7,9,3,2,1]</code>؛ عود <span class="math-inline">$i=9$</span> (ورقة) → توقف.</li>
+</ul>
+</li>
+<li>المصفوفة بعد: <code dir="ltr">[14,8,10,4,7,9,3,2,1 | 16]</code> ✔ (يوافق سلايد 74(b)).</li>
+</ul>
+<p><strong>تفصيل الخطوة B:</strong></p>
+<ul>
+<li>بدّل A[1]↔A[9]: <code dir="ltr">[1,8,10,4,7,9,3,2 | 14,16]</code>، <code dir="ltr">heapSize=8</code>.</li>
+<li>MAX-HEAPIFY(A,1) على الحجم 8:
+<ul>
+<li><span class="math-inline">$i=1$</span>: <span class="math-inline">$A[2]=8$</span>، <span class="math-inline">$A[3]=10$</span> → <code dir="ltr">largest=3</code> → <code dir="ltr">[10,8,1,4,7,9,3,2]</code>؛ عود <span class="math-inline">$i=3$</span>.</li>
+<li><span class="math-inline">$i=3$</span>: <span class="math-inline">$A[6]=9$</span>، <span class="math-inline">$A[7]=3$</span> → <code dir="ltr">largest=6</code> → <code dir="ltr">[10,8,9,4,7,1,3,2]</code>؛ عود <span class="math-inline">$i=6$</span> (ورقة).</li>
+</ul>
+</li>
+<li>النتيجة: <code dir="ltr">[10,8,9,4,7,1,3,2 | 14,16]</code> ✔ (يوافق سلايد 74(c)).</li>
+</ul>
+<h4>صحة الخوارزمية (<code dir="ltr">Correctness</code>) — إضافة توضيحية بـ <code dir="ltr">Loop Invariant</code></h4>
+<p><strong>الثابت (<code dir="ltr">Loop Invariant</code>) في بداية كل تكرار <span class="math-inline">$i$</span> من حلقة <code dir="ltr">HEAPSORT</code>:</strong></p>
+<ol>
+<li><span class="math-inline">$A[1..i]$</span> هي max-heap تحتوي على أصغر <span class="math-inline">$i$</span> عنصراً (العناصر التي لم تُوضع في مكانها النهائي بعد).</li>
+<li><span class="math-inline">$A[i+1..n]$</span> تحتوي على أكبر <span class="math-inline">$n-i$</span> عنصراً مرتبة تصاعدياً.</li>
+<li>كل عنصر في <span class="math-inline">$A[i+1..n]$</span> أكبر من أو يساوي كل عنصر في <span class="math-inline">$A[1..i]$</span>.</li>
+</ol>
+<p><strong>الإثبات المختصر:</strong></p>
+<ul>
+<li><strong>Initialization (<span class="math-inline">$i=n$</span>):</strong> بعد <code dir="ltr">BUILD-MAX-HEAP</code>، <span class="math-inline">$A[1..n]$</span> max-heap والجزء <span class="math-inline">$A[n+1..n]$</span> فارغ (لا عناصر مرتبة بعد). ✔</li>
+<li><strong>Maintenance:</strong> <span class="math-inline">$A[1]$</span> هو أكبر عنصر في الـ heap (لخاصية الـ max-heap)، فالتبديل <span class="math-inline">$A[1]\leftrightarrow A[i]$</span> يضع الأكبر في الخانة النهائية <span class="math-inline">$i$</span>؛ وبعد <code dir="ltr">MAX-HEAPIFY(A,1,i−1)</code> تعود <span class="math-inline">$A[1..i-1]$</span> max-heap. ✔</li>
+<li><strong>Termination (<span class="math-inline">$i=1$</span>):</strong> المصفوفة <span class="math-inline">$A[1..n]$</span> مرتبة تصاعدياً. ✔</li>
+</ul>
+<blockquote>
+<p>ملاحظة: <code dir="ltr">Loop Invariant</code> لم ترد صراحة في سلايدات المحاضرة؛ نضعها لأنها تطبيق قياسي من CLRS ومطلوبة في كثير من الامتحانات النهائية.</p>
+</blockquote>
+<h4>🟦 الأسئلة الأربعة الإلزامية لـ <code dir="ltr">HEAPSORT</code></h4>
+<p><strong>🟦 إزاي أحل؟ (How)</strong></p>
+<ol>
+<li>ابنِ max-heap أولاً (أو استخدم المعطى إن كان max-heap).</li>
+<li>اضبط <code dir="ltr">heapSize=n</code>. كرر: بدّل الجذر مع العنصر الأخير في الـ heap، نقّص <code dir="ltr">heapSize</code>، ثم <code dir="ltr">MAX-HEAPIFY(A,1)</code> على الحجم الجديد.</li>
+<li>سجّل المصفوفة بعد كل خطوة، وافصل الجزء المرتب <code dir="ltr">|</code> في نهاية المصفوفة.</li>
+<li>توقف عند <code dir="ltr">heapSize=1</code>؛ المصفوفة كلها مرتبة تصاعدياً.</li>
+</ol>
+<p><strong>🟦 ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>سؤال &quot;Apply HEAPSORT to <span class="math-inline">$A=...$</span>&quot; يعني يجب إظهار <strong>المرحلتين</strong>: البناء ثم الحلقة، لا مجرد ذكر أن النتيجة مرتبة.</li>
+<li>لو أعطى السؤال max-heap جاهزاً، تبدأ من الحلقة مباشرة (كما في مثال سلايد 74).</li>
+</ul>
+<p><strong>🟦 ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>التبديل مع <span class="math-inline">$A[i]$</span> (لا مع <span class="math-inline">$A[1]$</span> نفسه): نضع الأكبر في مكانه النهائي في النهاية، ونُخرج أصغر عنصر (الذي كان في <span class="math-inline">$A[i]$</span>) إلى الجذر ليُعالج في <code dir="ltr">MAX-HEAPIFY</code>.</li>
+<li>تصغير <code dir="ltr">heapSize</code> ضروري كي لا يتدخل الجزء المرتب في الـ heap.</li>
+<li><code dir="ltr">MAX-HEAPIFY(A,1,i−1)</code> (وليس <code dir="ltr">i</code>): الـ heap الجديد حجمه <span class="math-inline">$i-1$</span> فقط؛ يجب ألا يعيد <code dir="ltr">MAX-HEAPIFY</code> لمس <span class="math-inline">$A[i]$</span> الذي أصبح في مكانه النهائي.</li>
+<li>البدء من <span class="math-inline">$i=n$</span> حتى <span class="math-inline">$2$</span>: كل عنصر يأخذ مكانه النهائي من الآخر للأول؛ عند <span class="math-inline">$i=1$</span> يتبقى أصغر عنصر في مكانه.</li>
+</ul>
+<p><strong>🟦 ليه كتبتها بالصياغة دي؟ (Why This Exact Phrasing)</strong></p>
+<ul>
+<li>اكتب <span class="math-inline">$T(n)=O(n\lg n)$</span> ويمكن أن تذكر أنها <span class="math-inline">$\Theta(n\lg n)$</span> (أدق).</li>
+<li>اكتب <code dir="ltr">exchange A[1] ↔ A[i]</code> وليس <code dir="ltr">swap A[1] and A[2]</code>.</li>
+<li>عند طلب التحليل، اعرض جدول التكاليف بالسطر: <code dir="ltr">BUILD-MAX-HEAP</code> <span class="math-inline">$O(n)$</span>، الحلقة <span class="math-inline">$n-1$</span> مرة، التبديل <span class="math-inline">$O(1)$</span>، <code dir="ltr">MAX-HEAPIFY</code> <span class="math-inline">$O(\lg n)$</span> لكل مرة → المجموع <span class="math-inline">$O(n\lg n)$</span>.</li>
+<li>لا تنسَ ذكر أن <code dir="ltr">HEAPSORT</code> <strong><code dir="ltr">in-place</code></strong> ولكنها <strong>ليست <code dir="ltr">stable</code></strong> (ملاحظة إضافية).</li>
+</ul>
+<h4>تحليل التعقيد الزمني والمكاني لـ <code dir="ltr">HEAPSORT</code></h4>
+<table>
+<thead>
+<tr>
+<th>الحالة</th>
+<th style="text-align:center">الزمن</th>
+<th>التفسير</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Best Case</strong></td>
+<td style="text-align:center"><span class="math-inline">$\Theta(n\lg n)$</span></td>
+<td>حتى لو كانت المصفوفة مرتبة، نبني الـ heap ثم ننفذ كل خطوات الاستخراج؛ لا يوجد إدخال يوقف الحلقة مبكراً</td>
+</tr>
+<tr>
+<td><strong>Average Case</strong></td>
+<td style="text-align:center"><span class="math-inline">$\Theta(n\lg n)$</span></td>
+<td>البناء <span class="math-inline">$\Theta(n)$</span> + الحلقة <span class="math-inline">$\Theta(n\lg n)$</span></td>
+</tr>
+<tr>
+<td><strong>Worst Case</strong></td>
+<td style="text-align:center"><span class="math-inline">$\Theta(n\lg n)$</span></td>
+<td>أسوأ <code dir="ltr">MAX-HEAPIFY</code> في كل خطوة <span class="math-inline">$O(\lg n)$</span> × <span class="math-inline">$(n-1)$</span> + البناء <span class="math-inline">$O(n)$</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>ملاحظة دقيقة:</strong> الجزء المهيمن هو <span class="math-inline">$\sum_{i=2}^{n}\lg(i-1)=\Theta(n\lg n)$</span>؛ لذلك التكلفة <strong><span class="math-inline">$\Theta(n\lg n)$</span></strong> في جميع الحالات، لا مجرد <span class="math-inline">$O(n\lg n)$</span>.</p>
+<p><strong>الذاكرة:</strong> <code dir="ltr">in-place</code>، ذاكرة مساعدة <span class="math-inline">$O(1)$</span> (لا مصفوفات مؤقتة)؛ مكدس العود الأقصى <span class="math-inline">$O(\lg n)$</span>.</p>
+<p><strong>مقارنة السلايد 73:</strong> &quot;Though heapsort is a great algorithm, a well-implemented quicksort usually beats it in practice.&quot;</p>
+<ul>
+<li>السبب العملي: <code dir="ltr">Heapsort</code> تقفز بين الفهارس (<span class="math-inline">$i \to 2i$</span>) فتسوء locality الـ cache، وتُجري عدداً أكبر من المقارنات/التبديلات مقارنة بـ <code dir="ltr">Quicksort</code> الجيد.</li>
+<li>لكن <code dir="ltr">Heapsort</code> تحتفظ بميزتين تنافسيتين: ضمان <span class="math-inline">$O(n\lg n)$</span> في أسوأ حالة (بينما <code dir="ltr">Quicksort</code> <span class="math-inline">$O(n^2)$</span> في الأسوأ)، وأنها <code dir="ltr">in-place</code> (بينما <code dir="ltr">Merge Sort</code> تحتاج <span class="math-inline">$O(n)$</span> ذاكرة).</li>
+</ul>
+<hr />
+<h3 id="sec-13">3.7 <code dir="ltr">Priority Queues</code> (سلايد 76–81)</h3>
+<h4>الفكرة الجوهرية</h4>
+<blockquote>
+<p><strong><code dir="ltr">Priority Queue</code></strong>: maintains a dynamic set of elements, where each element has an associated value called a <strong>&quot;key&quot;</strong>.</p>
+</blockquote>
+<blockquote>
+<p>تُنفَّذ بكفاءة باستخدام <strong><code dir="ltr">Heaps</code></strong>، وتوفّر توازناً جيداً بين الإدخال السريع والاستخراج السريع.</p>
+</blockquote>
+<p><strong>نوعاها والعمليات (سلايد 77–78):</strong></p>
+<table>
+<thead>
+<tr>
+<th>العملية</th>
+<th><code dir="ltr">Max-Priority Queue</code> (max-heap)</th>
+<th><code dir="ltr">Min-Priority Queue</code> (min-heap)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الإدخال</td>
+<td><code dir="ltr">INSERT(S, x)</code></td>
+<td><code dir="ltr">INSERT(S, x)</code></td>
+</tr>
+<tr>
+<td>قراءة الأقصى/الأدنى</td>
+<td><code dir="ltr">MAXIMUM(S)</code>: returns element with largest key</td>
+<td><code dir="ltr">MINIMUM(S)</code>: returns element with smallest key</td>
+</tr>
+<tr>
+<td>الحذف والإرجاع</td>
+<td><code dir="ltr">EXTRACT-MAX(S)</code>: removes and returns element with largest key</td>
+<td><code dir="ltr">EXTRACT-MIN(S)</code>: removes and returns element with smallest key</td>
+</tr>
+<tr>
+<td>تعديل المفتاح</td>
+<td><code dir="ltr">INCREASE-KEY(S, x, k)</code>: <span class="math-inline">$k \ge$</span> current key</td>
+<td><code dir="ltr">DECREASE-KEY(S, x, k)</code>: <span class="math-inline">$k \le$</span> current key</td>
+</tr>
+<tr>
+<td>تطبيق مثال</td>
+<td>schedule jobs on shared computer</td>
+<td>event-driven simulator</td>
+</tr>
+</tbody>
+</table>
+<h4><code dir="ltr">HEAP-EXTRACT-MAX</code> — مثال السلايد 79</h4>
+<p><strong>نص السلايد:</strong></p>
+<blockquote>
+<p>Run <code dir="ltr">HEAP-EXTRACT-MAX</code> on first heap example.</p>
+<ul>
+<li>Take 16 out of node 1.</li>
+<li>Move 1 from node 10 to node 1.</li>
+<li>Erase node 10.</li>
+<li><code dir="ltr">MAX-HEAPIFY</code> from the root to preserve max-heap property.</li>
+<li>Note that successive extractions will remove items in reverse sorted order.</li>
+</ul>
+</blockquote>
+<p><strong>التتبع الكامل:</strong>
+المدخل: الـ heap الأول <span class="math-inline">$A=[16,14,10,8,7,9,3,2,4,1]$</span>، <span class="math-inline">$heapSize=10$</span>.</p>
+<ol>
+<li>الأكبر هو الجذر <span class="math-inline">$A[1]=16$</span> → نأخذه (نُعيده كنتيجة <code dir="ltr">EXTRACT-MAX</code>).</li>
+<li>ننقل آخر عنصر <span class="math-inline">$A[10]=1$</span> إلى الجذر، ونُنقص <code dir="ltr">heapSize</code> إلى 9:
+<span class="math-display">$$A=[1,14,10,8,7,9,3,2,4]\quad(\text{الحجم 9}).$$</span></li>
+<li><code dir="ltr">MAX-HEAPIFY(A, 1)</code> على الحجم 9:
+<ul>
+<li><span class="math-inline">$i=1$</span>: <span class="math-inline">$A[2]=14$</span>، <span class="math-inline">$A[3]=10$</span> → <code dir="ltr">largest=2</code> → swap: <span class="math-inline">$[14,1,10,8,7,9,3,2,4]$</span>؛ عود <span class="math-inline">$i=2$</span>.</li>
+<li><span class="math-inline">$i=2$</span>: <span class="math-inline">$A[4]=8$</span>، <span class="math-inline">$A[5]=7$</span> → <code dir="ltr">largest=4</code> → swap: <span class="math-inline">$[14,8,10,1,7,9,3,2,4]$</span>؛ عود <span class="math-inline">$i=4$</span>.</li>
+<li><span class="math-inline">$i=4$</span>: <span class="math-inline">$A[8]=2$</span>، <span class="math-inline">$A[9]=4$</span> → <code dir="ltr">largest=9</code> → swap: <span class="math-inline">$[14,8,10,4,7,9,3,2,1]$</span>؛ عود <span class="math-inline">$i=9$</span> (ورقة) → توقف.</li>
+</ul>
+</li>
+<li>الـ heap النهائي:
+<span class="math-display">$$A=[14,8,10,4,7,9,3,2,1].$$</span>
+الشجرة:</li>
+</ol>
+<p><pre class="code-block" dir="ltr"><code>                 1:14
+               /      \
+            2:8         3:10
+           /   \       /   \
+         4:4   5:7   6:9   7:3
+         /  \
+       8:2  9:1</code></pre></p>
+<p><strong>الاستخراجات المتتالية:</strong> <code dir="ltr">EXTRACT-MAX</code> تُرجع 16 ثم 14 ثم 10 ثم 9 ثم 8 ثم 7 ثم 4 ثم 3 ثم 2 ثم 1 — أي <strong>بترتيب معاكس للترتيب المرتب</strong> (من الأكبر للأصغر). وهذا بالضبط ما يفعله <code dir="ltr">HEAPSORT</code>.</p>
+<h4><code dir="ltr">HEAP-INCREASE-KEY</code> — الكود والتحليل (سلايد 79–80)</h4>
+<p><strong>فكرة زيادة المفتاح (من نص السلايد 79):</strong>
+Given set <span class="math-inline">$S$</span>, element <span class="math-inline">$x$</span>, and new key value <span class="math-inline">$k$</span>:</p>
+<ul>
+<li>Make sure <span class="math-inline">$k \ge x$</span>'s current key.</li>
+<li>Update <span class="math-inline">$x$</span>'s key value to <span class="math-inline">$k$</span>.</li>
+<li>Traverse the tree upward comparing <span class="math-inline">$x$</span> to its parent and swapping keys if necessary, until <span class="math-inline">$x$</span>'s key is smaller than its parent's key.</li>
+</ul>
+<p><strong>الكود (سلايد 80):</strong></p>
+<p><pre class="code-block" dir="ltr"><code>HEAP-INCREASE-KEY(A, i, key)
+1   if key &lt; A[i]
+2       error &quot;new key is smaller than current key&quot;
+3   A[i] = key
+4   while i &gt; 1 and A[PARENT(i)] &lt; A[i]
+5       exchange A[i] with A[PARENT(i)]
+6       i = PARENT(i)</code></pre></p>
+<p><strong>تحليل السطور:</strong></p>
+<table>
+<thead>
+<tr>
+<th>السطر</th>
+<th>الفعل</th>
+<th>لماذا؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–2</td>
+<td>فحص <code dir="ltr">key &lt; A[i]</code> → خطأ</td>
+<td>الزيادة فقط (لـ max-heap)؛ لو قلّلنا المفتاح فسنخالف الـ max-heap property مع الأبناء وقد نحتاج <code dir="ltr">MAX-HEAPIFY</code> نزولاً بدلاً من الصعود. الشرط المسبق المعلن في تعريف العملية <span class="math-inline">$k\ge$</span> current key</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code dir="ltr">A[i] = key</code></td>
+<td>تحديث المفتاح</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code dir="ltr">while i &gt; 1 and A[PARENT(i)] &lt; A[i]</code></td>
+<td>طالما الأب أصغر من العقدة، فالخاصية مكسورة؛ الشرط <code dir="ltr">i &gt; 1</code> لحماية الوصول إلى <code dir="ltr">PARENT(1)</code> (لا أب للجذر)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code dir="ltr">exchange A[i] with A[PARENT(i)]</code></td>
+<td>ارفع القيمة الكبيرة إلى أعلى</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code dir="ltr">i = PARENT(i)</code></td>
+<td>صعد مؤشر العقدة إلى الموضع الجديد وتابع الصعود</td>
+</tr>
+</tbody>
+</table>
+<p><strong>التحليل الزمني (سلايد 80):</strong></p>
+<blockquote>
+<p>Upward path from node <span class="math-inline">$i$</span> has length <span class="math-inline">$O(\lg n)$</span> in an <span class="math-inline">$n$</span>-element heap. <strong>Time: <span class="math-inline">$O(\lg n)$</span>.</strong></p>
+</blockquote>
+<ul>
+<li>المسار من عقدة إلى الجذر طوله <span class="math-inline">$\le$</span> ارتفاع الـ heap = <span class="math-inline">$O(\lg n)$</span>.</li>
+<li>كل خطوة في الحلقة <span class="math-inline">$O(1)$</span> (تبديل + قسمة على 2).</li>
+<li><strong>Best case:</strong> <span class="math-inline">$\Theta(1)$</span> إذا كانت القيمة الجديدة أصغر من (أو تساوي) قيمة الأب، فلا تبديل.</li>
+<li><strong>Worst case:</strong> <span class="math-inline">$\Theta(\lg n)$</span> إذا صعدت إلى الجذر.</li>
+</ul>
+<p><strong>مثال السلايد 80–81:</strong> Increase key of node 9 in first heap example to have value 15.</p>
+<p>المدخل: <span class="math-inline">$A=[16,14,10,8,7,9,3,2,4,1]$</span> (الفهرس 9 قيمته 4).</p>
+<ol>
+<li><code dir="ltr">key=15 ≥ A[9]=4</code> ✔</li>
+<li><code dir="ltr">A[9] = 15</code>:
+<span class="math-display">$$A=[16,14,10,8,7,9,3,2,15,1].$$</span></li>
+<li>الحلقة: <span class="math-inline">$i=9&gt;1$</span>، <code dir="ltr">PARENT(9)=4</code>، <span class="math-inline">$A[4]=8 &lt; A[9]=15$</span> → تبديل العقدتين 9 و4:
+<span class="math-inline">$A[4]=15$</span>، <span class="math-inline">$A[9]=8$</span>؛ <span class="math-inline">$i=4$</span>.</li>
+<li><span class="math-inline">$i=4&gt;1$</span>، <code dir="ltr">PARENT(4)=2</code>، <span class="math-inline">$A[2]=14 &lt; A[4]=15$</span> → تبديل العقدتين 4 و2:
+<span class="math-inline">$A[2]=15$</span>، <span class="math-inline">$A[4]=14$</span>؛ <span class="math-inline">$i=2$</span>.</li>
+<li><span class="math-inline">$i=2&gt;1$</span>، <code dir="ltr">PARENT(2)=1</code>، <span class="math-inline">$A[1]=16 &lt; A[2]=15$</span>؟ <strong>خطأ</strong> → تتوقف الحلقة.</li>
+</ol>
+<p><strong>النتيجة:</strong>
+<span class="math-display">$$A=[16,15,10,14,7,9,3,2,8,1].$$</span>
+(السلايد 80 يكتب: &quot;Exchange keys of nodes 4 and 9, then of nodes 2 and 4.&quot; ✔)</p>
+<p><strong>الشجرة النهائية:</strong></p>
+<p><pre class="code-block" dir="ltr"><code>                 1:16
+               /      \
+            2:15        3:10
+           /   \       /   \
+         4:14  5:7   6:9   7:3
+         /  \
+       8:2  9:8</code></pre></p>
+<p>(وابن العقدة 5: العقدة 10 = 1.)</p>
+<p><strong>تكلفة عمليات <code dir="ltr">Priority Queue</code> (جدول شامل — من CLRS مكمّل للسلايدات):</strong></p>
+<table>
+<thead>
+<tr>
+<th>العملية</th>
+<th>التنفيذ على max-heap</th>
+<th style="text-align:center">الزمن</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="ltr">MAXIMUM(S)</code></td>
+<td>أعد <code dir="ltr">A[1]</code></td>
+<td style="text-align:center"><span class="math-inline">$\Theta(1)$</span></td>
+</tr>
+<tr>
+<td><code dir="ltr">EXTRACT-MAX(S)</code></td>
+<td>خذ الجذر، انقل آخر عنصر للجذر، <code dir="ltr">MAX-HEAPIFY(A,1)</code></td>
+<td style="text-align:center"><span class="math-inline">$O(\lg n)$</span></td>
+</tr>
+<tr>
+<td><code dir="ltr">INCREASE-KEY(S,x,k)</code></td>
+<td>ارفع القيمة وصعد للأعلى (كما في الكود)</td>
+<td style="text-align:center"><span class="math-inline">$O(\lg n)$</span></td>
+</tr>
+<tr>
+<td><code dir="ltr">INSERT(S,x)</code></td>
+<td>ألحق العنصر في نهاية المصفوفة بقيمة <span class="math-inline">$-\infty$</span> ثم <code dir="ltr">INCREASE-KEY</code></td>
+<td style="text-align:center"><span class="math-inline">$O(\lg n)$</span></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code dir="ltr">INSERT</code> لم يُعرض كودُه في السلايدات؛ الصف أعلاه شرح توضيحي قياسي من CLRS لربط العمليات ببعضها.</p>
+</blockquote>
+<h4>🟦 الأسئلة الأربعة الإلزامية لـ <code dir="ltr">HEAP-INCREASE-KEY</code> و<code dir="ltr">EXTRACT-MAX</code></h4>
+<p><strong>🟦 إزاي أحل؟ (How)</strong></p>
+<ul>
+<li><strong><code dir="ltr">EXTRACT-MAX</code>:</strong> (1) احفظ <span class="math-inline">$A[1]$</span> كنتيجة. (2) انقل <span class="math-inline">$A[\text{heapSize}]$</span> إلى <span class="math-inline">$A[1]$</span> ونقّص الحجم. (3) <code dir="ltr">MAX-HEAPIFY(A,1)</code>. (4) أعد النتيجة.</li>
+<li><strong><code dir="ltr">INCREASE-KEY(A,i,key)</code>:</strong> (1) تحقق <code dir="ltr">key ≥ A[i]</code> وإلا خطأ. (2) ضع <code dir="ltr">A[i]=key</code>. (3) كرر طالما <span class="math-inline">$i&gt;1$</span> و<span class="math-inline">$A[\text{Parent}(i)] &lt; A[i]$</span>: بدّل واصعد. (4) توقف.</li>
+</ul>
+<p><strong>🟦 ليه اخترت الحل/الطريقة دي؟ (Why This Approach)</strong></p>
+<ul>
+<li>كلمة <code dir="ltr">EXTRACT-MAX</code> → تعمل على <strong>الجذر</strong> (لأن الجذر هو الأكبر في max-heap) → تبديل مع العنصر الأخير ثم إصلاح نزولاً.</li>
+<li>كلمة <code dir="ltr">INCREASE-KEY</code> → القيمة تزيد فقط، فالمخالفة المحتملة تكون مع <strong>الأب</strong> (وليس مع الأبناء) → الإصلاح يكون <strong>صعوداً</strong> (bubble-up) عكس <code dir="ltr">MAX-HEAPIFY</code>.</li>
+</ul>
+<p><strong>🟦 ليه عملت كل خطوة بالطريقة دي؟ (Why This Exact Step)</strong></p>
+<ul>
+<li>في <code dir="ltr">EXTRACT-MAX</code>: نقل آخر عنصر إلى الجذر يحافظ على شكل الشجرة شبه الكاملة (شكل الـ heap) قبل الإصلاح؛ لو أزلنا الجذر بغير هذا لانكسر تمثيل المصفوفة.</li>
+<li>في <code dir="ltr">INCREASE-KEY</code>: الشرط <code dir="ltr">i &gt; 1</code> يمنع حساب <code dir="ltr">PARENT(1)=0</code> والوصول لخانة غير صحيحة؛ والمقارنة <code dir="ltr">&lt;</code> (وليس <code dir="ltr">≤</code>) تعني توقف القيم المتساوية (لأن المساواة لا تكسر الخاصية).</li>
+<li>التوقف عند أول مرة <span class="math-inline">$A[\text{Parent}(i)] \ge A[i]$</span>: لأن ما فوق الأب كان سليماً أصلاً، وبعد الوصول إلى هذه النقطة لا يوجد أي انتهاك في المسار ولا في الأبناء (القيمة زادت فقط فتبقى الأب الجديد ≥ أبناءه؛ وأبناؤها كانوا أصغر من القيمة القديمة وبالتالي أصغر من الجديدة، فلا تنكسر علاقتها بالأبناء).</li>
+</ul>
+<p><strong>🟦 ليه كتبتها بالصياغة دي؟ (Why This Exact Phrasing)</strong></p>
+<ul>
+<li>اكتب <code dir="ltr">if key &lt; A[i] error &quot;new key is smaller than current key&quot;</code> — جملة الخطأ نفسها مطلوبة أحياناً في الامتحان لأنها توضح الشرط المسبق.</li>
+<li>اكتب <code dir="ltr">while i &gt; 1 and A[PARENT(i)] &lt; A[i]</code> (بترتيب <code dir="ltr">i &gt; 1</code> أولاً لمنع الوصول لـ PARENT(1) عند التقييم القصير <code dir="ltr">short-circuit</code>).</li>
+<li>في التتبع اكتب &quot;exchange nodes <span class="math-inline">$9$</span> and <span class="math-inline">$4$</span>, then <span class="math-inline">$4$</span> and <span class="math-inline">$2$</span>&quot; كما في السلايد.</li>
+</ul>
+<hr />
+<h2 id="sec-14">4. دليل الحل العملي (كيف ولماذا؟)</h2>
+<p>هذا القسم يحوّل كل نوع سؤال وارد من هذه المحاضرة إلى وصفة جاهزة للامتحان مع تبرير كل خطوة وصياغتها.</p>
+<h3 id="sec-15">4.1 نوع السؤال: فحص هل المصفوفة <code dir="ltr">max-heap</code>؟ — <code dir="ltr">Task 2</code> (سلايد 82)</h3>
+<p><strong>نص السؤال:</strong></p>
+<blockquote>
+<p>Is the array with values <span class="math-inline">$\langle 23, 17, 14, 6, 13, 10, 1, 5, 7, 12\rangle$</span> a max-heap? Explain?</p>
+</blockquote>
+<p><strong>شكل السؤال في الامتحان:</strong> تُعطى مصفوفة (غالباً 1-based) ويُسأل &quot;Is this a max-heap/valid heap? Explain/Justify.&quot; وقد يطلب إصلاحها بـ <code dir="ltr">MAX-HEAPIFY</code>.</p>
+<p><strong>قرار اختيار الحل (ليه الحل ده؟):</strong></p>
+<ul>
+<li>كلمة <strong>&quot;is ... a max-heap?&quot;</strong> تعني فحص خاصية الـ max-heap لجميع العقد الداخلية فقط (لأن الأوراق لا تحقق فيها).</li>
+<li>لا نحتاج بناء الشجرة بالكامل، بل نحسب الأبناء لكل <span class="math-inline">$i$</span> من <span class="math-inline">$1$</span> إلى <span class="math-inline">$\lfloor n/2\rfloor$</span>.</li>
+</ul>
+<p><strong>الحل الكامل خطوة بخطوة (إزاي أحل؟):</strong></p>
+<p><span class="math-inline">$n=10$</span>، <span class="math-inline">$\lfloor n/2\rfloor=5$</span>؛ إذن نفحص العقد <span class="math-inline">$1,2,3,4,5$</span> فقط:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center"><span class="math-inline">$i$</span></th>
+<th style="text-align:center"><span class="math-inline">$A[i]$</span></th>
+<th style="text-align:center">الابن الأيسر <span class="math-inline">$A[2i]$</span></th>
+<th style="text-align:center">الابن الأيمن <span class="math-inline">$A[2i+1]$</span></th>
+<th>هل <span class="math-inline">$A[i]\ge$</span> الأبناء؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">1</td>
+<td style="text-align:center">23</td>
+<td style="text-align:center"><span class="math-inline">$A[2]=17$</span></td>
+<td style="text-align:center"><span class="math-inline">$A[3]=14$</span></td>
+<td><span class="math-inline">$23\ge17$</span> ✔، <span class="math-inline">$23\ge14$</span> ✔</td>
+</tr>
+<tr>
+<td style="text-align:center">2</td>
+<td style="text-align:center">17</td>
+<td style="text-align:center"><span class="math-inline">$A[4]=6$</span></td>
+<td style="text-align:center"><span class="math-inline">$A[5]=13$</span></td>
+<td><span class="math-inline">$17\ge6$</span> ✔، <span class="math-inline">$17\ge13$</span> ✔</td>
+</tr>
+<tr>
+<td style="text-align:center">3</td>
+<td style="text-align:center">14</td>
+<td style="text-align:center"><span class="math-inline">$A[6]=10$</span></td>
+<td style="text-align:center"><span class="math-inline">$A[7]=1$</span></td>
+<td><span class="math-inline">$14\ge10$</span> ✔، <span class="math-inline">$14\ge1$</span> ✔</td>
+</tr>
+<tr>
+<td style="text-align:center">4</td>
+<td style="text-align:center">6</td>
+<td style="text-align:center"><span class="math-inline">$A[8]=5$</span></td>
+<td style="text-align:center"><span class="math-inline">$A[9]=7$</span></td>
+<td><span class="math-inline">$6\ge5$</span> ✔، <strong><span class="math-inline">$6&lt;7$</span> ✘</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">5</td>
+<td style="text-align:center">13</td>
+<td style="text-align:center"><span class="math-inline">$A[10]=12$</span></td>
+<td style="text-align:center">لا ابن أيمن (<span class="math-inline">$11&gt;10$</span>)</td>
+<td><span class="math-inline">$13\ge12$</span> ✔</td>
+</tr>
+</tbody>
+</table>
+<p><strong>النتيجة:</strong> <strong>No, it is not a max-heap.</strong>
+<strong>السبب:</strong> العقدة 4 قيمتها 6 وأصغر من ابنها الأيمن العقدة 9 قيمتها 7؛ أي <span class="math-inline">$A[4]=6 &lt; A[\text{Right}(4)]=A[9]=7$</span>، فتنكسر <code dir="ltr">Max-Heap Property</code>.</p>
+<p><strong>الإصلاح (إن طُلب):</strong> استدعِ <code dir="ltr">MAX-HEAPIFY(A, 4)</code>:</p>
+<ul>
+<li><span class="math-inline">$l=8$</span> (<span class="math-inline">$A[8]=5$</span>)، <span class="math-inline">$r=9$</span> (<span class="math-inline">$A[9]=7$</span>) → <code dir="ltr">largest=9</code> → swap <span class="math-inline">$A[4]\leftrightarrow A[9]$</span>:
+<span class="math-display">$$A=[23,17,14,7,13,10,1,5,6,12].$$</span>
+بعدها تحقق: 7≥5,6 ✔؛ 13≥12 ✔؛ وباقي العقد لم تتغير ✔ → المصفوفة تصبح max-heap.</li>
+</ul>
+<p><strong>تشريح الخطوات والصياغة (Why This Exact Step/Phrasing):</strong></p>
+<ul>
+<li><strong>لماذا نفحص حتى <span class="math-inline">$\lfloor n/2\rfloor$</span> فقط؟</strong> لأن <span class="math-inline">$i&gt;\lfloor n/2\rfloor$</span> تعني <span class="math-inline">$2i&gt;n$</span>: لا ابن أيسر ولا أيمن (أوراق). فحصها لا معنى له.</li>
+<li><strong>لماذا نقول <span class="math-inline">$A[4]=6 &lt; A[9]=7$</span> بالضبط؟</strong> لأن الإجابة يجب أن تُبرَر بمثال مضاد (<code dir="ltr">counterexample</code>) محدد بفهرسين وقيمتين. كتابة &quot;there is a violation somewhere&quot; بلا تحديد تفقد الدرجة.</li>
+<li><strong>الصياغة المعتمدة في التصحيح:</strong> &quot;No. For node 4, its right child is node 9 with value 7 &gt; 6 = A[4], violating the max-heap property <span class="math-inline">$A[\text{PARENT}(i)]\ge A[i]$</span>.&quot;</li>
+<li>لا تنسَ التحقق من وجود الابن الأيمن قبل مقارنته (مثل العقدة 5: ابن أيسر فقط).</li>
+</ul>
+<hr />
+<h3 id="sec-16">4.2 نوع السؤال: تتبع <code dir="ltr">MAX-HEAPIFY(A, i)</code> — <code dir="ltr">Task 1</code> (سلايد 82) ومثال السلايدات</h3>
+<p><strong>شكل السؤال في الامتحان:</strong></p>
+<ul>
+<li>&quot;Using Figure 6.2 as a model, illustrate the operation of <code dir="ltr">MAX-HEAPIFY(A, 3)</code> on <span class="math-inline">$A=\langle27,17,3,16,13,10,1,5,7,12,4,8,9,0\rangle$</span>.&quot;</li>
+<li>&quot;Show the series of swaps made by <code dir="ltr">MAX-HEAPIFY(A, i)</code>.&quot;</li>
+</ul>
+<p><strong>قرار اختيار الحل (ليه الحل ده؟):</strong></p>
+<ul>
+<li>كلمة <code dir="ltr">MAX-HEAPIFY(A, i)</code> تحدد <strong>عقدة بداية واحدة</strong>. اشتغل فقط على المسار النازل من <span class="math-inline">$i$</span>، ولا تلمس باقي الشجرة.</li>
+<li>كلمة &quot;illustrate ... as Figure 6.2&quot; تعني ارسم <strong>3 لوحات (panels)</strong> أو لاحقات: (a) قبل التبديل الأول مع إبراز العقدة <span class="math-inline">$i$</span>، (b) بعد التبديل الأول مع إبراز العقدة التي هبطت إليها، (c) بعد التبديل النهائي/النتيجة.</li>
+</ul>
+<p><strong>ما هو &quot;Figure 6.2&quot; (نموذج الشكل المطلوب؟) — سلايد 82:</strong>
+الصورة توضح <code dir="ltr">MAX-HEAPIFY(A, 2)</code> على المصفوفة (1-based) <span class="math-inline">$A=[16,4,10,14,7,9,3,2,8,1]$</span> كما يلي:</p>
+<ul>
+<li><strong>(a)</strong> العقدة 2 قيمتها 4 (مُبرَزة بالرمادي) وأبناؤها: العقدة 4 = 14، العقدة 5 = 7 → نبدّل مع الابن الأكبر (14).</li>
+<li><strong>(b)</strong> بعد التبديل: العقدة 2 = 14، والعقدة 4 = 4 (مُبرَزة، لأنها هبطت لأسفل وآن نتابع منها) وأبناؤها 2 (العقدة 8) و8 (العقدة 9) → نبدّل مع الابن الأكبر (8).</li>
+<li><strong>(c)</strong> بعد التبديل: العقدة 4 = 8، والعقدة 9 = 4 (مُبرَزة، ورقة) → توقف. النتيجة النهائية:
+<span class="math-inline">$A=[16,14,10,8,7,9,3,2,4,1]$</span>.</li>
+<li><strong>ملاحظة:</strong> هذا النموذج هو بالضبط تحويل الـ heap الذي في سلايد 6 إلى الـ heap الذي في سلايد 7.</li>
+</ul>
+<p><strong>الحل الكامل لـ <code dir="ltr">Task 1</code> خطوة بخطوة (إزاي أحل؟):</strong></p>
+<p><span class="math-inline">$A=\langle27,17,3,16,13,10,1,5,7,12,4,8,9,0\rangle$</span>، <span class="math-inline">$n=14$</span>، <span class="math-inline">$heapSize=14$</span>، والنداء <code dir="ltr">MAX-HEAPIFY(A, 3)</code>.</p>
+<p>الشجرة الابتدائية (الفهرس:القيمة):</p>
+<p><pre class="code-block" dir="ltr"><code>                                  1:27
+                             /              \
+                        2:17                    3:3
+                     /       \              /        \
+                 4:16         5:13        6:10         7:1
+               /    \        /    \      /    \       /
+            8:5     9:7  10:12 11:4  12:8   13:9  14:0</code></pre></p>
+<p><strong>الفهارس والقيم:</strong></p>
+<table>
+<thead>
+<tr>
+<th>index</th>
+<th style="text-align:center">1</th>
+<th style="text-align:center">2</th>
+<th style="text-align:center">3</th>
+<th style="text-align:center">4</th>
+<th style="text-align:center">5</th>
+<th style="text-align:center">6</th>
+<th style="text-align:center">7</th>
+<th style="text-align:center">8</th>
+<th style="text-align:center">9</th>
+<th style="text-align:center">10</th>
+<th style="text-align:center">11</th>
+<th style="text-align:center">12</th>
+<th style="text-align:center">13</th>
+<th style="text-align:center">14</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="ltr">A[i]</code></td>
+<td style="text-align:center">27</td>
+<td style="text-align:center">17</td>
+<td style="text-align:center">3</td>
+<td style="text-align:center">16</td>
+<td style="text-align:center">13</td>
+<td style="text-align:center">10</td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">5</td>
+<td style="text-align:center">7</td>
+<td style="text-align:center">12</td>
+<td style="text-align:center">4</td>
+<td style="text-align:center">8</td>
+<td style="text-align:center">9</td>
+<td style="text-align:center">0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الخطوة 1 — <span class="math-inline">$i=3$</span> (العقدة 3 قيمتها 3):</strong></p>
+<ul>
+<li><span class="math-inline">$l=\text{Left}(3)=6 \Rightarrow A[6]=10$</span>.</li>
+<li><span class="math-inline">$r=\text{Right}(3)=7 \Rightarrow A[7]=1$</span>.</li>
+<li>المقارنات: <span class="math-inline">$l\le14$</span> و<span class="math-inline">$A[6]=10 &gt; A[3]=3$</span> → <code dir="ltr">largest=6</code>. ثم <span class="math-inline">$r\le14$</span> و<span class="math-inline">$A[7]=1 &gt; A[6]=10$</span>؟ <strong>لا</strong>.</li>
+<li><code dir="ltr">largest=6 ≠ 3</code> → <strong>تبديل</strong> <span class="math-inline">$A[3]\leftrightarrow A[6]$</span>:
+<span class="math-display">$$A=[27,17,10,16,13,3,1,5,7,12,4,8,9,0].$$</span></li>
+<li>نداء عود: <code dir="ltr">MAX-HEAPIFY(A, 6)</code>.</li>
+</ul>
+<p><strong>الخطوة 2 — <span class="math-inline">$i=6$</span> (العقدة 6 قيمتها 3 الآن):</strong></p>
+<ul>
+<li><span class="math-inline">$l=\text{Left}(6)=12 \Rightarrow A[12]=8$</span>.</li>
+<li><span class="math-inline">$r=\text{Right}(6)=13 \Rightarrow A[13]=9$</span>.</li>
+<li><span class="math-inline">$l\le14$</span> و<span class="math-inline">$A[12]=8 &gt; A[6]=3$</span> → <code dir="ltr">largest=12</code>. ثم <span class="math-inline">$r\le14$</span> و<span class="math-inline">$A[13]=9 &gt; A[12]=8$</span> → <code dir="ltr">largest=13</code>.</li>
+<li><code dir="ltr">largest=13 ≠ 6</code> → <strong>تبديل</strong> <span class="math-inline">$A[6]\leftrightarrow A[13]$</span>:
+<span class="math-display">$$A=[27,17,10,16,13,9,1,5,7,12,4,8,3,0].$$</span></li>
+<li>نداء عود: <code dir="ltr">MAX-HEAPIFY(A, 13)</code>.</li>
+</ul>
+<p><strong>الخطوة 3 — <span class="math-inline">$i=13$</span> (العقدة 13 قيمتها 3 الآن):</strong></p>
+<ul>
+<li><span class="math-inline">$l=\text{Left}(13)=26 &gt; 14$</span> (غير موجود)، <span class="math-inline">$r=27 &gt; 14$</span> (غير موجود).</li>
+<li><code dir="ltr">largest = 13 = i</code> → <strong>توقف</strong>.</li>
+</ul>
+<p><strong>النتيجة النهائية (Task 1):</strong>
+<span class="math-display">$$\boxed{A=\langle27,17,10,16,13,9,1,5,7,12,4,8,3,0\rangle.}$$</span></p>
+<p><strong>اللوحات الثلاث على غرار Figure 6.2 (للرسم في الامتحان):</strong></p>
+<blockquote>
+<p>رسم مختصر يُظهر مسار الانتهاك والعقد التي تغيّرت فقط؛ باقي العقد (8،9،10،11،14) تبقى بلا تغيير.</p>
+</blockquote>
+<p><pre class="code-block" dir="ltr"><code>(a) قبل التبديل:                (b) بعد التبديل الأول:          (c) النتيجة النهائية:
+            1:27                             1:27                          1:27
+          /      \                         /      \                      /      \
+     2:17        3:3*                2:17        3:10                2:17        3:10
+    /    \      /   \               /    \      /   \               /    \      /   \
+ 4:16  5:13  6:10  7:1          4:16  5:13  6:3*  7:1          4:16  5:13  6:9*  7:1
+             /  \                          /  \                          /  \
+          12:8 13:9                     12:8 13:9                     12:8 13:3*
+  * = العقدة الحالية i            * = العقدة التي هبطت إليها     * = العقدة التي هبط إليها
+      (تحتاج إصلاحاً)                  القيمة 3 ونكمل منها             (ورقة، توقفنا)</code></pre></p>
+<p><strong>فائدة تحقق:</strong> بعد النتيجة، العقدة 3 = 10 ≥ أبنائها 9 و1 ✔؛ والعقدة 6 = 9 ≥ أبنائها 8 و3 ✔؛ وباقي العقد لم تُلمس.</p>
+<p><strong>تشريح الخطوات والصياغة (Why This Exact Step/Phrasing):</strong></p>
+<ul>
+<li><strong>لماذا بدأنا من العقدة 3 كما هو مطلوب؟</strong> لأن النداء <code dir="ltr">MAX-HEAPIFY(A,3)</code> عمل موضعي، لا <code dir="ltr">BUILD-MAX-HEAP</code>.</li>
+<li>**لماذا الانتقال من 3 إلى 6 ثم إلى 13؟**因为这些 هي الفهارس التي تهبط إليها القيمة الصغيرة (3) عبر الابن الأكبر في كل مستوى: <span class="math-inline">$6 = 2\cdot3$</span>، ثم <span class="math-inline">$13 = 2\cdot6+1$</span>.</li>
+<li><strong>لماذا لا نفحص أبناء العقدة 7 (القيمة 0) أو باقي الشجرة؟</strong> لأنها لم تتغير وبقيت max-heaps في الأصل، والنداء لا يعنيه إلا مسار الانتهاك.</li>
+<li><strong>الصياغة المطلوبة في التتبع:</strong> سجّل في كل خطوة: <code dir="ltr">i</code>, <code dir="ltr">l</code>, <code dir="ltr">r</code>, القيم المدخلة للمقارنة، <code dir="ltr">largest</code>، ثم <code dir="ltr">swap A[i] ↔ A[largest]</code> مع المصفوفة بعد التبديل. هذا هو نفس أسلوب سلايدات 17–27 و82.</li>
+</ul>
+<hr />
+<h3 id="sec-17">4.3 نوع السؤال: تتبع <code dir="ltr">BUILD-MAX-HEAP</code></h3>
+<p><strong>شكل السؤال في الامتحان:</strong></p>
+<ul>
+<li>&quot;Run/Build a max-heap on the array <span class="math-inline">$A=\langle...\rangle$</span> using <code dir="ltr">BUILD-MAX-HEAP</code>, showing all steps.&quot;</li>
+<li>&quot;Illustrate the operation of BUILD-MAX-HEAP on ...&quot;</li>
+</ul>
+<p><strong>قرار اختيار الحل (ليه الحل ده؟):</strong></p>
+<ul>
+<li>كلمة &quot;build&quot; أو &quot;make it a max-heap&quot; + مصفوفة كاملة → <code dir="ltr">BUILD-MAX-HEAP</code>، التي تبدأ من <span class="math-inline">$\lfloor n/2\rfloor$</span> وصعوداً.</li>
+</ul>
+<p><strong>الحل الكامل خطوة بخطوة (إزاي أحل؟):</strong>
+المثال المعتمد في المحاضرة (سلايد 37–67): <span class="math-inline">$A=[4,1,3,2,16,9,10,14,8,7]$</span>، <span class="math-inline">$n=10$</span>.</p>
+<p><pre class="code-block" dir="ltr"><code>i = floor(10/2) = 5 downto 1</code></pre></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center"><span class="math-inline">$i$</span></th>
+<th>العقدة والقيمة</th>
+<th>الابنان (فهرس:قيمة)</th>
+<th style="text-align:center">أكبر ابن</th>
+<th>التبديل</th>
+<th>المصفوفة بعد <code dir="ltr">MAX-HEAPIFY(A,i)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>5</strong></td>
+<td><span class="math-inline">$A[5]=16$</span></td>
+<td><span class="math-inline">$A[10]=7$</span> (الابن الأيمن 11 غير موجود)</td>
+<td style="text-align:center">—</td>
+<td>لا تبديل (16&gt;7)</td>
+<td><code dir="ltr">[4,1,3,2,16,9,10,14,8,7]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>4</strong></td>
+<td><span class="math-inline">$A[4]=2$</span></td>
+<td><span class="math-inline">$A[8]=14$</span>، <span class="math-inline">$A[9]=8$</span></td>
+<td style="text-align:center">8 (14)</td>
+<td><span class="math-inline">$2\leftrightarrow14$</span></td>
+<td><code dir="ltr">[4,1,3,14,16,9,10,2,8,7]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>3</strong></td>
+<td><span class="math-inline">$A[3]=3$</span></td>
+<td><span class="math-inline">$A[6]=9$</span>، <span class="math-inline">$A[7]=10$</span></td>
+<td style="text-align:center">7 (10)</td>
+<td><span class="math-inline">$3\leftrightarrow10$</span></td>
+<td><code dir="ltr">[4,1,10,14,16,9,3,2,8,7]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>2</strong></td>
+<td><span class="math-inline">$A[2]=1$</span></td>
+<td><span class="math-inline">$A[4]=14$</span>، <span class="math-inline">$A[5]=16$</span></td>
+<td style="text-align:center">5 (16)</td>
+<td><span class="math-inline">$1\leftrightarrow16$</span> (العقدتان 2 و5)</td>
+<td><code dir="ltr">[4,16,10,14,1,9,3,2,8,7]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"></td>
+<td>(عودة…) <span class="math-inline">$A[5]=1$</span></td>
+<td><span class="math-inline">$A[10]=7$</span></td>
+<td style="text-align:center">10 (7)</td>
+<td><span class="math-inline">$1\leftrightarrow7$</span> (العقدتان 5 و10)</td>
+<td><code dir="ltr">[4,16,10,14,7,9,3,2,8,1]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>1</strong></td>
+<td><span class="math-inline">$A[1]=4$</span></td>
+<td><span class="math-inline">$A[2]=16$</span>، <span class="math-inline">$A[3]=10$</span></td>
+<td style="text-align:center">2 (16)</td>
+<td><span class="math-inline">$4\leftrightarrow16$</span> (العقدتان 1 و2)</td>
+<td><code dir="ltr">[16,4,10,14,7,9,3,2,8,1]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"></td>
+<td>(عودة…) <span class="math-inline">$A[2]=4$</span></td>
+<td><span class="math-inline">$A[4]=14$</span>، <span class="math-inline">$A[5]=7$</span></td>
+<td style="text-align:center">4 (14)</td>
+<td><span class="math-inline">$4\leftrightarrow14$</span> (العقدتان 2 و4)</td>
+<td><code dir="ltr">[16,14,10,4,7,9,3,2,8,1]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"></td>
+<td>(عودة…) <span class="math-inline">$A[4]=4$</span></td>
+<td><span class="math-inline">$A[8]=2$</span>، <span class="math-inline">$A[9]=8$</span></td>
+<td style="text-align:center">9 (8)</td>
+<td><span class="math-inline">$4\leftrightarrow8$</span> (العقدتان 4 و9)</td>
+<td><code dir="ltr">[16,14,10,8,7,9,3,2,4,1]</code></td>
+</tr>
+<tr>
+<td style="text-align:center"></td>
+<td>(عودة…) <span class="math-inline">$A[9]$</span></td>
+<td>لا أبناء</td>
+<td style="text-align:center">—</td>
+<td>توقف</td>
+<td><code dir="ltr">[16,14,10,8,7,9,3,2,4,1]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>النتيجة النهائية:</strong> <span class="math-inline">$[16,14,10,8,7,9,3,2,4,1]$</span>.</p>
+<p><strong>تشريح الخطوات والصياغة (Why This Exact Step/Phrasing):</strong></p>
+<ul>
+<li><strong>لماذا بدأنا من <span class="math-inline">$i=5$</span> (لا من 10 أو 1)؟</strong> العقد 6..10 أوراق لا تُصلَح؛ و<span class="math-inline">$i=5$</span> هو <code dir="ltr">Last Parent = floor(10/2)</code>. البدء من 1 نزولاً خطأ لأن الشجرات الفرعية ستكون فاسدة لاحقاً.</li>
+<li><strong>لماذا ظهر تبديل متسلسل عند <span class="math-inline">$i=2$</span> و<span class="math-inline">$i=1$</span>؟</strong> لأن القيمة الصغيرة (1 أو 4) تهبط أكثر من مستوى عبر الابن الأكبر؛ اتبع العود دائماً على الابن الذي استلم القيمة.</li>
+<li><strong>الصياغة في التصحيح:</strong> اعرض لكل <span class="math-inline">$i$</span> المصفوفة الجديدة، ولا تكتفِ بذكر التبديلات؛ وإن استخدمت الشجرة فرقم العقد بالفهارس (كما في السلايدات) لا بالقيم.</li>
+<li><strong>التحقق النهائي:</strong> بعد <span class="math-inline">$i=1$</span> تحقق أن كل عقدة داخلية ≥ أبنائها (في المثال: 16≥14,10؛ 14≥8,7؛ 10≥9,3؛ 8≥2,4؛ 7≥1 ✔).</li>
+</ul>
+<hr />
+<h3 id="sec-18">4.4 نوع السؤال: تتبع <code dir="ltr">HEAPSORT</code></h3>
+<p><strong>شكل السؤال في الامتحان:</strong></p>
+<ul>
+<li>&quot;Apply HEAPSORT to <span class="math-inline">$A=\langle...\rangle$</span> (show all steps).&quot;</li>
+<li>&quot;Trace HEAPSORT on the max-heap <span class="math-inline">$[16,14,10,8,7,9,3,2,4,1]$</span>.&quot;</li>
+</ul>
+<p><strong>قرار اختيار الحل (ليه الحل ده؟):</strong></p>
+<ul>
+<li><code dir="ltr">HEAPSORT</code> على مصفوفة عشوائية = <code dir="ltr">BUILD-MAX-HEAP</code> أولاً ثم الحلقة. على heap جاهز = الحلقة فقط.</li>
+<li>إذا أُعطيت مثال سلايد 74 فهو heap جاهز فنبدأ من الخطوة A.</li>
+</ul>
+<p><strong>الحل الكامل خطوة بخطوة (إزاي أحل؟):</strong></p>
+<ol>
+<li>(إن لم يكن heap) ابنِ max-heap واكتبه.</li>
+<li>اضبط <code dir="ltr">heapSize=n</code>.</li>
+<li>لكل <span class="math-inline">$i=n,n-1,\dots,2$</span>:
+<ul>
+<li>بدّل <span class="math-inline">$A[1]$</span> مع <span class="math-inline">$A[i]$</span> (سجّل التبديل).</li>
+<li><code dir="ltr">heapSize = i-1</code>.</li>
+<li>استدعِ <code dir="ltr">MAX-HEAPIFY(A, 1)</code> على الحجم الجديد (سجّل التبديلات الناتجة).</li>
+<li>اكتب المصفوفة مع فصل الجزء النهائي المرتب (<code dir="ltr">|</code>).</li>
+</ul>
+</li>
+<li>في النهاية اقرأ المصفوفة مرتبة تصاعدياً.</li>
+</ol>
+<p><strong>حالة السلايد 74–75 (مكثفة):</strong> راجع الجدول الكامل في القسم 3.6؛ ترتيب الخطوات:
+<code dir="ltr">A: 16↔1 → [14,8,10,4,7,9,3,2,1 | 16]</code> … <code dir="ltr">J: [1..16]</code>.
+وسلسلة الاستخراج: 16، 14، 10، 9، 8، 7، 4، 3، 2، 1 (عكس الترتيب النهائي).</p>
+<p><strong>تشريح الخطوات والصياغة (Why This Exact Step/Phrasing):</strong></p>
+<ul>
+<li><strong>لماذا نكتب الجزء المرتب في النهاية؟</strong> لأنه يوضح لماذا لا تتلف العناصر التي وُضعت: <code dir="ltr">heapSize</code> يمنع <code dir="ltr">MAX-HEAPIFY</code> من لمسها.</li>
+<li><strong>لماذا نقول &quot;العنصر الأخير في الـ heap الحالي&quot; وليس دائمًا <span class="math-inline">$A[n]$</span>؟</strong> لأن <span class="math-inline">$A[i]$</span> يتغير مع كل خطوة (الفاصل ينزاح يساراً).</li>
+<li><strong>الصياغة:</strong> &quot;Step A: exchange 1 with 16, decrease heap size, then <code dir="ltr">MAX-HEAPIFY(A,1)</code>&quot; كما في سلايد 75. واذكر أن عدد التكرارات <span class="math-inline">$n-1$</span>.</li>
+</ul>
+<hr />
+<h3 id="sec-19">4.5 نوع السؤال: إثبات ارتفاع الـ heap</h3>
+<p>انظر القسم 3.3 (البرهان الكامل والأسئلة الأربعة). في الامتحان:</p>
+<ol>
+<li>ابدأ &quot;Let the height be <span class="math-inline">$h$</span>.&quot;</li>
+<li>اكتب <span class="math-inline">$2^h\le n\le 2^{h+1}-1$</span>.</li>
+<li>خذ <span class="math-inline">$\lg$</span>: <span class="math-inline">$h\le \lg n&lt;h+1$</span>.</li>
+<li>اختم &quot;<span class="math-inline">$h=\lfloor\lg n\rfloor$</span>.&quot;</li>
+</ol>
+<hr />
+<h3 id="sec-20">4.6 نوع السؤال: تحليل <code dir="ltr">MAX-HEAPIFY</code> (Recurrence + Master Theorem)</h3>
+<ol>
+<li>احسب تكلفة الأسطر: كلها <span class="math-inline">$\Theta(1)$</span> ما عدا العود.</li>
+<li>اكتب <span class="math-inline">$T(n)=T(2n/3)+\Theta(1)$</span> (أو <span class="math-inline">$+1$</span>).</li>
+<li>اكتب &quot;In the worst case, the recursive call goes to the larger child subtree, whose size is at most <span class="math-inline">$2n/3$</span>.&quot;</li>
+<li>Master Theorem: <span class="math-inline">$a=1,b=3/2,f(n)=\Theta(1)\Rightarrow n^{\log_b a}=1\Rightarrow$</span> Case 2 <span class="math-inline">$\Rightarrow T(n)=\Theta(\lg n)$</span> (أو <span class="math-inline">$O(\lg n)$</span> كما في السلايد).</li>
+</ol>
+<hr />
+<h3 id="sec-21">4.7 نوع السؤال: تحليل <code dir="ltr">BUILD-MAX-HEAP</code> وزمن <code dir="ltr">HEAPSORT</code></h3>
+<ul>
+<li><strong><code dir="ltr">BUILD-MAX-HEAP</code>:</strong> اكتب المجموع <span class="math-inline">$\sum_{h=0}^{\lfloor\lg n\rfloor}\lceil n/2^{h+1}\rceil\cdot O(h)=O(n\sum h/2^h)=O(n)$</span> (التفصيل في 3.5).</li>
+<li><strong><code dir="ltr">HEAPSORT</code>:</strong> <span class="math-inline">$T(n)=O(n)+\sum_{i=2}^{n}(\Theta(1)+O(\lg i))=O(n\lg n)$</span>؛ أو بجدول السلايد 72: <span class="math-inline">$O(n)+cn+c(n-1)+c(n-1)\lg n=O(n\lg n)$</span>.</li>
+<li>اذكر أن النتيجة الضيقة هي <span class="math-inline">$\Theta(n\lg n)$</span> في كل الحالات.</li>
+</ul>
+<hr />
+<h3 id="sec-22">4.8 نوع السؤال: تتبع <code dir="ltr">EXTRACT-MAX</code> و<code dir="ltr">INCREASE-KEY</code></h3>
+<ul>
+<li><strong><code dir="ltr">EXTRACT-MAX</code>:</strong> الجذر = النتيجة؛ آخر عنصر → الجذر؛ <code dir="ltr">heapSize--</code>؛ <code dir="ltr">MAX-HEAPIFY(A,1)</code> (تفصيل 3.7؛ المثال يعطي <code dir="ltr">[14,8,10,4,7,9,3,2,1]</code>).</li>
+<li><strong><code dir="ltr">INCREASE-KEY(A,i,key)</code>:</strong> تحقق <span class="math-inline">$key\ge A[i]$</span>؛ ضع <code dir="ltr">A[i]=key</code>؛ اصعد في <code dir="ltr">while</code> مبدلاً مع الأب حتى يصبح الأب ≥ العقدة (تفصيل 3.7؛ المثال: العقدة 9 من 4 إلى 15 → <code dir="ltr">[16,15,10,14,7,9,3,2,8,1]</code>).</li>
+<li><strong>الصياغة:</strong> اكتب خطوات <code dir="ltr">while</code> مع قيم <code dir="ltr">i</code> و<code dir="ltr">PARENT(i)</code> قبل كل تبديل، واذكر أن الزمن <span class="math-inline">$O(\lg n)$</span> لأن طول المسار حتى الجذر <span class="math-inline">$O(\lg n)$</span>.</li>
+</ul>
+<hr />
+<h3 id="sec-23">4.9 نوع السؤال: التحقق من <code dir="ltr">Build-Max-Min-Heap Example</code> (سلايد 70)</h3>
+<p><strong>شكل السؤال:</strong> &quot;Is the tree/array a max-heap or min-heap? Apply the heap property.&quot;</p>
+<p><strong>الحل:</strong> (تفصيل الرسم والجداول في 3.5)</p>
+<ul>
+<li>Max-heap: <span class="math-inline">$[50,30,15,19,20,10,5,2]$</span> (بالفهارس 1..8) → كل أب ≥ ابنيه ✔.</li>
+<li>Min-heap: <span class="math-inline">$[1,2,3,6,9,5,10,14]$</span> → كل أب ≤ ابنيه ✔.</li>
+<li><strong>الصياغة:</strong> تحقق من العقد الداخلية فقط؛ واذكر أن الجدول المعروض يبدأ بالفهرس 0 لكن القيمة فارغة فيه، فالصيغ المستعملة 1-based.</li>
+</ul>
+<hr />
+<hr />
+<h2 id="sec-24">5. أفخاخ الامتحان والأخطاء الشائعة</h2>
+<h3 id="sec-25">5.1 أخطاء الطلاب الشائعة (وكيف تتفاداها)</h3>
+<table>
+<thead>
+<tr>
+<th>الخطأ الشائع</th>
+<th>الصواب</th>
+<th>لماذا؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>كتابة خاصية الـ heap بعلامة <span class="math-inline">$&gt;$</span> الصارمة (<code dir="ltr">parent &gt; child</code>)</td>
+<td><span class="math-inline">$A[\text{PARENT}(i)] \ge A[i]$</span></td>
+<td>المساواة مسموحة (سلايد 8: الأب 12 والابن 12 يحقق الخاصية). الـ max-heap لا يمنع التكرار</td>
+</tr>
+<tr>
+<td>الخلط بين <code dir="ltr">heapSize(A)</code> و<code dir="ltr">A.length</code></td>
+<td>أثناء <code dir="ltr">HEAPSORT</code> استخدم الحجم المتناقص (<code dir="ltr">i-1</code>) داخل <code dir="ltr">MAX-HEAPIFY</code></td>
+<td>لو استخدمت <code dir="ltr">A.length</code> ستعيد <code dir="ltr">MAX-HEAPIFY</code> العبث بالجزء المرتب في نهاية المصفوفة وتفشل النتيجة</td>
+</tr>
+<tr>
+<td>نسيان شرط <code dir="ltr">l ≤ heapSize(A)</code> قبل قراءة <code dir="ltr">A[l]</code></td>
+<td>افحص حدود الفهارس دائماً</td>
+<td>قد يقع <code dir="ltr">l</code> خارج المصفوفة (عند الورقة)، والوصول لـ <code dir="ltr">A[l]</code> خطأ</td>
+</tr>
+<tr>
+<td>بدء حلقة <code dir="ltr">BUILD-MAX-HEAP</code> من <span class="math-inline">$n$</span> أو من 1</td>
+<td>ابدأ من <span class="math-inline">$\lfloor n/2\rfloor$</span> <code dir="ltr">downto 1</code></td>
+<td>العقد بعد <span class="math-inline">$\lfloor n/2\rfloor$</span> أوراق؛ والبدء من 1 ينتهك شرط <code dir="ltr">MAX-HEAPIFY</code> المسبق</td>
+</tr>
+<tr>
+<td>كتابة <span class="math-inline">$n/2$</span> بدون <code dir="ltr">floor</code></td>
+<td><span class="math-inline">$\lfloor n/2\rfloor$</span></td>
+<td>عند <span class="math-inline">$n$</span> فردي القيمة ليست عدداً صحيحاً في الصياغة الرياضية</td>
+</tr>
+<tr>
+<td>كتابة <span class="math-inline">$T(n)=T(n/2)+1$</span> لـ <code dir="ltr">MAX-HEAPIFY</code></td>
+<td><span class="math-inline">$T(n)=T(2n/3)+\Theta(1)$</span></td>
+<td>العود يذهب إلى أكبر شجرة فرعية (قد تصل إلى ثلثي الحجم) وليس النصف</td>
+</tr>
+<tr>
+<td>استدعاء <code dir="ltr">MAX-HEAPIFY</code> على الابن <strong>الأصغر</strong> أو على الابنين معاً</td>
+<td>الابن الأكبر فقط، ثم عود واحد</td>
+<td>الابن الأصغر لم تتغير قيمته؛ واستدعاء الابنين يعطي <span class="math-inline">$T(n)=2T(n/2)+\Theta(1)$</span> (زمن خطي) وهو خطأ</td>
+</tr>
+<tr>
+<td>إهمال العود بعد التبديل في <code dir="ltr">MAX-HEAPIFY</code></td>
+<td>لا تنسَ <code dir="ltr">MAX-HEAPIFY(A, largest)</code></td>
+<td>التبديل وحده لا يكفي؛ القيمة القديمة قد تخالف أبناءها الجدد</td>
+</tr>
+<tr>
+<td>اعتبار <code dir="ltr">BUILD-MAX-HEAP</code> بـ <span class="math-inline">$O(n\lg n)$</span></td>
+<td><span class="math-inline">$\Theta(n)$</span> (أو <span class="math-inline">$O(n)$</span>)</td>
+<td>التحليل الدقيق بمجموع الارتفاعات يعطي خطياً</td>
+</tr>
+<tr>
+<td>نسيان أن ارتفاع الـ heap بعدد <strong>الحواف</strong> لا العقد</td>
+<td>الارتفاع = <span class="math-inline">$\lfloor\lg n\rfloor$</span> (الورقة <span class="math-inline">$=0$</span>)</td>
+<td>عقدة واحدة ارتفاعها 0 لا 1</td>
+</tr>
+<tr>
+<td>خلط أقل/أكبر عدد عقد</td>
+<td>min <span class="math-inline">$=2^h$</span>، max <span class="math-inline">$=2^{h+1}-1$</span></td>
+<td>min يأتي من ملء المستويات 0..h−1 + عقدة واحدة في h</td>
+</tr>
+<tr>
+<td>تفسير سلايد 74 &quot;1 exchanges with 16&quot; كأنه الفهرس 1</td>
+<td>القيمة 1 (العنصر الأخير) تُبدَّل مع قيمة الجذر 16</td>
+<td>السلايد يقصد قيمة العنصر (آخر عنصر في الـ heap)</td>
+</tr>
+<tr>
+<td>اعتبار مصفوفة سلايد 70 (المكتوب عليها فهارس 0..8) 0-based</td>
+<td>استخدم الصيغ 1-based كما في السلايد</td>
+<td>الخانة 0 فارغة والجذر في 1؛ الصيغ المذكورة <code dir="ltr">Left=2i, Right=2i+1, Parent=floor(i/2)</code> 1-based</td>
+</tr>
+<tr>
+<td>نسيان التحقق من الابن الأيمن عند فحص <code dir="ltr">max-heap</code></td>
+<td>افحص <code dir="ltr">2i</code> و<code dir="ltr">2i+1</code> إن وُجد</td>
+<td>قد يكون الابن الأيمن فقط هو المخالف (مثل Task 2: العقدة 9)</td>
+</tr>
+<tr>
+<td>قول <code dir="ltr">HEAPSORT</code> مستقرة (<code dir="ltr">stable</code>) أو تحتاج <span class="math-inline">$O(n)$</span> ذاكرة</td>
+<td><code dir="ltr">Heapsort</code> غير مستقرة و<code dir="ltr">in-place</code></td>
+<td>تبديل الجذر مع العنصر الأخير يقلب ترتيب المتساويين</td>
+</tr>
+<tr>
+<td>قول <code dir="ltr">HEAPSORT</code> أسرع من <code dir="ltr">Quicksort</code> دائماً</td>
+<td>سلايد 73: <code dir="ltr">Quicksort</code> الجيد غالباً أسرع عملياً</td>
+<td>Swaps/cache locality أسوأ في <code dir="ltr">Heapsort</code> مع ضمان نظري <span class="math-inline">$O(n\lg n)$</span></td>
+</tr>
+<tr>
+<td>استخدام <code dir="ltr">MAX-HEAPIFY</code> على heap منتهك بلا تحقق الشرط المسبق</td>
+<td>تأكد أن شجرتي الابنين max-heaps</td>
+<td>الخوارزمية لا تصلح انتهاكات متعددة</td>
+</tr>
+<tr>
+<td>نسيان شرط <code dir="ltr">key &lt; A[i]</code> في <code dir="ltr">HEAP-INCREASE-KEY</code></td>
+<td>اكتب فحص الخطأ</td>
+<td>العملية مخصصة للزيادة فقط (<span class="math-inline">$k \ge$</span> current)</td>
+</tr>
+<tr>
+<td>الخلط بين <code dir="ltr">INCREASE-KEY</code> الصعود و<code dir="ltr">MAX-HEAPIFY</code> النزول</td>
+<td>زيادة المفتاح = صعود؛ <code dir="ltr">EXTRACT-MAX</code>/تقليل = نزول</td>
+<td>جهة الانتهاك المحتملة (الأب أم الابن) تحدد الاتجاه</td>
+</tr>
+<tr>
+<td>كتابة <code dir="ltr">T(n)=O(lg n)</code> فقط مع أن السؤال يطلب <code dir="ltr">tight bound</code></td>
+<td>اكتب <span class="math-inline">$\Theta(\lg n)$</span></td>
+<td>السؤال الحاق على الحد الضيق</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-26">5.2 أخطاء السلايدات وتصحيحها (Errata)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">السلايد</th>
+<th>ما هو مكتوب</th>
+<th>التصحيح / التوضيح</th>
+<th>لماذا يهمك؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>15</strong></td>
+<td><code dir="ltr">h ≤ lg n ≤ h + 1</code> ثم <code dir="ltr">∴ h = ⌊lg n⌋</code></td>
+<td>الاستنتاج الدقيق: من <span class="math-inline">$2^h\le n\le 2^{h+1}-1&lt;2^{h+1}$</span> نحصل على <span class="math-inline">$h\le\lg n&lt;h+1$</span> (ICS) ثم <span class="math-inline">$h=\lfloor\lg n\rfloor$</span></td>
+<td>لو كتبت <span class="math-inline">$\le h+1$</span> فقد يبدو أن <span class="math-inline">$n=2^{h+1}$</span> ممكن، وهو مستحيل؛ اكتب <code dir="ltr">&lt;</code> للطرف الأيمن</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>16</strong></td>
+<td><code dir="ltr">else largest = I</code> (بحرف I كبير)</td>
+<td><code dir="ltr">else largest = i</code></td>
+<td>اسم المتغير هو <code dir="ltr">i</code> الصغير؛ خطأ مطبعي</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>16</strong></td>
+<td>تعليق السطر <code dir="ltr">if (largest ≠ i) // Check if the largest value is not (meaning a child was larger)</code></td>
+<td>الجملة مبتورة: المقصود &quot;check if the largest value is not <span class="math-inline">$i$</span> (meaning a child was larger)&quot;</td>
+<td>لا يؤثر على الكود لكن افهم المقصود</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>16</strong></td>
+<td><code dir="ltr">heapSize(A)</code> مستخدمة بدون تمريرها للدالة</td>
+<td>مقبول إذا كانت <code dir="ltr">heapSize(A)</code> دالة عالمية/خاصية للمصفوفة (نمط CLRS 3rd ed)؛ سلايد 68 يمرر الحجم <span class="math-inline">$n$</span> كوسيط ثالث بديل</td>
+<td>عند حل الامتحان التزم بنسخة السؤال/السلايد المطلوب</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>28</strong></td>
+<td><code dir="ltr">swap A[i] ↔ A[larget]</code></td>
+<td><code dir="ltr">swap A[i] ↔ A[largest]</code></td>
+<td>خطأ مطبعي في اسم المتغير</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>28</strong></td>
+<td><code dir="ltr">MAX-HEAPIFY (A,largest</code> بلا قوس إغلاق</td>
+<td><code dir="ltr">MAX-HEAPIFY(A, largest)</code></td>
+<td>خطأ مطبعي</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>28</strong></td>
+<td>تكلفة كل سطر <code dir="ltr">1</code> بما فيها <code dir="ltr">largest=l</code> و<code dir="ltr">else largest=i</code></td>
+<td>في التنفيذ يُنفَّذ فرع واحد فقط؛ المجموع ثابت <span class="math-inline">$\Theta(1)$</span></td>
+<td>لا تجمع الفرعين خطأً معاً</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>35</strong></td>
+<td><code dir="ltr">T(n) = T(2n/3) + 1</code> و <code dir="ltr">T(n) = O(lg n)</code></td>
+<td>الأدق: <span class="math-inline">$T(n)=T(2n/3)+\Theta(1)$</span> و <span class="math-inline">$T(n)=\Theta(\lg n)$</span> (أو <code dir="ltr">O</code> كحد علوي)</td>
+<td>Master Theorem (Case 2) يعطي <span class="math-inline">$\Theta$</span>؛ <span class="math-inline">$O$</span> صحيح لكن غير ضيق</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>36، 69</strong></td>
+<td><code dir="ltr">for i = A.length/2 downto 1</code> (بدون floor)</td>
+<td><code dir="ltr">for i = floor(A.length/2) downto 1</code></td>
+<td>يجب أخذ الأرضية؛ خصوصاً عند <span class="math-inline">$n$</span> فردي</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>69</strong></td>
+<td>التوقيع <code dir="ltr">BUILD-MAX-HEAP(A, n)</code> ثم الجسم يستخدم <code dir="ltr">A.length</code> والنداء <code dir="ltr">MAX-HEAPIFY(A,i)</code> بدون <code dir="ltr">n</code></td>
+<td>اتساقها مع سلايد 68: <code dir="ltr">BUILD-MAX-HEAP(A,n)</code> + <code dir="ltr">MAX-HEAPIFY(A,i,n)</code>، أو استخدم نسخة واحدة موحّدة</td>
+<td>اختلاف توقيعات يسبب لبساً؛ اختر النسخة التي يعتمدها سؤالك</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>70</strong></td>
+<td>تسمية فهارس المصفوفة تبدأ من 0 (0..8) مع أن الخانة 0 فارغة والجذر في 1؛ النص: <code dir="ltr">Left=2i, Right=2i+1, Parent=[i/2]</code></td>
+<td>الصيغ صحيحة <strong>1-based</strong> والرسم فعلاً 1-based (الخانة 0 فارغة). لو كانت 0-based حقاً: <code dir="ltr">Left=2i+1, Right=2i+2, Parent=floor((i−1)/2)</code></td>
+<td>أكثر فخ يوقع الطلاب في التحويل بين النظامين</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>72</strong></td>
+<td><span class="math-inline">$T(n)=O(n)+cn+c(n-1)+c(n-1)\lg n$</span></td>
+<td>الحلقة تعمل <span class="math-inline">$n-1$</span> مرة، لا <span class="math-inline">$n$</span>؛ الفرق ثابت ولا يغيّر النتيجة <span class="math-inline">$O(n\lg n)$</span>. الحد الدقيق: <span class="math-inline">$O(n)+\sum_{i=2}^n(\Theta(1)+O(\lg i))=\Theta(n\lg n)$</span></td>
+<td>لا تعتمد على الأعداد الحرفية بل على الرتبة</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>72</strong></td>
+<td><code dir="ltr">MAX-HEAPIFY(A, 1, i − 1)</code> وتكلفتها <span class="math-inline">$(n-1)\lg n$</span></td>
+<td>صحيح أن كل نداء على حجم متناقص (<span class="math-inline">$i-1$</span>)، والمجموع <span class="math-inline">$\sum \lg(i-1)=\Theta(n\lg n)$</span>؛ الاستدلال <span class="math-inline">$O(\lg n)$</span> لكل نداء يعطي نفس الرتبة</td>
+<td>كن واعياً أن الحجم يتغير في كل تكرار</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>74–75</strong></td>
+<td>&quot;1 exchanges with 16&quot;</td>
+<td>المقصود: العنصر الأخير في الـ heap (قيمته 1) يُبدَّل مع الجذر (قيمته 16)؛ وليس &quot;العقدة رقم 1&quot;</td>
+<td>التبس الفهارس بالقيم</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>4 مقابل 73</strong></td>
+<td>&quot;used as the built-in sorting function in many programming languages&quot; ثم &quot;well-implemented quicksort usually beats it in practice&quot;</td>
+<td>لا تناقض: كثير من المكتبات تستخدم خوارزميات هجينة تستعين بـ <code dir="ltr">Heapsort</code> (مثل حدّ أمان لأسوأ حالة)، بينما <code dir="ltr">Quicksort</code> أسرع عملياً في المتوسط</td>
+<td>افهم أن الضمان النظري ≠ السرعة العملية</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>ملف PDF metadata</strong></td>
+<td>العنوان المسجل: &quot;Chapter 5: Probabilistic Analysis and Randomized Algorithms&quot;</td>
+<td>المحتوى الفعلي هو <strong>Chapter 6: Heapsort</strong> (كل السلايدات 3–82)</td>
+<td>هذا خطأ في بيانات ملف PowerPoint المصدرية لا في المحتوى</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>15 (السؤال)</strong></td>
+<td>&quot;Show that an n-element heap has height lg n?&quot; في بعض النسخ النصية</td>
+<td>الشكل في الصورة يستخدم <span class="math-inline">$\lfloor\lg n\rfloor$</span> وهو الصواب</td>
+<td>لا تكتب <span class="math-inline">$\lg n$</span> بدون أرضية في الإثبات</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-27">6. ورقة المراجعة السريعة قبل اللجنة (<code dir="ltr">Cheat Sheet</code>)</h2>
+<h3 id="sec-28">6.1 جدول القوانين والتعقيدات</h3>
+<table>
+<thead>
+<tr>
+<th>الموضوع</th>
+<th>القانون/الصيغة/النتيجة</th>
+<th>ملاحظة سريعة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>تمثيل الـ Heap</strong></td>
+<td><code dir="ltr">A[1]</code> جذر، <code dir="ltr">Parent(i)=⌊i/2⌋</code>، <code dir="ltr">Left(i)=2i</code>، <code dir="ltr">Right(i)=2i+1</code></td>
+<td>1-based</td>
+</tr>
+<tr>
+<td><strong>آخر أب</strong></td>
+<td><code dir="ltr">Last Parent = ⌊n/2⌋</code></td>
+<td>العقد بعده أوراق</td>
+</tr>
+<tr>
+<td><strong>height of node</strong></td>
+<td>عدد الحواف لأبعد ورقة (ورقة = 0)</td>
+<td><code dir="ltr">height of heap = height of root</code></td>
+</tr>
+<tr>
+<td><strong>height of heap</strong></td>
+<td><span class="math-inline">$\lfloor\lg n\rfloor$</span> (مقارباً <span class="math-inline">$\Theta(\lg n)$</span>)</td>
+<td><span class="math-inline">$2^h\le n&lt;2^{h+1}$</span></td>
+</tr>
+<tr>
+<td><strong>حدود عدد العقد بارتفاع <span class="math-inline">$h$</span></strong></td>
+<td>Minimum <span class="math-inline">$=2^h$</span>؛ Maximum <span class="math-inline">$=2^{h+1}-1$</span></td>
+<td>min: مستوى أخير بعقدة واحدة؛ max: ممتلئ</td>
+</tr>
+<tr>
+<td><strong>Max-Heap Property</strong></td>
+<td><span class="math-inline">$A[\text{Parent}(i)]\ge A[i]$</span> لكل <span class="math-inline">$i\ne1$</span></td>
+<td>المساواة مسموحة</td>
+</tr>
+<tr>
+<td><strong>Min-Heap Property</strong></td>
+<td><span class="math-inline">$A[\text{Parent}(i)]\le A[i]$</span> لكل <span class="math-inline">$i\ne1$</span></td>
+<td>min-heap للـ min-priority queue</td>
+</tr>
+<tr>
+<td><strong>MAX-HEAPIFY</strong></td>
+<td>قارن مع الابن الأكبر، بدّل، ثم عود على <code dir="ltr">largest</code></td>
+<td>precondition: الشجرتان الفرعيتان max-heaps</td>
+</tr>
+<tr>
+<td><strong>MAX-HEAPIFY recurrence</strong></td>
+<td><span class="math-inline">$T(n)=T(2n/3)+\Theta(1)$</span></td>
+<td>أسوأ حالة: أكبر شجرة فرعية ≤ <span class="math-inline">$2n/3$</span></td>
+</tr>
+<tr>
+<td><strong>MAX-HEAPIFY time</strong></td>
+<td>Best <span class="math-inline">$\Theta(1)$</span>، Worst <span class="math-inline">$\Theta(\lg n)$</span></td>
+<td><code dir="ltr">O(lg n)</code> كما في السلايد؛ master case 2</td>
+</tr>
+<tr>
+<td><strong>MAX-HEAPIFY space</strong></td>
+<td><span class="math-inline">$O(1)$</span> auxiliary (in-place)؛ stack <span class="math-inline">$O(\lg n)$</span></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>BUILD-MAX-HEAP</strong></td>
+<td><code dir="ltr">for i=⌊n/2⌋ downto 1: MAX-HEAPIFY(A,i)</code></td>
+<td>يبدأ من الأسفل للأعلى</td>
+</tr>
+<tr>
+<td><strong>BUILD-MAX-HEAP time</strong></td>
+<td><span class="math-inline">$\Theta(n)$</span> (أو <span class="math-inline">$O(n)$</span>)</td>
+<td><span class="math-inline">$\sum_h \lceil n/2^{h+1}\rceil O(h)=O(n)$</span></td>
+</tr>
+<tr>
+<td><strong>HEAPSORT</strong></td>
+<td><code dir="ltr">BUILD-MAX-HEAP</code> ثم <code dir="ltr">for i=n downto 2: swap A[1],A[i]; MAX-HEAPIFY(A,1,i−1)</code></td>
+<td><code dir="ltr">heapSize</code> يقل مع كل خطوة</td>
+</tr>
+<tr>
+<td><strong>HEAPSORT time</strong></td>
+<td><span class="math-inline">$\Theta(n\lg n)$</span> في كل الحالات (Best/Average/Worst)</td>
+<td><span class="math-inline">$O(n)+ (n-1)O(\lg n)$</span></td>
+</tr>
+<tr>
+<td><strong>HEAPSORT space</strong></td>
+<td><code dir="ltr">in-place</code> <span class="math-inline">$O(1)$</span> auxiliary</td>
+<td>غير مستقرة (<code dir="ltr">not stable</code>)</td>
+</tr>
+<tr>
+<td><strong>Priority Queue</strong></td>
+<td>dynamic set + <code dir="ltr">key</code> لكل عنصر</td>
+<td>Max-PQ بـ max-heap، Min-PQ بـ min-heap</td>
+</tr>
+<tr>
+<td><strong>Max-PQ operations</strong></td>
+<td><code dir="ltr">INSERT</code>، <code dir="ltr">MAXIMUM</code>، <code dir="ltr">EXTRACT-MAX</code>، <code dir="ltr">INCREASE-KEY</code> (<span class="math-inline">$k\ge$</span> current)</td>
+<td><code dir="ltr">Min-PQ</code>: <code dir="ltr">MINIMUM</code>, <code dir="ltr">EXTRACT-MIN</code>, <code dir="ltr">DECREASE-KEY</code> (<span class="math-inline">$k\le$</span> current)</td>
+</tr>
+<tr>
+<td><strong>MAXIMUM</strong></td>
+<td><span class="math-inline">$A[1]$</span></td>
+<td><span class="math-inline">$\Theta(1)$</span></td>
+</tr>
+<tr>
+<td><strong>EXTRACT-MAX</strong></td>
+<td>خذ الجذر، انقل آخر عنصر للجذر، <code dir="ltr">heapSize--</code>, <code dir="ltr">MAX-HEAPIFY(A,1)</code></td>
+<td><span class="math-inline">$O(\lg n)$</span></td>
+</tr>
+<tr>
+<td><strong>HEAP-INCREASE-KEY</strong></td>
+<td><code dir="ltr">A[i]=key</code>؛ <code dir="ltr">while i&gt;1 and A[Parent(i)]&lt;A[i]</code>: swap، <code dir="ltr">i=Parent(i)</code></td>
+<td><span class="math-inline">$O(\lg n)$</span>، best <span class="math-inline">$\Theta(1)$</span></td>
+</tr>
+<tr>
+<td><strong>INSERT (max-heap)</strong></td>
+<td>ألحق بقيمة <span class="math-inline">$-\infty$</span> ثم <code dir="ltr">HEAP-INCREASE-KEY</code></td>
+<td><span class="math-inline">$O(\lg n)$</span> (توضيح CLRS)</td>
+</tr>
+<tr>
+<td><strong>INCREASE-KEY precondition</strong></td>
+<td><code dir="ltr">if key &lt; A[i]: error &quot;new key is smaller than current key&quot;</code></td>
+<td>لا يمكن الاستدعاء بقيمة أصغر</td>
+</tr>
+<tr>
+<td><strong>Master Theorem (Case 2)</strong></td>
+<td>إذا <span class="math-inline">$f(n)=\Theta(n^{\log_b a})$</span> فإن <span class="math-inline">$T(n)=\Theta(n^{\log_b a}\lg n)$</span></td>
+<td>هنا <span class="math-inline">$a=1,b=3/2,f=\Theta(1)$</span> → <span class="math-inline">$\Theta(\lg n)$</span></td>
+</tr>
+<tr>
+<td><strong>فحص max-heap لمصفوفة</strong></td>
+<td>افحص <span class="math-inline">$i=1..\lfloor n/2\rfloor$</span>: <span class="math-inline">$A[i]\ge A[2i]$</span> (و<span class="math-inline">$A[2i+1]$</span> إن وُجد)</td>
+<td>أول انتهاك = شاهد مضاد</td>
+</tr>
+<tr>
+<td><strong>Task 1 answer</strong></td>
+<td><span class="math-inline">$A=\langle27,17,3,16,13,10,1,5,7,12,4,8,9,0\rangle$</span> → <span class="math-inline">$\langle27,17,10,16,13,9,1,5,7,12,4,8,3,0\rangle$</span></td>
+<td>swaps: 3↔6 ثم 6↔13</td>
+</tr>
+<tr>
+<td><strong>Task 2 answer</strong></td>
+<td>NOT a max-heap: <span class="math-inline">$A[4]=6 &lt; A[9]=7$</span></td>
+<td>الإصلاح: <code dir="ltr">MAX-HEAPIFY(A,4)</code></td>
+</tr>
+<tr>
+<td><strong>Build example result</strong></td>
+<td><span class="math-inline">$[4,1,3,2,16,9,10,14,8,7]\to[16,14,10,8,7,9,3,2,4,1]$</span></td>
+<td><span class="math-inline">$i=5,4,3,2,1$</span></td>
+</tr>
+<tr>
+<td><strong>Heapsort example result</strong></td>
+<td><span class="math-inline">$[16,14,10,8,7,9,3,2,4,1]\to[1,2,3,4,7,8,9,10,14,16]$</span></td>
+<td>9 خطوات (A–I) + J</td>
+</tr>
+<tr>
+<td><strong>EXTRACT-MAX example</strong></td>
+<td><span class="math-inline">$[16,14,10,8,7,9,3,2,4,1]\to[14,8,10,4,7,9,3,2,1]$</span></td>
+<td>يعيد 16</td>
+</tr>
+<tr>
+<td><strong>INCREASE-KEY example</strong></td>
+<td>node 9: 4→15 → <span class="math-inline">$[16,15,10,14,7,9,3,2,8,1]$</span></td>
+<td>swaps: nodes 9↔4 ثم 4↔2</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-29">6.2 قواعد القرار السريعة (أي طريقة تختار عند رؤية السؤال؟)</h3>
+<table>
+<thead>
+<tr>
+<th>إذا رأيت في السؤال...</th>
+<th>فالطريقة الصحيحة...</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Is this array a max-heap?&quot;</td>
+<td>افحص العقد الداخلية <span class="math-inline">$1..\lfloor n/2\rfloor$</span> فقط وابحث عن أول انتهاك</td>
+</tr>
+<tr>
+<td>&quot;Illustrate MAX-HEAPIFY(A, i)&quot;</td>
+<td>مسار واحد نازل من <span class="math-inline">$i$</span>: قارن بالابن الأكبر، بدّل، انتقل للابن الذي استلم القيمة القديمة</td>
+</tr>
+<tr>
+<td>&quot;Build a max-heap from array&quot;</td>
+<td><code dir="ltr">BUILD-MAX-HEAP</code>: حلقة <span class="math-inline">$i=\lfloor n/2\rfloor\dots1$</span> مع <code dir="ltr">MAX-HEAPIFY</code> كامل لكل <span class="math-inline">$i$</span></td>
+</tr>
+<tr>
+<td>&quot;Apply HEAPSORT&quot;</td>
+<td>بناء (إن لزم) ثم حلقة <span class="math-inline">$i=n\dots2$</span>: swap الجذر مع <span class="math-inline">$A[i]$</span>، نقّص الحجم، <code dir="ltr">MAX-HEAPIFY(A,1)</code></td>
+</tr>
+<tr>
+<td>&quot;Show height of an n-element heap is ...&quot;</td>
+<td><span class="math-inline">$2^h\le n\le 2^{h+1}-1$</span> → خذ <span class="math-inline">$\lg$</span> → <span class="math-inline">$h=\lfloor\lg n\rfloor$</span></td>
+</tr>
+<tr>
+<td>&quot;Solve recurrence of MAX-HEAPIFY&quot;</td>
+<td><span class="math-inline">$T(n)=T(2n/3)+\Theta(1)$</span> → Master Case 2 → <span class="math-inline">$\Theta(\lg n)$</span></td>
+</tr>
+<tr>
+<td>&quot;Why is BUILD-MAX-HEAP O(n)?&quot;</td>
+<td>مجموع العقد حسب الارتفاع <span class="math-inline">$\sum \lceil n/2^{h+1}\rceil O(h)=O(n)$</span></td>
+</tr>
+<tr>
+<td>&quot;Run EXTRACT-MAX&quot;</td>
+<td>احفظ <span class="math-inline">$A[1]$</span>، انقل آخر عنصر إلى الجذر، قلّل الحجم، <code dir="ltr">MAX-HEAPIFY(A,1)</code></td>
+</tr>
+<tr>
+<td>&quot;Increase key of node i to k&quot;</td>
+<td>تحقق <span class="math-inline">$k\ge A[i]$</span>، حدّث، اصعد في <code dir="ltr">while</code> مع الأب</td>
+</tr>
+<tr>
+<td>&quot;Compare to Quicksort in practice&quot;</td>
+<td>اذكر سلايد 73: Quicksort عملياً أسرع غالباً مع أن Heapsort تضمن <span class="math-inline">$O(n\lg n)$</span></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-30">7. اختبر فهمك (أسئلة امتحان محلولة بالتبرير)</h2>
+<h3 id="sec-31">Q1 (اختيار من متعدد)</h3>
+<p><strong>ارتفاع (<code dir="ltr">height</code>) heap يحتوي <span class="math-inline">$n$</span> عنصراً هو:</strong>
+A) <span class="math-inline">$n/2$</span>  B) <span class="math-inline">$\lfloor\lg n\rfloor$</span>  C) <span class="math-inline">$2^n$</span>  D) <span class="math-inline">$n-1$</span></p>
+<p><strong>الإجابة الصحيحة: B.</strong></p>
+<ul>
+<li><strong>لماذا صحيحة بهذه الصياغة؟</strong> من <span class="math-inline">$2^h\le n\le 2^{h+1}-1$</span> بأخذ <span class="math-inline">$\lg$</span> والاستنتاج <span class="math-inline">$h=\lfloor\lg n\rfloor$</span>؛ هذا هو نص Lemma سلايد 15.</li>
+<li><strong>لماذا الخيارات الأخرى خاطئة؟</strong> A تعبّر عن <code dir="ltr">Last Parent</code> لا الارتفاع. C دالة أسية أكبر بكثير من عدد العقد. D خطأ عدد العقد كما هو.</li>
+</ul>
+<h3 id="sec-32">Q2 (اختيار من متعدد)</h3>
+<p><strong>أقل عدد عقد ممكن في heap ارتفاعه <span class="math-inline">$h$</span> هو:</strong>
+A) <span class="math-inline">$2^h-1$</span>  B) <span class="math-inline">$2^h$</span>  C) <span class="math-inline">$2^{h+1}-1$</span>  D) <span class="math-inline">$h$</span></p>
+<p><strong>الإجابة الصحيحة: B.</strong></p>
+<ul>
+<li><strong>لماذا؟</strong> عندما يكون في المستوى الأخير عقدة واحدة فقط: المستويات <span class="math-inline">$0..h-1$</span> كاملة (<span class="math-inline">$2^h-1$</span>) + عقدة واحدة = <span class="math-inline">$2^h$</span>.</li>
+<li><strong>لماذا الأخرى خاطئة؟</strong> A هو أقل عدد في المستويات <span class="math-inline">$0..h-1$</span> فقط دون العقدة الأخيرة. C هو <strong>أكبر</strong> عدد عقد (المستوى الأخير ممتلئ). D هو الارتفاع نفسه لا عدد العقد.</li>
+</ul>
+<h3 id="sec-33">Q3 (اختيار من متعدد)</h3>
+<p><strong>أي معادلة تكرار (<code dir="ltr">recurrence</code>) تصف أسوأ حالة لـ <code dir="ltr">MAX-HEAPIFY</code>؟</strong>
+A) <span class="math-inline">$T(n)=2T(n/2)+\Theta(n)$</span>  B) <span class="math-inline">$T(n)=T(n/2)+\Theta(1)$</span>  C) <span class="math-inline">$T(n)=T(2n/3)+\Theta(1)$</span>  D) <span class="math-inline">$T(n)=T(n-1)+\Theta(1)$</span></p>
+<p><strong>الإجابة الصحيحة: C.</strong></p>
+<ul>
+<li><strong>لماذا؟</strong> العود على ابن واحد (الابن الأكبر)، وحجم الشجرة الفرعية الأكبر أقصاه <span class="math-inline">$2n/3$</span>؛ والأعمال خارج العود ثابتة <span class="math-inline">$\Theta(1)$</span>.</li>
+<li><strong>لماذا الأخرى خاطئة؟</strong> A هي recurrence لـ Merge Sort (نداءان على النصف). B تفترض تقسيماً نصفياً غير صحيح لأسوأ شكل heap. D تامة الاتجاه (خطية) ولا تعبر عن التناقص السريع.</li>
+</ul>
+<h3 id="sec-34">Q4 (اختيار من متعدد)</h3>
+<p><strong>التعقيد الزمني الدقيق (<code dir="ltr">tight</code>) لـ <code dir="ltr">BUILD-MAX-HEAP</code> على مصفوفة <span class="math-inline">$n$</span> عنصراً هو:</strong>
+A) <span class="math-inline">$\Theta(n\lg n)$</span>  B) <span class="math-inline">$\Theta(n)$</span>  C) <span class="math-inline">$\Theta(\lg n)$</span>  D) <span class="math-inline">$\Theta(n^2)$</span></p>
+<p><strong>الإجابة الصحيحة: B.</strong></p>
+<ul>
+<li><strong>لماذا؟</strong> المجموع <span class="math-inline">$\sum_{h=0}^{\lfloor\lg n\rfloor}\lceil n/2^{h+1}\rceil O(h)=O(n\sum h/2^h)=O(n)$</span> و<span class="math-inline">$\Omega(n)$</span> → <span class="math-inline">$\Theta(n)$</span>.</li>
+<li><strong>لماذا A خاطئة؟</strong> هو الحد الساذج (عدد النداءات × <span class="math-inline">$O(\lg n)$</span>) وهو غير ضيق؛ السلايد 72 يعطي <span class="math-inline">$O(n)$</span>. C تعقيد <code dir="ltr">MAX-HEAPIFY</code> لا البناء. D أكبر بكثير من اللازم.</li>
+</ul>
+<h3 id="sec-35">Q5 (اختيار من متعدد)</h3>
+<p><strong>أي عبارة عن <code dir="ltr">HEAPSORT</code> صحيحة؟</strong>
+A) مستقرة (<code dir="ltr">stable</code>) وتحتاج <span class="math-inline">$O(n)$</span> ذاكرة إضافية.
+B) تعقيدها <span class="math-inline">$O(n)$</span> في أفضل حالة.
+C) <code dir="ltr">in-place</code> وتعقيدها <span class="math-inline">$\Theta(n\lg n)$</span> في جميع الحالات.
+D) تعقيدها <span class="math-inline">$O(n^2)$</span> في أسوأ حالة مثل <code dir="ltr">Quicksort</code> البسيط.</p>
+<p><strong>الإجابة الصحيحة: C.</strong></p>
+<ul>
+<li><strong>لماذا؟</strong> <code dir="ltr">HEAPSORT</code> تبني الـ heap في <span class="math-inline">$\Theta(n)$</span> ثم تنفذ <span class="math-inline">$n-1$</span> استخراجاً كل منها <span class="math-inline">$O(\lg n)$</span> → <span class="math-inline">$\Theta(n\lg n)$</span> دائماً؛ وتعمل على نفس المصفوفة بذاكرة مساعدة <span class="math-inline">$O(1)$</span>.</li>
+<li><strong>لماذا الأخرى خاطئة؟</strong> A خطأ لأنها غير مستقرة (تبديل الجذر مع آخر عنصر يقلب ترتيب المتساويين). B خطأ لأن الحلقة لا تتوقف مبكراً حتى لو كانت المصفوفة مرتبة. D خطأ؛ <span class="math-inline">$O(n^2)$</span> هي أسوأ حالة <code dir="ltr">Quicksort</code> لا <code dir="ltr">Heapsort</code>.</li>
+</ul>
+<h3 id="sec-36">Q6 (صح / خطأ مع التصويب)</h3>
+<p><strong>&quot;يشترط <code dir="ltr">Max-Heap Property</code> أن يكون الأب أكبر تماماً (<code dir="ltr">&gt;</code>) من ابنه؛ فلا يُسمح بتساوي القيمتين.&quot;</strong></p>
+<p><strong>الإجابة: خطأ (False).</strong></p>
+<ul>
+<li><strong>التصويب:</strong> الشرط هو <span class="math-inline">$A[\text{PARENT}(i)]\ge A[i]$</span> (المساواة مسموحة). دليل سلايد 8: الأب 12 والابن 12 يحقق الخاصية.</li>
+<li><strong>لماذا الصياغة خاطئة؟</strong> لو كانت <code dir="ltr">&gt;</code> صارمة لَما قَبِل الـ heap عناصر متكررة، وهذا يخالف تعريف <code dir="ltr">≥</code> في CLRS والسلايدات.</li>
+</ul>
+<h3 id="sec-37">Q7 (صح / خطأ مع التصويب)</h3>
+<p><strong>&quot;تبدأ حلقة <code dir="ltr">BUILD-MAX-HEAP</code> من <span class="math-inline">$i=n$</span> نزولاً إلى <span class="math-inline">$\lfloor n/2\rfloor$</span>.&quot;</strong></p>
+<p><strong>الإجابة: خطأ (False).</strong></p>
+<ul>
+<li><strong>التصويب:</strong> تبدأ من <span class="math-inline">$i=\lfloor n/2\rfloor$</span> وتنزل (<code dir="ltr">downto</code>) إلى 1:
+<code dir="ltr">for i = ⌊n/2⌋ downto 1: MAX-HEAPIFY(A,i)</code>.</li>
+<li><strong>لماذا الصياغة خاطئة؟</strong> العقد من <span class="math-inline">$\lfloor n/2\rfloor+1$</span> إلى <span class="math-inline">$n$</span> أوراق لا أبناء لها فلا تحتاج <code dir="ltr">MAX-HEAPIFY</code>؛ والاتجاه الصحيح من الأسفل إلى الأعلى لضمان الشرط المسبق.</li>
+</ul>
+<h3 id="sec-38">Q8 (صح / خطأ مع التصويب)</h3>
+<p><strong>&quot;إذا استُدعيت <code dir="ltr">HEAP-INCREASE-KEY</code> بقيمة <code dir="ltr">key</code> أصغر من القيمة الحالية <span class="math-inline">$A[i]$</span> فإن الخوارزمية تُصلح الشجرة بـ <code dir="ltr">MAX-HEAPIFY</code>.&quot;</strong></p>
+<p><strong>الإجابة: خطأ (False).</strong></p>
+<ul>
+<li><strong>التصويب:</strong> تُصدر خطأ: <code dir="ltr">error &quot;new key is smaller than current key&quot;</code> (السطران 1–2 في السلايد 80). <code dir="ltr">INCREASE-KEY</code> مخصصة للزيادة فقط (<span class="math-inline">$k\ge$</span> القيمة الحالية)، والإصلاح يكون بالصعود (<code dir="ltr">while</code>) لا بـ <code dir="ltr">MAX-HEAPIFY</code>.</li>
+<li><strong>لماذا الصياغة خاطئة؟</strong> إنقاص المفتاح يخالف الـ max-heap property مع <strong>الأبناء</strong> (وليس الأب)؛ ولو أردت معالجته لاحتجت <code dir="ltr">MAX-HEAPIFY</code> نزولاً، وهذا ليس ما تفعله <code dir="ltr">HEAP-INCREASE-KEY</code>.</li>
+</ul>
+<h3 id="sec-39">Q9 (مسألة قصيرة — تتبع)</h3>
+<p><strong>طبّق <code dir="ltr">MAX-HEAPIFY(A, 2)</code> على المصفوفة <span class="math-inline">$A=[9,1,7,5,4,6,5]$</span> (1-based, <span class="math-inline">$n=7$</span>). اكتب المصفوفة بعد كل تبديل.</strong></p>
+<p><strong>الحل الكامل:</strong></p>
+<ul>
+<li><span class="math-inline">$i=2$</span>، <span class="math-inline">$A[2]=1$</span>. <span class="math-inline">$l=2\cdot2=4 \Rightarrow A[4]=5$</span>؛ <span class="math-inline">$r=5 \Rightarrow A[5]=4$</span>.</li>
+<li><span class="math-inline">$l\le7$</span> و<span class="math-inline">$A[4]=5&gt;A[2]=1$</span> → <code dir="ltr">largest=4</code>.</li>
+<li><span class="math-inline">$r\le7$</span> و<span class="math-inline">$A[5]=4&gt;A[4]=5$</span>؟ لا.</li>
+<li><code dir="ltr">largest=4 ≠ 2</code> → <strong>تبديل</strong> <span class="math-inline">$A[2]\leftrightarrow A[4]$</span>:
+<span class="math-display">$$A=[9,5,7,1,4,6,5].$$</span></li>
+<li>عود <code dir="ltr">MAX-HEAPIFY(A, 4)</code>: <span class="math-inline">$l=8&gt;7$</span>، <span class="math-inline">$r=9&gt;7$</span> → لا أبناء → <code dir="ltr">largest=4=i</code> → توقف.</li>
+<li><strong>النتيجة النهائية:</strong> <span class="math-inline">$\boxed{[9,5,7,1,4,6,5]}$</span>.</li>
+</ul>
+<p><strong>التبرير والصياغة:</strong></p>
+<ul>
+<li><strong>لماذا فقط 4 ثم توقف؟</strong> لأن العقدة 4 ورقة في شجرة هذه المصفوفة (أبناؤها بالفهرسين 8 و9 غير موجودين)؛ فالمسار انتهى.</li>
+<li><strong>الصياغة:</strong> اذكر <code dir="ltr">l, r, largest</code> ثم التبديل ثم النتيجة؛ هذا ما يمنح الدرجة الكاملة.</li>
+</ul>
+<h3 id="sec-40">Q10 (مسألة قصيرة — <code dir="ltr">Task 2</code> مع الإصلاح)</h3>
+<p><strong>أ) هل المصفوفة <span class="math-inline">$\langle23,17,14,6,13,10,1,5,7,12\rangle$</span> هي <code dir="ltr">max-heap</code>؟ برّر. ب) إن لم تكن، أصلحها بنداء <code dir="ltr">MAX-HEAPIFY</code> واحد واكتب النتيجة.</strong></p>
+<p><strong>الحل الكامل:</strong></p>
+<ul>
+<li><strong>أ)</strong> <span class="math-inline">$n=10$</span>، نفحص <span class="math-inline">$i=1..5$</span>:
+<ul>
+<li><span class="math-inline">$i=1$</span>: 23 ≥ 17,14 ✔</li>
+<li><span class="math-inline">$i=2$</span>: 17 ≥ 6,13 ✔</li>
+<li><span class="math-inline">$i=3$</span>: 14 ≥ 10,1 ✔</li>
+<li><span class="math-inline">$i=4$</span>: 6 ≥ 5 لكن <span class="math-inline">$6&lt;7$</span> (<span class="math-inline">$A[9]=7$</span>) ✘</li>
+<li><span class="math-inline">$i=5$</span>: 13 ≥ 12 ✔</li>
+<li><strong>الإجابة:</strong> No, not a max-heap؛ بسبب العقدة 4: <span class="math-inline">$A[4]=6 &lt; A[9]=7$</span> (ابنها الأيمن).</li>
+</ul>
+</li>
+<li><strong>ب)</strong> <code dir="ltr">MAX-HEAPIFY(A, 4)</code>: <span class="math-inline">$l=8$</span> (<span class="math-inline">$A[8]=5$</span>)، <span class="math-inline">$r=9$</span> (<span class="math-inline">$A[9]=7$</span>) → <code dir="ltr">largest=9</code> → تبديل <span class="math-inline">$A[4]\leftrightarrow A[9]$</span>:
+<span class="math-display">$$A=[23,17,14,7,13,10,1,5,6,12].$$</span>
+تحقق بعدها: 7≥5,6 ✔؛ 13≥12 ✔؛ 17≥7,13 ✔؛ 23≥17,14 ✔ → max-heap.</li>
+</ul>
+<p><strong>التبرير والصياغة:</strong></p>
+<ul>
+<li><strong>لماذا <code dir="ltr">MAX-HEAPIFY(A,4)</code> يكفي؟</strong> لأن باقي العقد كانت محققة للخاصية؛ الانتهاك الوحيد عند 4 وله ابن واحد أكبر (7) فيُبدَّل وينزل 6 إلى ورقة (العقدة 9 أوراق) فينتهي.</li>
+<li><strong>لماذا تسويق الإجابة بجملة &quot;No، ومن ثم إصلاح&quot; هو الصياغة الصحيحة؟</strong> لأن السؤال جزءان (&quot;Explain?&quot; + الإصلاح قد يُطلب)؛ اذكر الفهرسين والقيمتين (شاهد مضاد محدد) لا مجرد &quot;there is a violation&quot;.</li>
+</ul>
+<hr />
+<h2 id="sec-41">ملحق: تغطية سلايدات المحاضرة (Slide Coverage Map)</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">السلايدات</th>
+<th>الموضوع</th>
+<th>القسم في هذا الملف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">1–2</td>
+<td>الغلاف وقواعد المحاضرة (<code dir="ltr">Lecture Rules</code>)</td>
+<td>تمهيد</td>
+</tr>
+<tr>
+<td style="text-align:center">3–4</td>
+<td>عنوان <code dir="ltr">Chapter 6: Heapsort</code> ودوافعه (دمج ميزتي Insertion/Merge Sort، <code dir="ltr">built-in sorting</code>)</td>
+<td>1.1، 3.6</td>
+</tr>
+<tr>
+<td style="text-align:center">5–7</td>
+<td><code dir="ltr">Heap</code> كشجرة ثنائية شبه كاملة، التمثيل المصفوفي، مثال max-heap <code dir="ltr">[16,14,10,8,7,9,3,2,4,1]</code>، تعريف <code dir="ltr">Max/Min-Heap Property</code></td>
+<td>3.1، 3.2</td>
+</tr>
+<tr>
+<td style="text-align:center">8</td>
+<td>خاصية max-heap بالأمثلة (12 مع 8,3 / 8,12 / 8,14)</td>
+<td>3.2</td>
+</tr>
+<tr>
+<td style="text-align:center">9–11</td>
+<td>حسابات <code dir="ltr">parent/left/right</code>، <code dir="ltr">Last Parent=⌊heap size/2⌋</code>، مثال <span class="math-inline">$i=2$</span></td>
+<td>3.1</td>
+</tr>
+<tr>
+<td style="text-align:center">12</td>
+<td>تعريف <code dir="ltr">height of node</code> و<code dir="ltr">height of tree</code></td>
+<td>3.1</td>
+</tr>
+<tr>
+<td style="text-align:center">13–14</td>
+<td>أقل عدد عقد <span class="math-inline">$2^h$</span> وأكبر عدد عقد <span class="math-inline">$2^{h+1}-1$</span> مع الأمثلة</td>
+<td>3.1، 3.3</td>
+</tr>
+<tr>
+<td style="text-align:center">15</td>
+<td>إثبات <code dir="ltr">height = ⌊lg n⌋</code> (<code dir="ltr">Question?</code>)</td>
+<td>3.3، 5.2</td>
+</tr>
+<tr>
+<td style="text-align:center">16</td>
+<td><code dir="ltr">MAX-HEAPIFY</code> pseudocode وتعليقاته</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td style="text-align:center">17–27</td>
+<td>تتبع <code dir="ltr">MAX-HEAPIFY(A,1)</code> على <code dir="ltr">[2,5,7,3,1,4,6]</code> (<span class="math-inline">$i=1\to3\to7$</span>)</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td style="text-align:center">28–35</td>
+<td>تحليل <code dir="ltr">MAX-HEAPIFY</code>: جدول التكلفة، مثال أسوأ حالة، <span class="math-inline">$T(n)=T(2n/3)+1$</span>، Master Theorem</td>
+<td>3.4، 4.6</td>
+</tr>
+<tr>
+<td style="text-align:center">36–67</td>
+<td><code dir="ltr">BUILD-MAX-HEAP</code> وتتبع كامل لـ <code dir="ltr">[4,1,3,2,16,9,10,14,8,7]</code> (<span class="math-inline">$i=5..1$</span>)</td>
+<td>3.5، 4.3</td>
+</tr>
+<tr>
+<td style="text-align:center">68–69</td>
+<td>صيغتا <code dir="ltr">BUILD-MAX-HEAP(A,n)</code> وملاحظة <code dir="ltr">Parameter n replaces A.length and A.heap-size</code></td>
+<td>3.5</td>
+</tr>
+<tr>
+<td style="text-align:center">70</td>
+<td><code dir="ltr">Build-Max-Min-Heap Example</code> (أمثلة 50/30/... و1/2/3/...) وتنبيه 0/1-based</td>
+<td>3.5، 4.9، 5.2</td>
+</tr>
+<tr>
+<td style="text-align:center">71–72</td>
+<td><code dir="ltr">HEAPSORT</code> الكامل مع تكاليف الأسطر واشتقاق <span class="math-inline">$T(n)=O(n\lg n)$</span></td>
+<td>3.6</td>
+</tr>
+<tr>
+<td style="text-align:center">73</td>
+<td><code dir="ltr">Heapsort Analysis</code> والملاحظة عن <code dir="ltr">Quicksort</code> عملياً</td>
+<td>3.6</td>
+</tr>
+<tr>
+<td style="text-align:center">74–75</td>
+<td>تتبع <code dir="ltr">Heapsort Example</code> خطوات A–J (<code dir="ltr">1 exchanges with 16</code>...)</td>
+<td>3.6، 4.4</td>
+</tr>
+<tr>
+<td style="text-align:center">76</td>
+<td>تعريف <code dir="ltr">Priority Queue</code> و<code dir="ltr">key</code> والتنفيذ بالـ Heaps</td>
+<td>3.7</td>
+</tr>
+<tr>
+<td style="text-align:center">77–78</td>
+<td>عمليات <code dir="ltr">Max-Priority Queue</code> و<code dir="ltr">Min-Priority Queue</code> وتطبيقاتها</td>
+<td>3.7</td>
+</tr>
+<tr>
+<td style="text-align:center">79</td>
+<td>مثال <code dir="ltr">HEAP-EXTRACT-MAX</code> وخطوات زيادة المفتاح</td>
+<td>3.7، 4.8</td>
+</tr>
+<tr>
+<td style="text-align:center">80</td>
+<td><code dir="ltr">HEAP-INCREASE-KEY</code> pseudocode + التحليل <span class="math-inline">$O(\lg n)$</span> + مثال node 9→15</td>
+<td>3.7، 4.8</td>
+</tr>
+<tr>
+<td style="text-align:center">81</td>
+<td>صورة تتبع <code dir="ltr">Heap-Increase-key Example</code> (a)-(d)</td>
+<td>3.7</td>
+</tr>
+<tr>
+<td style="text-align:center">82</td>
+<td><code dir="ltr">Task 20 Mins</code>: السؤالان (MAX-HEAPIFY(A,3) + فحص max-heap) و<code dir="ltr">Figure 6.2</code></td>
+<td>4.1، 4.2، 7 (Q10)</td>
+</tr>
+<tr>
+<td style="text-align:center">83</td>
+<td>سلايد فارغة</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<blockquote>
+<p><strong>خلاصة نهائية في سطرين:</strong> <code dir="ltr">Heapsort</code> = <code dir="ltr">MAX-HEAPIFY</code> (<span class="math-inline">$\Theta(\lg n)$</span> لكل عقدة) + <code dir="ltr">BUILD-MAX-HEAP</code> (<span class="math-inline">$\Theta(n)$</span>) + <code dir="ltr">HEAPSORT</code> (<span class="math-inline">$\Theta(n\lg n)$</span> دائماً، <code dir="ltr">in-place</code>)؛ و<code dir="ltr">Priority Queue</code> هي الوجه التطبيقي لنفس البنية (<span class="math-inline">$O(\lg n)$</span> للعمليات الديناميكية و<span class="math-inline">$\Theta(1)$</span> للقراءة).</p>
+</blockquote>
+
+</main>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  },
+  chtml: { scale: 1.05 }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  function setTheme(t) {
+    root.setAttribute('data-theme', t);
+    btn.textContent = t === 'dark' ? '☀️ نهاري' : '🌙 ليلي';
+    try { localStorage.setItem('cs301_lec4_theme', t); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('cs301_lec4_theme'); } catch (e) {}
+  setTheme(saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  btn.addEventListener('click', function () {
+    setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+})();
+</script>
+</body>
+</html>

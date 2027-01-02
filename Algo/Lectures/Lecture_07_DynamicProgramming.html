@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS301 — Lecture 7: Dynamic Programming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --surface-2: #eef3f8;
+  --text: #1c2733;
+  --muted: #5b6b7c;
+  --border: #d8e1ea;
+  --accent: #0b7285;
+  --accent-2: #e8590c;
+  --code-bg: #0f172a;
+  --code-text: #e6edf6;
+  --inline-code-bg: #e9f1f8;
+  --inline-code-text: #0b4a6f;
+  --mark: #fff3bf;
+  --shadow: 0 8px 24px rgba(16, 42, 67, 0.08);
+}
+html[data-theme="dark"] {
+  --bg: #0d141c;
+  --surface: #121c26;
+  --surface-2: #182633;
+  --text: #e7eef6;
+  --muted: #9db0c2;
+  --border: #24384a;
+  --accent: #4dd0e1;
+  --accent-2: #ffa94d;
+  --code-bg: #0a1017;
+  --code-text: #e6edf6;
+  --inline-code-bg: #1b2c3b;
+  --inline-code-text: #8fe3f0;
+  --mark: #5c4b00;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+* { box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Cairo", "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif;
+  line-height: 1.95;
+  -webkit-font-smoothing: antialiased;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar .brand { font-weight: 800; font-size: 0.98rem; color: var(--accent); }
+.topbar .actions { display: flex; gap: 8px; }
+.topbar button {
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease;
+}
+.topbar button:hover { background: var(--border); }
+.topbar button:active { transform: scale(0.97); }
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 22px 80px;
+}
+h1, h2, h3, h4 {
+  line-height: 1.45;
+  scroll-margin-top: 78px;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  margin: 8px 0 18px;
+  color: var(--accent);
+}
+h2 {
+  font-size: clamp(1.28rem, 2.1vw, 1.7rem);
+  margin: 46px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--border);
+  color: var(--accent);
+}
+h3 {
+  font-size: clamp(1.1rem, 1.7vw, 1.32rem);
+  margin: 32px 0 10px;
+  color: var(--accent-2);
+}
+h4 { font-size: 1.05rem; margin: 24px 0 8px; }
+p, li { font-size: 1rem; }
+p { margin: 10px 0; }
+ul, ol { padding-inline-start: 1.5em; }
+li { margin: 5px 0; }
+strong { font-weight: 700; }
+a { color: var(--accent); }
+blockquote {
+  margin: 16px 0;
+  padding: 12px 18px;
+  background: var(--surface);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 10px;
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+blockquote p { margin: 6px 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--inline-code-bg);
+  color: var(--inline-code-text);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 6px;
+  padding: 1px 6px;
+  direction: ltr;
+  unicode-bidi: embed;
+  white-space: nowrap;
+}
+pre.code-block {
+  direction: ltr;
+  text-align: left;
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 18px;
+  border-radius: 12px;
+  overflow-x: auto;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  line-height: 1.65;
+  tab-size: 4;
+}
+pre.code-block code {
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 0;
+  font-size: 0.88rem;
+  white-space: pre;
+  unicode-bidi: normal;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  font-size: 0.95rem;
+}
+thead th {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  text-align: start;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--border);
+}
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
+td code, th code { white-space: normal; }
+.math-inline, .math-display, mjx-container {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.math-inline { display: inline-block; }
+.math-display {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 14px 0;
+  text-align: center;
+}
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 18px 0 26px;
+  box-shadow: var(--shadow);
+}
+.toc summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 1.02rem;
+}
+.toc ul { list-style: none; padding: 8px 0 0; margin: 0; columns: 2; column-gap: 28px; }
+.toc li { break-inside: avoid; margin: 4px 0; }
+.toc-h2 { font-weight: 700; }
+.toc-h3 { padding-inline-start: 14px; font-size: 0.92rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+@media (max-width: 720px) {
+  body { line-height: 1.85; }
+  main { padding: 18px 14px 64px; }
+  .toc ul { columns: 1; }
+  table { display: block; overflow-x: auto; white-space: normal; }
+}
+@media print {
+  .topbar, .toc, .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  main { max-width: none; padding: 0; }
+  table, blockquote, pre.code-block { box-shadow: none; break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
+
+pre.code-block.rtl-code {
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: plaintext;
+  font-family: "Cairo", "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif;
+}
+</style>
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="brand">CS301 · Lecture 7 — Dynamic Programming</div>
+  <div class="actions">
+    <button type="button" id="themeBtn" aria-label="تبديل الوضع الليلي">🌙 ليلي</button>
+    <button type="button" onclick="window.print()">🖨️ طباعة</button>
+  </div>
+</header>
+<main>
+<nav class="toc" aria-label="فهرس المحتويات"><details open><summary>فهرس المحتويات</summary><ul>
+<li class="toc-h2"><a href="#sec-1">1. الصورة الكبيرة وخريطة المحاضرة</a></li>
+<li class="toc-h3"><a href="#sec-2">1.1 المشكلة الأساسية</a></li>
+<li class="toc-h3"><a href="#sec-3">1.2 ارتباطها بالمنهج</a></li>
+<li class="toc-h3"><a href="#sec-4">1.3 الموضوعات الفرعية</a></li>
+<li class="toc-h2"><a href="#sec-5">2. قاموس المصطلحات المضبوطة</a></li>
+<li class="toc-h2"><a href="#sec-6">3. الشرح التفصيلي للمفاهيم والخوارزميات</a></li>
+<li class="toc-h3"><a href="#sec-7">3.1 ماهية الـ DP والخطوات الأربع</a></li>
+<li class="toc-h3"><a href="#sec-8">3.2 مثال Shortest Path متعدد المراحل (السلايدات 11–20)</a></li>
+<li class="toc-h3"><a href="#sec-9">3.3 التقسيم إلى Stages وStates وDecisions (السلايدات 22–24)</a></li>
+<li class="toc-h3"><a href="#sec-10">3.4 Inventory Problems بالـ DP (السلايدات 25–26)</a></li>
+<li class="toc-h3"><a href="#sec-11">3.5 مثال Resource Allocation (السلايدات 27–33)</a></li>
+<li class="toc-h3"><a href="#sec-12">3.6 تطبيقات DP (السلايدان 34–35)</a></li>
+<li class="toc-h2"><a href="#sec-13">4. دليل الحل العملي (كيف ولماذا؟)</a></li>
+<li class="toc-h3"><a href="#sec-14">4.1 نوع السؤال: شبكة Shortest Path متعددة المراحل</a></li>
+<li class="toc-h3"><a href="#sec-15">4.2 نوع السؤال: Resource Allocation (تخصيص موارد)</a></li>
+<li class="toc-h3"><a href="#sec-16">4.3 نوع السؤال: Inventory / Production</a></li>
+<li class="toc-h3"><a href="#sec-17">4.4 نوع السؤال: مفاهيم/مقارنات</a></li>
+<li class="toc-h2"><a href="#sec-18">5. أفخاخ الامتحان والأخطاء الشائعة (Errata)</a></li>
+<li class="toc-h3"><a href="#sec-19">5.1 أفخاخ مفاهيمية</a></li>
+<li class="toc-h3"><a href="#sec-20">5.2 أفخاخ الحساب والصياغة</a></li>
+<li class="toc-h3"><a href="#sec-21">5.3 أخطاء/ملاحظات على السلايدات (تصحيح)</a></li>
+<li class="toc-h2"><a href="#sec-22">6. ورقة المراجعة السريعة قبل اللجنة (Cheat Sheet)</a></li>
+<li class="toc-h3"><a href="#sec-23">6.1 القوانين والصيغ</a></li>
+<li class="toc-h3"><a href="#sec-24">6.2 التعقيدات الزمنية والمكانية</a></li>
+<li class="toc-h3"><a href="#sec-25">6.3 الأرقام المفتاحية للأمثلة</a></li>
+<li class="toc-h3"><a href="#sec-26">6.4 قواعد قرار سريعة</a></li>
+<li class="toc-h2"><a href="#sec-27">7. اختبر فهمك (10 أسئلة محلولة بالتبرير)</a></li>
+<li class="toc-h3"><a href="#sec-28">سؤال 1 (اختيار من متعدد) — جوهر DP</a></li>
+<li class="toc-h3"><a href="#sec-29">سؤال 2 (اختيار من متعدد) — Principle of Optimality</a></li>
+<li class="toc-h3"><a href="#sec-30">سؤال 3 (صح/خطأ مع التصويب) — DP vs D&amp;C</a></li>
+<li class="toc-h3"><a href="#sec-31">سؤال 4 (اختيار من متعدد) — Shortest Path</a></li>
+<li class="toc-h3"><a href="#sec-32">سؤال 5 (اختيار من متعدد) — Resource Allocation</a></li>
+<li class="toc-h3"><a href="#sec-33">سؤال 6 (صح/خطأ مع التصويب) — Stage/State/Decision</a></li>
+<li class="toc-h3"><a href="#sec-34">سؤال 7 (مسألة قصيرة) — Resource Allocation Stage 2</a></li>
+<li class="toc-h3"><a href="#sec-35">سؤال 8 (مسألة قصيرة) — Inventory</a></li>
+<li class="toc-h3"><a href="#sec-36">سؤال 9 (مسألة قصيرة) — Shortest Path Trace</a></li>
+<li class="toc-h3"><a href="#sec-37">سؤال 10 (سؤال قصير) — الخطوات الأربع</a></li>
+<li class="toc-h2"><a href="#sec-38">ملحق: فهرس تغطية السلايدات</a></li>
+</ul></details></nav>
+<h1>CS301 — Lecture 7: Dynamic Programming (Chapter 15)</h1>
+<blockquote>
+<p><strong>ملف مرجعي مستقل بالكامل</strong> لمحاضرة <em>Analysis and Design of Algorithms (CS301)</em> — Lecture 7 (36 سلايداً).
+يغطي: تعريف <code dir="ltr">Dynamic Programming</code>، <code dir="ltr">Optimization Problems</code>، الفرق عن <code dir="ltr">Divide &amp; Conquer</code>، الخطوات الأربع، <code dir="ltr">Stage / State / Decision</code>، <code dir="ltr">Principle of Optimality</code>، مثال <code dir="ltr">Shortest Path</code> متعدد المراحل كاملاً، مشكلة <code dir="ltr">Inventory</code> (حل DP كامل)، مشكلة <code dir="ltr">Resource Allocation</code> (حل DP كامل)، التطبيقات، ونظام الحل الرباعي (<code dir="ltr">How / Why This Approach / Why This Exact Step / Why This Exact Phrasing</code>)، مع <code dir="ltr">Errata</code> وأسئلة محلولة.</p>
+<p><strong>ملاحظة نطاق:</strong> السلايد 3 يذكر <code dir="ltr">Part IV — Chapter 15: Dynamic Programming</code> (تقسيم CLRS)، لكن محتوى السلايدات فعلياً يقدّم صياغة <strong>Operations Research</strong> للـ DP: <code dir="ltr">stages / states / decisions</code> وأمثلة <code dir="ltr">Shortest Path</code> و<code dir="ltr">Inventory</code> و<code dir="ltr">Resource Allocation</code> (وليست أمثلة CLRS مثل <code dir="ltr">Rod Cutting</code> و<code dir="ltr">Matrix-Chain</code> و<code dir="ltr">LCS</code>). التزم بالصياغتين معاً.</p>
+<p><strong>ملاحظة المهام:</strong> لا يوجد <code dir="ltr">Task</code> أو <code dir="ltr">Assignment</code> مستقل في السلايدات. المثال الوحيد الذي يقول <code dir="ltr">(the DP solution on the board)?</code> هو مثال <code dir="ltr">Inventory</code> (السلايد 26)؛ حُلّ هنا كاملاً بالـ DP. مثال <code dir="ltr">Resource Allocation</code> محلول بالكامل في السلايدات (31–33).</p>
+</blockquote>
+<hr />
+<h2 id="sec-1">1. الصورة الكبيرة وخريطة المحاضرة</h2>
+<h3 id="sec-2">1.1 المشكلة الأساسية</h3>
+<p><strong><code dir="ltr">Optimization Problem</code></strong>: مسألة لها عدة حلول صحيحة، ونريد الحل <strong>الأفضل</strong> (أقل تكلفة، أقصر مسافة، أكبر ربح/درجات...). التعداد الغاشم (<code dir="ltr">Brute Force</code>) على كل الخيارات عادةً <strong>أُسّي (<code dir="ltr">Exponential</code>)</strong>؛ لذلك نحتاج منهجاً يحوّل الزمن الأُسّي إلى زمن كثير الحدود (<code dir="ltr">Polynomial-Time</code>).</p>
+<p><strong><code dir="ltr">Dynamic Programming (DP)</code></strong>:</p>
+<ul>
+<li>تقنية رياضية لحل مسائل <strong>تُقسَّم إلى مراحل (<code dir="ltr">stages</code>)</strong> ويُتخذ قرار (<code dir="ltr">decision</code>) في كل مرحلة، والهدف اختيار تركيبة قرارات تُحسّن قيمة معينة.</li>
+<li>تحل المسألة بدمج حلول <strong>مسائل فرعية (<code dir="ltr">subproblems</code>)</strong>.</li>
+<li>الفكرة المفتاحية: <strong>تخزين حلول المسائل الفرعية وإعادة استخدامها</strong>، لأن المسائل الفرعية <strong>متداخلة (<code dir="ltr">overlapping</code>)</strong> — بعكس <code dir="ltr">Divide &amp; Conquer</code> الذي يحل مسائل فرعية <strong>مستقلة</strong> ويعيد حلّها.</li>
+<li>كلمة <code dir="ltr">Programming</code> هنا تعني <strong>الطريقة الجدولية (<code dir="ltr">tabular method</code>)</strong> ذات سلسلة القرارات، وليست &quot;البرمجة بالكود&quot;.</li>
+</ul>
+<h3 id="sec-3">1.2 ارتباطها بالمنهج</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">المحاضرات السابقة</th>
+<th style="text-align:left">هذه المحاضرة</th>
+<th style="text-align:left">اللاحقة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">تعقيد الخوارزميات و<code dir="ltr">Recurrence</code> و<code dir="ltr">Divide &amp; Conquer</code> (<code dir="ltr">Merge Sort</code>)</td>
+<td style="text-align:left"><code dir="ltr">Dynamic Programming</code>: تحويل الأُسّي إلى كثير الحدود عبر تخزين <code dir="ltr">subproblems</code> المتداخلة</td>
+<td style="text-align:left"><code dir="ltr">Greedy Algorithms</code> (Lecture 8)، ثم <code dir="ltr">Randomized Algorithms / BST</code> (Lecture 9)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الفرق الجوهري عن <code dir="ltr">Divide &amp; Conquer</code>:</strong></p>
+<ul>
+<li><code dir="ltr">Divide &amp; Conquer</code>: تقسيم إلى مسائل <strong>مستقلة</strong> → حل عودي → دمج.</li>
+<li><code dir="ltr">DP</code>: مسائل فرعية <strong>متداخلة (<code dir="ltr">overlapping</code>)</strong> → نحلها <strong>مرة واحدة</strong> ونخزن الناتج → لا نعيد حلّها.</li>
+</ul>
+<h3 id="sec-4">1.3 الموضوعات الفرعية</h3>
+<ul>
+<li>[ ] تعريف DP وشروطه وموقعه مقابل <code dir="ltr">Divide &amp; Conquer</code>.</li>
+<li>[ ] الخطوات الأربع لبناء حل DP.</li>
+<li>[ ] <code dir="ltr">Stage</code> و<code dir="ltr">State</code> و<code dir="ltr">Decision</code> والفرق بينها.</li>
+<li>[ ] <code dir="ltr">Principle of Optimality</code> وعلاقته بـ <code dir="ltr">Optimal Substructure</code>.</li>
+<li>[ ] <code dir="ltr">Shortest Path</code> في شبكة متعددة المراحل: تعريف <span class="math-inline">$c_{ij}$</span> و<span class="math-inline">$f_t(i)$</span> والرجوع للخلف (<code dir="ltr">backward recursion</code>) وتتبع كل مرحلة.</li>
+<li>[ ] <code dir="ltr">Inventory Problem</code>: خصائصه ونموذجه وحل مثال الطائرات بالـ DP.</li>
+<li>[ ] <code dir="ltr">Resource Allocation</code>: النموذج، <code dir="ltr">State Ranges</code>، الجدول العكسي، و<code dir="ltr">Forward Trace</code>.</li>
+<li>[ ] تطبيقات DP.</li>
+<li>[ ] الأخطاء المطبعية/النطاقية وتصحيحها.</li>
+<li>[ ] 10 أسئلة امتحان محلولة بالتبرير.</li>
+</ul>
+<hr />
+<h2 id="sec-5">2. قاموس المصطلحات المضبوطة</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">المصطلح (ثابت حرفياً)</th>
+<th style="text-align:left">المعنى الدقيق بالعربية</th>
+<th style="text-align:left">متى/لماذا في صياغة الإجابة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Optimization Problem</code></strong></td>
+<td style="text-align:left">مسألة نريد فيها أفضل حل وفق دالة هدف تحت قيود</td>
+<td style="text-align:left">أول سطر في تعريف DP: &quot;DP solves optimization problems&quot;</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Dynamic Programming (DP)</code></strong></td>
+<td style="text-align:left">تقنية تحل مسائل متعددة المراحل/قرارات بتخزين حلول المسائل الفرعية</td>
+<td style="text-align:left">لا تترجمها &quot;البرمجة الديناميكية&quot; فقط دون توضيح أنها <code dir="ltr">tabular method</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Stage</code></strong></td>
+<td style="text-align:left">مرحلة/مسألة فرعية أصغر قُسّمت إليها المسألة (زمن، مكان، خطوة عملية)</td>
+<td style="text-align:left"><code dir="ltr">Stage</code> ليس <code dir="ltr">State</code>؛ المرحلة وعاء، والحالة موضع داخله</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">State</code></strong></td>
+<td style="text-align:left">الوصف الدقيق لحالة النظام في مرحلة معينة (مدينة، رصيد مخزون، أيام متبقية)</td>
+<td style="text-align:left">يُعرَّف دائماً بالجملة: &quot;given the current state...&quot;</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Decision</code></strong></td>
+<td style="text-align:left">القرار الذي ينقل من <code dir="ltr">state</code> في مرحلة إلى <code dir="ltr">state</code> في المرحلة التالية</td>
+<td style="text-align:left">يظهر كمتغير مثل <span class="math-inline">$x_n$</span> أو اختيار المدينة التالية</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">State Variable</code> (<span class="math-inline">$s_n$</span>)</strong></td>
+<td style="text-align:left">المتغير الذي يمثل الحالة (مثل الأيام المتبقية)</td>
+<td style="text-align:left">يحدد مجال الحالات لكل مرحلة</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Decision Variable</code> (<span class="math-inline">$x_n$</span>)</strong></td>
+<td style="text-align:left">المتغير الذي يمثل الاختيار (عدد الأيام المخصصة، عدد الطائرات المنتجة)</td>
+<td style="text-align:left">يخضع لقيود المجال</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Return Function</code> (<span class="math-inline">$g_n(x_n)$</span>)</strong></td>
+<td style="text-align:left">دالة العائد/القيمة الناتجة عن قرار <span class="math-inline">$x_n$</span> في المرحلة <span class="math-inline">$n$</span></td>
+<td style="text-align:left">في تعظيم الربح/الدرجات تُجمع <code dir="ltr">g</code> مع أفضل حل لاحق</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Recursive Equation</code> (<code dir="ltr">Recurrence</code>)</strong></td>
+<td style="text-align:left">المعادلة العودية التي تربط قيمة المرحلة الحالية بقيمة المرحلة التالية</td>
+<td style="text-align:left">للتعظيم: <span class="math-inline">$\max$</span>، وللتقليل: <span class="math-inline">$\min$</span></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Backward Recursion</code></strong></td>
+<td style="text-align:left">الحساب من المرحلة الأخيرة رجوعاً إلى الأولى</td>
+<td style="text-align:left">يعطي <span class="math-inline">$f_n^*(s_n)$</span> لكل حالة ممكنة</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Forward Trace</code></strong></td>
+<td style="text-align:left">استخراج القرارات المثلى من البداية إلى النهاية باستخدام جداول الـ DP</td>
+<td style="text-align:left">بعد انتهاء الحساب العكسي</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Principle of Optimality</code></strong></td>
+<td style="text-align:left">القرار الأمثل المتبقي من حالة حالية لا يعتمد على الحالات/القرارات السابقة</td>
+<td style="text-align:left">نص السلايد 21؛ هو أساس الحل المرحلي</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Optimal Substructure</code></strong></td>
+<td style="text-align:left">الحل الأمثل للمسألة يحتوي على حلول مثلى للمسائل الفرعية</td>
+<td style="text-align:left">المفهوم المكافئ في CLRS للـ <code dir="ltr">Principle of Optimality</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Overlapping Subproblems</code></strong></td>
+<td style="text-align:left">نفس المسألة الفرعية تتكرر في مسارات متعددة</td>
+<td style="text-align:left">سبب استخدام الـ DP بدلاً من <code dir="ltr">Divide &amp; Conquer</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Tabular Method</code></strong></td>
+<td style="text-align:left">تخزين النتائج في جدول بدل إعادة الحساب</td>
+<td style="text-align:left">معنى كلمة <code dir="ltr">Programming</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Bottom-up</code></strong></td>
+<td style="text-align:left">الحساب من أصغر المسائل الفرعية إلى الأكبر</td>
+<td style="text-align:left">الخطوة 3 من الخطوات الأربع</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Shortest Path</code></strong></td>
+<td style="text-align:left">إيجاد أقل مسافة/تكلفة من مصدر إلى هدف في شبكة</td>
+<td style="text-align:left">مثال السلايدات 11–20</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><span class="math-inline">$c_{ij}$</span></strong></td>
+<td style="text-align:left">المسافة (mileage) بين المدينة <span class="math-inline">$i$</span> والمدينة <span class="math-inline">$j$</span></td>
+<td style="text-align:left">تُجمع مع <span class="math-inline">$f$</span> للمرحلة التالية</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><span class="math-inline">$f_t(i)$</span></strong></td>
+<td style="text-align:left">طول أقصر مسار من المدينة <span class="math-inline">$i$</span> (في المرحلة <span class="math-inline">$t$</span>) إلى <code dir="ltr">Los Angeles</code></td>
+<td style="text-align:left">الدالة العودية للرجوع للخلف</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Inventory Problem</code></strong></td>
+<td style="text-align:left">إدارة الإنتاج والمخزون عبر فترات لتلبية الطلب بأقل تكلفة</td>
+<td style="text-align:left">السلايدات 25–26</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Setup Cost</code> / <code dir="ltr">Fixed Cost</code></strong></td>
+<td style="text-align:left">تكلفة ثابتة تُدفع إذا كان الإنتاج <span class="math-inline">$x_t&gt;0$</span> فقط</td>
+<td style="text-align:left"><span class="math-inline">$C_t(x)=0$</span> إذا <span class="math-inline">$x=0$</span></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Unit Cost</code></strong></td>
+<td style="text-align:left">تكلفة متغيرة لكل وحدة منتجة</td>
+<td style="text-align:left">تُضرب في <span class="math-inline">$x_t$</span></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Production/Storage Capacity</code></strong></td>
+<td style="text-align:left">حدود الإنتاج القصوى والمخزون الأقصى</td>
+<td style="text-align:left">قيود المجال</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Resource Allocation</code></strong></td>
+<td style="text-align:left">توزيع موارد محدودة على أنشطة لتعظيم العائد الكلي</td>
+<td style="text-align:left">السلايدات 27–33</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code dir="ltr">Constraint</code></strong></td>
+<td style="text-align:left">القيد الذي يجب أن تحققه القرارات (مثل <span class="math-inline">$\sum x_i=6$</span>)</td>
+<td style="text-align:left">يُكتب صراحة في نموذج DP</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-6">3. الشرح التفصيلي للمفاهيم والخوارزميات</h2>
+<h3 id="sec-7">3.1 ماهية الـ DP والخطوات الأربع</h3>
+<p><strong>الفكرة الجوهرية:</strong></p>
+<ol>
+<li>مسائل التحسين لها حلول كثيرة؛ نريد الأفضل.</li>
+<li>DP <strong>لا</strong> مجرد عودية: هو طريقة جدولية تخزن حلول <code dir="ltr">overlapping subproblems</code>.</li>
+<li>يحوّل التعداد الأُسّي إلى <code dir="ltr">Polynomial-Time</code> عند توفر شرطين: <strong><code dir="ltr">Optimal Substructure</code></strong> + <strong><code dir="ltr">Overlapping Subproblems</code></strong>.</li>
+</ol>
+<p><strong>الخطوات الأربع (<code dir="ltr">A Sequence of 4 Steps</code>, السلايد 10):</strong></p>
+<ol>
+<li><code dir="ltr">Characterize the structure of an optimal solution</code> — وصف بنية الحل الأمثل.</li>
+<li><code dir="ltr">Recursively define the value of an optimal solution</code> — كتابة المعادلة العودية.</li>
+<li><code dir="ltr">Compute the value of an optimal solution in a bottom-up fashion</code> — التعبئة من الأصغر للأكبر.</li>
+<li><code dir="ltr">Construct an optimal solution from computed information</code> — استرجاع القرارات لتكوين الحل الفعلي.</li>
+</ol>
+<p><strong>لماذا هذه الصياغة؟</strong> لأن الامتحان يسأل أحياناً عن الخطوات الأربع نصاً؛ الترتيب مهم: أولاً البنية ثم القيمة ثم الحساب ثم بناء الحل.</p>
+<p><strong><code dir="ltr">General characteristics of DP</code> (السلايد 21):</strong></p>
+<ul>
+<li>المشكلة مقسمة إلى <code dir="ltr">stages</code>.</li>
+<li>لكل <code dir="ltr">stage</code> عدد من <code dir="ltr">states</code>.</li>
+<li>اتخاذ <code dir="ltr">decision</code> في مرحلة يحوّل <code dir="ltr">state</code> إلى <code dir="ltr">state</code> في المرحلة التالية.</li>
+<li><strong><code dir="ltr">Principle of Optimality</code>:</strong> بالنظر إلى الحالة الحالية، القرار الأمثل للخطوات المتبقية لا يعتمد على الحالات/القرارات السابقة.</li>
+</ul>
+<p><strong>تحليل التعقيد العام:</strong></p>
+<ul>
+<li>الزمن = <span class="math-inline">$\mathcal{O}(\text{عدد الحالات الكلي} \times \text{عدد القرارات الممكنة لكل حالة})$</span>.</li>
+<li>الذاكرة = <span class="math-inline">$\mathcal{O}(\text{عدد الحالات الكلي})$</span> (ويمكن تقليصها إلى صف واحد إذا اعتمدت المرحلة على التالية مباشرة).</li>
+<li>لأنه <strong>حتمي (<code dir="ltr">deterministic</code>)</strong> ويعالج نفس الحالات مهما كان مسار الحل، فإن <code dir="ltr">Best = Average = Worst</code> من حيث عدد العمليات (الاختلاف الوحيد في حالات التعادل: أي <code dir="ltr">argmin/argmax</code> يُختار، ولا يؤثر على القيمة المثلى).</li>
+</ul>
+<hr />
+<h3 id="sec-8">3.2 مثال <code dir="ltr">Shortest Path</code> متعدد المراحل (السلايدات 11–20)</h3>
+<h4>الفكرة والشبكة</h4>
+<p>بن يريد القيادة من <code dir="ltr">New York (1)</code> إلى <code dir="ltr">Los Angeles (10)</code> عبر مراحل يومية:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">Stage</th>
+<th style="text-align:left">Cities</th>
+<th style="text-align:center">Stage</th>
+<th style="text-align:left">Cities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">1</td>
+<td style="text-align:left"><code dir="ltr">New York (1)</code></td>
+<td style="text-align:center">4</td>
+<td style="text-align:left"><code dir="ltr">Denver (8)</code>, <code dir="ltr">San Antonio (9)</code></td>
+</tr>
+<tr>
+<td style="text-align:center">2</td>
+<td style="text-align:left"><code dir="ltr">Columbus (2)</code>, <code dir="ltr">Nashville (3)</code>, <code dir="ltr">Louisville (4)</code></td>
+<td style="text-align:center">5</td>
+<td style="text-align:left"><code dir="ltr">Los Angeles (10)</code></td>
+</tr>
+<tr>
+<td style="text-align:center">3</td>
+<td style="text-align:left"><code dir="ltr">Kansas City (5)</code>, <code dir="ltr">Omaha (6)</code>, <code dir="ltr">Dallas (7)</code></td>
+<td style="text-align:center"></td>
+<td style="text-align:left"></td>
+</tr>
+</tbody>
+</table>
+<p><strong>حواف الشبكة وتكاليفها <span class="math-inline">$c_{ij}$</span>:</strong></p>
+<ul>
+<li>من 1: <span class="math-inline">$c_{12}=550,\ c_{13}=900,\ c_{14}=770$</span>.</li>
+<li>من 2: <span class="math-inline">$c_{25}=680,\ c_{26}=790,\ c_{27}=1050$</span>.</li>
+<li>من 3: <span class="math-inline">$c_{35}=580,\ c_{36}=760,\ c_{37}=660$</span>.</li>
+<li>من 4: <span class="math-inline">$c_{45}=510,\ c_{46}=700,\ c_{47}=830$</span>.</li>
+<li>من 5: <span class="math-inline">$c_{58}=610,\ c_{59}=790$</span>.</li>
+<li>من 6: <span class="math-inline">$c_{68}=540,\ c_{69}=940$</span>.</li>
+<li>من 7: <span class="math-inline">$c_{78}=790,\ c_{79}=270$</span>.</li>
+<li>من 8: <span class="math-inline">$c_{8,10}=1030$</span>. من 9: <span class="math-inline">$c_{9,10}=1390$</span>.</li>
+</ul>
+<h4>التعريفات والمعادلة</h4>
+<ul>
+<li><span class="math-inline">$c_{ij}$</span>: المسافة بين المدينة <span class="math-inline">$i$</span> و<span class="math-inline">$j$</span>.</li>
+<li><span class="math-inline">$f_t(i)$</span>: طول <strong>أقصر مسار</strong> من المدينة <span class="math-inline">$i$</span> (الواقعة في المرحلة <span class="math-inline">$t$</span>) إلى <code dir="ltr">LA</code> (المدينة 10).</li>
+<li>الحالة الأساسية الضمنية: <span class="math-inline">$f_5(10)=0$</span> (المدينة 10 في المرحلة 5).</li>
+<li><strong><code dir="ltr">Backward Recurrence</code>:</strong>
+<div class="math-display">$$f_t(i)=\min_{j\in \text{Stage}(t+1)}\bigl(c_{ij}+f_{t+1}(j)\bigr)$$</div></li>
+<li>نجمع <span class="math-inline">$c_{ij}$</span> مع <span class="math-inline">$f_{t+1}(j)$</span> لأن المسار من <span class="math-inline">$i$</span> هو: الخطوة <span class="math-inline">$i\to j$</span> ثم <strong>أقصر مسار من <span class="math-inline">$j$</span> إلى الوجهة</strong> (هذا تجسيد <code dir="ltr">Principle of Optimality</code>).</li>
+</ul>
+<h4>الحل الكامل مرحلة بمرحلة</h4>
+<p><strong>Stage 4 (السلايد 14):</strong></p>
+<div class="math-display">$$f_4(8)=c_{8,10}+f_5(10)=1030+0=1030$$</div>
+<div class="math-display">$$f_4(9)=c_{9,10}+f_5(10)=1390+0=1390$$</div>
+<p><strong>Stage 3 (السلايدات 15–16):</strong></p>
+<div class="math-display">$$f_3(5)=\min\begin{cases}c_{58}+f_4(8)=610+1030=1640^*\\ c_{59}+f_4(9)=790+1390=2180\end{cases}=1640\quad(\text{عبر }8)$$</div>
+<div class="math-display">$$f_3(6)=\min\begin{cases}c_{68}+f_4(8)=540+1030=1570^*\\ c_{69}+f_4(9)=940+1390=2330\end{cases}=1570\quad(\text{عبر }8)$$</div>
+<div class="math-display">$$f_3(7)=\min\begin{cases}c_{78}+f_4(8)=790+1030=1820\\ c_{79}+f_4(9)=270+1390=1660^*\end{cases}=1660\quad(\text{عبر }9)$$</div>
+<blockquote>
+<p><code dir="ltr">*</code> في السلايدات تعني <strong>الحد المُختار (الأصغر)</strong>.</p>
+</blockquote>
+<p><strong>Stage 2 (السلايدات 17–19):</strong></p>
+<div class="math-display">$$f_2(2)=\min\{680+1640=2320^*,\ 790+1570=2360,\ 1050+1660=2710\}=2320\ (\text{عبر }5)$$</div>
+<div class="math-display">$$f_2(3)=\min\{580+1640=2220^*,\ 760+1570=2330,\ 660+1660=2320\}=2220\ (\text{عبر }5)$$</div>
+<div class="math-display">$$f_2(4)=\min\{510+1640=2150^*,\ 700+1570=2270,\ 830+1660=2490\}=2150\ (\text{عبر }5)$$</div>
+<p><strong>Stage 1 (السلايد 20):</strong></p>
+<div class="math-display">$$f_1(1)=\min\{550+2320=2870^*,\ 900+2220=3120,\ 770+2150=2920\}=2870\ (\text{عبر }2)$$</div>
+<p><strong>استرجاع المسار (<code dir="ltr">Forward Trace</code>):</strong></p>
+<div class="math-display">$$1\to2\to5\to8\to10$$</div>
+<p>أي: <code dir="ltr">NY → Columbus → Kansas City → Denver → LA</code>، والمسافة الكلية:</p>
+<div class="math-display">$$550+680+610+1030=2870$$</div>
+<p>وهي مطابقة لـ <span class="math-inline">$f_1(1)=2870$</span>.</p>
+<p><strong>التعقيد:</strong> كل حافة تُفحص مرة واحدة في الرجوع للخلف → الزمن <span class="math-inline">$\Theta(V+E)$</span> (أو <span class="math-inline">$\Theta(E)$</span>)، والذاكرة <span class="math-inline">$\mathcal{O}(V)$</span> لتخزين <span class="math-inline">$f$</span> وقرار كل عقدة. <code dir="ltr">Best = Average = Worst = Θ(V+E)</code>. المقارنة مع <code dir="ltr">Brute Force</code> الذي يعدّد كل المسارات (أُسّي).</p>
+<hr />
+<h3 id="sec-9">3.3 التقسيم إلى <code dir="ltr">Stages</code> و<code dir="ltr">States</code> و<code dir="ltr">Decisions</code> (السلايدات 22–24)</h3>
+<ul>
+<li><strong><code dir="ltr">Stage</code></strong>: إحدى المسائل الفرعية الأصغر التي قُسّمت إليها المسألة. طريقة تعريفه تعتمد على السياق:
+<ul>
+<li><strong>الزمن (<code dir="ltr">Time</code>)</strong>: فترة زمنية (يوم 1، يوم 2...).</li>
+<li><strong>المكان (<code dir="ltr">Geography</code>)</strong>: منطقة جغرافية.</li>
+<li><strong>العمليات (<code dir="ltr">Processes</code>)</strong>: خطوة واحدة من مهمة متعددة الخطوات.</li>
+</ul>
+</li>
+<li><strong><code dir="ltr">State</code></strong>: الوضع الدقيق في لحظة معينة؛ كل مرحلة تحتوي حالات محتملة:
+<ul>
+<li>في مثال الجغرافيا: المدينة الحالية.</li>
+<li>في مسألة أعمال/مصنع: كمية الموارد المتاحة حالياً.</li>
+</ul>
+</li>
+<li><strong><code dir="ltr">Decision</code></strong>: ما يغيّر الحالة إلى المرحلة التالية:
+<ul>
+<li>في الجغرافيا: الانتقال من مدينة إلى أخرى.</li>
+<li>في تخصيص الموارد: إنفاق/إنتاج كمية من المورد.</li>
+</ul>
+</li>
+</ul>
+<p><strong>الفرق الذي يُسأل عنه:</strong></p>
+<ul>
+<li><code dir="ltr">Stage</code> = &quot;في أي مرحلة أنا؟&quot; (المسألة الفرعية/الزمن أو المكان).</li>
+<li><code dir="ltr">State</code> = &quot;ما وضعي الدقيق في هذه المرحلة؟&quot; (المدينة، المخزون، الأيام المتبقية).</li>
+<li><code dir="ltr">Decision</code> = &quot;ماذا أفعل الآن لأنتقل للحالة التالية؟&quot; (<span class="math-inline">$x_n$</span>).</li>
+<li><code dir="ltr">Return/Objective</code> = &quot;كم كسبت من هذا القرار؟&quot; (<span class="math-inline">$g_n(x_n)$</span>).</li>
+</ul>
+<hr />
+<h3 id="sec-10">3.4 <code dir="ltr">Inventory Problems</code> بالـ DP (السلايدات 25–26)</h3>
+<h4>الخصائص العامة (السلايد 25)</h4>
+<ol>
+<li>الزمن مقسم إلى فترات (<code dir="ltr">periods</code>)، والطلب لكل فترة <strong>معروف مسبقاً</strong>.</li>
+<li>في بداية كل فترة تحدد الشركة كمية الإنتاج.</li>
+<li>طاقة الإنتاج وطاقة التخزين محدودتان.</li>
+<li>طلب كل فترة يُلبّى في وقته من المخزون أو الإنتاج الحالي.</li>
+<li>عند الإنتاج في فترة: تُدفع <strong>تكلفة ثابتة (<code dir="ltr">fixed/setup cost</code>)</strong> + <strong>تكلفة متغيرة لكل وحدة (<code dir="ltr">variable per-unit cost</code>)</strong>.</li>
+<li>الهدف: تقليل التكلفة الكلية لتلبية الطلبات في وقتها.</li>
+</ol>
+<h4>المثال (السلايد 26)</h4>
+<ul>
+<li>إنتاج طائرات، 3 فترات، مخزون بداية <span class="math-inline">$=0$</span>.</li>
+<li>إنتاج أقصى <span class="math-inline">$3$</span> طائرات/فترة، مخزون أقصى <span class="math-inline">$2$</span> طائرة.</li>
+<li><code dir="ltr">Setup cost</code> لكل فترة يُنتج فيها <span class="math-inline">$=10$</span>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">الفترة <span class="math-inline">$t$</span></th>
+<th style="text-align:center">1</th>
+<th style="text-align:center">2</th>
+<th style="text-align:center">3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><code dir="ltr">Demand</code> <span class="math-inline">$d_t$</span></td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">2</td>
+<td style="text-align:center">1</td>
+</tr>
+<tr>
+<td style="text-align:center"><code dir="ltr">Unit cost</code> <span class="math-inline">$c_t$</span></td>
+<td style="text-align:center">3</td>
+<td style="text-align:center">5</td>
+<td style="text-align:center">4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>المطلوب:</strong> جدول إنتاج يقلل التكلفة الكلية. (السلايد يقول <code dir="ltr">the DP solution on the board?</code> — الحل التالي مشتق كاملاً وفق قواعد السلايد.)</p>
+<h4>نموذج DP والحل الكامل</h4>
+<p><strong>التعريفات:</strong></p>
+<ul>
+<li><span class="math-inline">$t=1,2,3$</span>: المرحلة (الفترة).</li>
+<li><span class="math-inline">$s$</span>: <strong>المخزون الداخل</strong> في بداية الفترة (من 0 إلى 2).</li>
+<li><span class="math-inline">$x_t\in\{0,1,2,3\}$</span>: <strong>قرار الإنتاج</strong> في الفترة <span class="math-inline">$t$</span>.</li>
+<li><span class="math-inline">$I_t=s+x_t-d_t$</span>: المخزون الخارج بعد تلبية الطلب، ويجب <span class="math-inline">$0\le I_t\le 2$</span>.</li>
+<li>دالة التكلفة:
+<div class="math-display">$$C_t(x)=\begin{cases}0 &amp; x=0\\ 10+c_t x &amp; x&gt;0\end{cases}$$</div></li>
+<li>القيمة المثلى: <span class="math-inline">$f_t(s)$</span> = أقل تكلفة للفترات <span class="math-inline">$t,\dots,3$</span> بافتراض مخزون داخلي <span class="math-inline">$s$</span> في بداية الفترة <span class="math-inline">$t$</span>.</li>
+<li>الحالة الحدّية: <span class="math-inline">$f_4(I)=0$</span> لأي مخزون متبقٍ بعد الفترة 3 (لا قيمة متبقية).</li>
+<li><strong><code dir="ltr">Backward Recursion</code>:</strong>
+<div class="math-display">$$f_t(s)=\min_{\substack{x\in\{0,1,2,3\}\\ s+x\ge d_t\\ 0\le s+x-d_t\le 2}}\bigl(C_t(x)+f_{t+1}(s+x-d_t)\bigr)$$</div></li>
+</ul>
+<p><strong>الفترة 3</strong> (<span class="math-inline">$d_3=1$</span>، <span class="math-inline">$C_3(0)=0,\ C_3(1)=14,\ C_3(2)=18,\ C_3(3)=22$</span>):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center"><span class="math-inline">$s$</span></th>
+<th style="text-align:left">الخيارات <span class="math-inline">$x$</span>: التكلفة</th>
+<th style="text-align:center"><span class="math-inline">$f_3(s)$</span></th>
+<th style="text-align:center"><span class="math-inline">$x_3^*$</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">0</td>
+<td style="text-align:left"><span class="math-inline">$x=1:14+0=14^*$</span>، <span class="math-inline">$x=2:18+0=18$</span>، <span class="math-inline">$x=3:22+0=22$</span></td>
+<td style="text-align:center">14</td>
+<td style="text-align:center">1</td>
+</tr>
+<tr>
+<td style="text-align:center">1</td>
+<td style="text-align:left"><span class="math-inline">$x=0:0+0=0^*$</span>، <span class="math-inline">$x=1:14+0=14$</span>، <span class="math-inline">$x=2:18+0=18$</span></td>
+<td style="text-align:center">0</td>
+<td style="text-align:center">0</td>
+</tr>
+<tr>
+<td style="text-align:center">2</td>
+<td style="text-align:left"><span class="math-inline">$x=0:0+f_4(1)=0^*$</span>، <span class="math-inline">$x=1:14+f_4(2)=14$</span></td>
+<td style="text-align:center">0</td>
+<td style="text-align:center">0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الفترة 2</strong> (<span class="math-inline">$d_2=2$</span>، <span class="math-inline">$C_2(0)=0,\ C_2(1)=15,\ C_2(2)=20,\ C_2(3)=25$</span>):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center"><span class="math-inline">$s$</span></th>
+<th style="text-align:left">الخيارات <span class="math-inline">$x$</span>: <span class="math-inline">$C_2(x)+f_3(s+x-2)$</span></th>
+<th style="text-align:center"><span class="math-inline">$f_2(s)$</span></th>
+<th style="text-align:center"><span class="math-inline">$x_2^*$</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">0</td>
+<td style="text-align:left"><span class="math-inline">$x=2:20+f_3(0)=34$</span>، <span class="math-inline">$x=3:25+f_3(1)=25^*$</span></td>
+<td style="text-align:center">25</td>
+<td style="text-align:center">3</td>
+</tr>
+<tr>
+<td style="text-align:center">1</td>
+<td style="text-align:left"><span class="math-inline">$x=1:15+f_3(0)=29$</span>، <span class="math-inline">$x=2:20+f_3(1)=20^*$</span>، <span class="math-inline">$x=3:25+f_3(2)=25$</span></td>
+<td style="text-align:center">20</td>
+<td style="text-align:center">2</td>
+</tr>
+<tr>
+<td style="text-align:center">2</td>
+<td style="text-align:left"><span class="math-inline">$x=0:0+f_3(0)=14^*$</span>، <span class="math-inline">$x=1:15+f_3(1)=15$</span>، <span class="math-inline">$x=2:20+f_3(2)=20$</span></td>
+<td style="text-align:center">14</td>
+<td style="text-align:center">0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الفترة 1</strong> (<span class="math-inline">$d_1=1$</span>، المخزون الابتدائي <span class="math-inline">$s=0$</span>):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">الخيار <span class="math-inline">$x_1$</span></th>
+<th style="text-align:left"><span class="math-inline">$C_1(x_1)+f_2(I_1)$</span></th>
+<th style="text-align:center">التكلفة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">1</td>
+<td style="text-align:left"><span class="math-inline">$13+f_2(0)$</span></td>
+<td style="text-align:center"><span class="math-inline">$13+25=38$</span></td>
+</tr>
+<tr>
+<td style="text-align:center">2</td>
+<td style="text-align:left"><span class="math-inline">$16+f_2(1)$</span></td>
+<td style="text-align:center"><span class="math-inline">$16+20=36$</span></td>
+</tr>
+<tr>
+<td style="text-align:center">3</td>
+<td style="text-align:left"><span class="math-inline">$19+f_2(2)$</span></td>
+<td style="text-align:center"><span class="math-inline">$19+14=\mathbf{33}^*$</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code dir="ltr">Forward Trace</code>:</strong></p>
+<ol>
+<li>الفترة 1: <span class="math-inline">$s=0,\ x_1^*=3$</span> → المخزون <span class="math-inline">$I_1=0+3-1=2$</span>.</li>
+<li>الفترة 2: <span class="math-inline">$s=2,\ x_2^*=0$</span> → <span class="math-inline">$I_2=2+0-2=0$</span>.</li>
+<li>الفترة 3: <span class="math-inline">$s=0,\ x_3^*=1$</span> → <span class="math-inline">$I_3=0+1-1=0$</span>.</li>
+</ol>
+<p><strong>الجدول الأمثل:</strong> إنتاج <span class="math-inline">$(3,0,1)$</span>؛ التكلفة:</p>
+<div class="math-display">$$(10+3\cdot3)+0+(10+4\cdot1)=19+0+14=\mathbf{33}$$</div>
+<p><strong>التعقيد:</strong> <span class="math-inline">$\mathcal{O}(T\cdot(H+1)\cdot(C+1))$</span> زمن وذاكرة <span class="math-inline">$\mathcal{O}(T\cdot(H+1))$</span> (أو <span class="math-inline">$\mathcal{O}(H)$</span> بصف واحد)، حيث <span class="math-inline">$T$</span> عدد الفترات، <span class="math-inline">$H$</span> سعة المخزون، <span class="math-inline">$C$</span> سعة الإنتاج. <code dir="ltr">Best = Average = Worst</code> (حتمي).</p>
+<hr />
+<h3 id="sec-11">3.5 مثال <code dir="ltr">Resource Allocation</code> (السلايدات 27–33)</h3>
+<h4>المشكلة (السلايدات 27–28)</h4>
+<p>طالب لديه <strong>6 أيام</strong> قبل الامتحانات في <strong>4 مواد</strong>؛ يجب تخصيص أيام لكل مادة:</p>
+<ul>
+<li>على الأقل <strong>يوم واحد</strong> لكل مادة، وعلى الأكثر <strong>3 أيام</strong>، وقد يخصّص 1 أو 2 أو 3 أيام.</li>
+<li>يذاكر مادة واحدة فقط في اليوم؛ أيام المخصصة مجموعها 6.</li>
+<li>جدول <code dir="ltr">Grade points</code> <span class="math-inline">$g_n(x_n)$</span>:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:center"><code dir="ltr">Days</code> <span class="math-inline">$x$</span></th>
+<th style="text-align:center">Course 1</th>
+<th style="text-align:center">Course 2</th>
+<th style="text-align:center">Course 3</th>
+<th style="text-align:center">Course 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">1</td>
+<td style="text-align:center">3</td>
+<td style="text-align:center">4</td>
+<td style="text-align:center">3</td>
+<td style="text-align:center">4</td>
+</tr>
+<tr>
+<td style="text-align:center">2</td>
+<td style="text-align:center">5</td>
+<td style="text-align:center">5</td>
+<td style="text-align:center">6</td>
+<td style="text-align:center">7</td>
+</tr>
+<tr>
+<td style="text-align:center">3</td>
+<td style="text-align:center">7</td>
+<td style="text-align:center">6</td>
+<td style="text-align:center">7</td>
+<td style="text-align:center">9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>المطلوب:</strong> كم يوماً لكل مادة لتعظيم مجموع الدرجات؟</p>
+<h4>النموذج (السلايد 29)</h4>
+<ul>
+<li><strong><code dir="ltr">Stages</code></strong> <span class="math-inline">$n=1,2,3,4$</span>: كل مرحلة = مادة.</li>
+<li><strong><code dir="ltr">Decision Variable</code></strong> <span class="math-inline">$x_n\in\{1,2,3\}$</span>: عدد الأيام المخصصة للمادة <span class="math-inline">$n$</span>.</li>
+<li><strong><code dir="ltr">State Variable</code></strong> <span class="math-inline">$s_n$</span>: عدد الأيام <strong>المتبقية</strong> للمواد <span class="math-inline">$n,n+1,\dots,4$</span>.</li>
+<li><strong><code dir="ltr">Return Function</code></strong> <span class="math-inline">$g_n(x_n)$</span>: الدرجات المكتسبة من تخصيص <span class="math-inline">$x_n$</span> يوماً للمادة <span class="math-inline">$n$</span>.</li>
+<li><strong><code dir="ltr">Constraint</code>:</strong> <span class="math-inline">$x_1+x_2+x_3+x_4=6$</span>.</li>
+<li><strong><code dir="ltr">Backward Recursion</code>:</strong>
+<div class="math-display">$$f_n^*(s_n)=\max_{x_n}\bigl\{g_n(x_n)+f_{n+1}^*(s_n-x_n)\bigr\}$$</div>
+مع <span class="math-inline">$f_5^*(0)=0$</span>.</li>
+</ul>
+<p><strong>نطاقات الحالات (<code dir="ltr">State Ranges</code>, السلايد 30):</strong></p>
+<ul>
+<li><span class="math-inline">$s_1=6$</span>.</li>
+<li><span class="math-inline">$s_2\in\{3,4,5\}$</span> (بعد أخذ 1 أو 2 أو 3 للمادة 1: <span class="math-inline">$6-x_1$</span>).</li>
+<li><span class="math-inline">$s_3\in\{2,3,4\}$</span> (المتبقي للمواد 3–4؛ لا يقل عن 2 لأن كل مادة تحتاج يوماً على الأقل؛ ولا يزيد عن 4 لأن المواد 1–2 تأخذ يومين على الأقل).</li>
+<li><span class="math-inline">$s_4\in\{1,2,3\}$</span> و<span class="math-inline">$x_4=s_4$</span>.</li>
+</ul>
+<h4>الحل العكسي الكامل</h4>
+<p><strong>Stage 4 (Course 4):</strong> <span class="math-inline">$f_4^*(s_4)=g_4(s_4)$</span> و<span class="math-inline">$x_4^*=s_4$</span>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center"><span class="math-inline">$s_4$</span></th>
+<th style="text-align:center">1</th>
+<th style="text-align:center">2</th>
+<th style="text-align:center">3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><span class="math-inline">$f_4^*(s_4)$</span></td>
+<td style="text-align:center">4</td>
+<td style="text-align:center">7</td>
+<td style="text-align:center">9</td>
+</tr>
+<tr>
+<td style="text-align:center"><span class="math-inline">$x_4^*$</span></td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">2</td>
+<td style="text-align:center">3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Stage 3 (Course 3):</strong> <span class="math-inline">$f_3(s_3,x_3)=g_3(x_3)+f_4^*(s_3-x_3)$</span>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center"><span class="math-inline">$s_3$</span></th>
+<th style="text-align:center"><span class="math-inline">$x_3=1$</span></th>
+<th style="text-align:center"><span class="math-inline">$x_3=2$</span></th>
+<th style="text-align:center"><span class="math-inline">$x_3=3$</span></th>
+<th style="text-align:center"><span class="math-inline">$f_3^*(s_3)$</span></th>
+<th style="text-align:center"><span class="math-inline">$x_3^*$</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">2</td>
+<td style="text-align:center"><span class="math-inline">$3+f_4^*(1)=3+4=7$</span></td>
+<td style="text-align:center">— (لا يتبقى للمادة 4)</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">7</td>
+<td style="text-align:center">1</td>
+</tr>
+<tr>
+<td style="text-align:center">3</td>
+<td style="text-align:center"><span class="math-inline">$3+f_4^*(2)=3+7=10$</span></td>
+<td style="text-align:center"><span class="math-inline">$6+f_4^*(1)=6+4=10$</span></td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">10</td>
+<td style="text-align:center">1 أو 2</td>
+</tr>
+<tr>
+<td style="text-align:center">4</td>
+<td style="text-align:center"><span class="math-inline">$3+f_4^*(3)=3+9=12$</span></td>
+<td style="text-align:center"><span class="math-inline">$6+f_4^*(2)=6+7=13$</span></td>
+<td style="text-align:center"><span class="math-inline">$7+f_4^*(1)=7+4=11$</span></td>
+<td style="text-align:center">13</td>
+<td style="text-align:center">2</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>لماذا الخلايا <code dir="ltr">—</code>؟ لأن <span class="math-inline">$s_4=s_3-x_3$</span> يجب أن يكون <span class="math-inline">$\ge1$</span> (المادة 4 تحتاج يوماً على الأقل).</p>
+</blockquote>
+<p><strong>Stage 2 (Course 2):</strong> <span class="math-inline">$f_2(s_2,x_2)=g_2(x_2)+f_3^*(s_2-x_2)$</span>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center"><span class="math-inline">$s_2$</span></th>
+<th style="text-align:center"><span class="math-inline">$x_2=1$</span></th>
+<th style="text-align:center"><span class="math-inline">$x_2=2$</span></th>
+<th style="text-align:center"><span class="math-inline">$x_2=3$</span></th>
+<th style="text-align:center"><span class="math-inline">$f_2^*(s_2)$</span></th>
+<th style="text-align:center"><span class="math-inline">$x_2^*$</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">3</td>
+<td style="text-align:center"><span class="math-inline">$4+f_3^*(2)=4+7=11$</span></td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">11</td>
+<td style="text-align:center">1</td>
+</tr>
+<tr>
+<td style="text-align:center">4</td>
+<td style="text-align:center"><span class="math-inline">$4+f_3^*(3)=4+10=14$</span></td>
+<td style="text-align:center"><span class="math-inline">$5+f_3^*(2)=5+7=12$</span></td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">14</td>
+<td style="text-align:center">1</td>
+</tr>
+<tr>
+<td style="text-align:center">5</td>
+<td style="text-align:center"><span class="math-inline">$4+f_3^*(4)=4+13=17$</span></td>
+<td style="text-align:center"><span class="math-inline">$5+f_3^*(3)=5+10=15$</span></td>
+<td style="text-align:center"><span class="math-inline">$6+f_3^*(2)=6+7=13$</span></td>
+<td style="text-align:center">17</td>
+<td style="text-align:center">1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Stage 1 (Course 1):</strong> <span class="math-inline">$s_1=6$</span>، <span class="math-inline">$f_1(6,x_1)=g_1(x_1)+f_2^*(6-x_1)$</span>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center"><span class="math-inline">$x_1$</span></th>
+<th style="text-align:left">الحساب</th>
+<th style="text-align:center">القيمة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">1</td>
+<td style="text-align:left"><span class="math-inline">$3+f_2^*(5)=3+17$</span></td>
+<td style="text-align:center"><span class="math-inline">$\mathbf{20}^*$</span></td>
+</tr>
+<tr>
+<td style="text-align:center">2</td>
+<td style="text-align:left"><span class="math-inline">$5+f_2^*(4)=5+14$</span></td>
+<td style="text-align:center">19</td>
+</tr>
+<tr>
+<td style="text-align:center">3</td>
+<td style="text-align:left"><span class="math-inline">$7+f_2^*(3)=7+11$</span></td>
+<td style="text-align:center">18</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code dir="ltr">Optimal Allocation (Forward Trace)</code>:</strong></p>
+<ol>
+<li><span class="math-inline">$s_1=6$</span>: <span class="math-inline">$x_1^*=1$</span> (3 نقاط) → <span class="math-inline">$s_2=6-1=5$</span>.</li>
+<li><span class="math-inline">$s_2=5$</span>: <span class="math-inline">$x_2^*=1$</span> (4 نقاط) → <span class="math-inline">$s_3=5-1=4$</span>.</li>
+<li><span class="math-inline">$s_3=4$</span>: <span class="math-inline">$x_3^*=2$</span> (6 نقاط) → <span class="math-inline">$s_4=4-2=2$</span>.</li>
+<li><span class="math-inline">$s_4=2$</span>: <span class="math-inline">$x_4^*=2$</span> (7 نقاط).</li>
+</ol>
+<p><strong>النتيجة:</strong> <span class="math-inline">$(x_1,x_2,x_3,x_4)=(1,1,2,2)$</span>؛ المجموع:</p>
+<div class="math-display">$$3+4+6+7=\mathbf{20}$$</div>
+<p><strong>التعقيد:</strong> <span class="math-inline">$\mathcal{O}(n\cdot S\cdot D)$</span> زمن و<span class="math-inline">$\mathcal{O}(n\cdot S)$</span> ذاكرة (حيث <span class="math-inline">$n$</span> عدد المواد، <span class="math-inline">$S$</span> إجمالي الموارد، <span class="math-inline">$D$</span> أقصى تخصيص لكل مرحلة)؛ هنا <span class="math-inline">$4\times6\times3$</span> عملية. <code dir="ltr">Best = Average = Worst</code> (حتمي).</p>
+<hr />
+<h3 id="sec-12">3.6 تطبيقات DP (السلايدان 34–35)</h3>
+<ul>
+<li><code dir="ltr">Matching protein sequences</code> (Bio-Informatics).</li>
+<li><code dir="ltr">Scheduling jobs on a processor</code> (Parallel Computing).</li>
+<li><code dir="ltr">Shortest Path computations</code> (<code dir="ltr">MapQuest</code>).</li>
+<li>ومن شجرة السلايد 35: <code dir="ltr">Almost All Fields!</code>، <code dir="ltr">Decision Making</code>، <code dir="ltr">Genetics</code>، <code dir="ltr">Image Processing</code>، <code dir="ltr">Operations Research</code>، <code dir="ltr">Knapsack Problems</code>، <code dir="ltr">Shortest Path Algorithms</code>، <code dir="ltr">String Algorithms</code>.</li>
+</ul>
+<hr />
+<h2 id="sec-13">4. دليل الحل العملي (كيف ولماذا؟)</h2>
+<h3 id="sec-14">4.1 نوع السؤال: شبكة <code dir="ltr">Shortest Path</code> متعددة المراحل</h3>
+<ul>
+<li><strong>شكل السؤال:</strong> شبكة مرقّمة بمراحل (<span class="math-inline">$t=1,\dots,k$</span>)، حواف بأوزان، مطلوب أقل مسافة من البداية للنهاية + المسار.</li>
+<li><strong>ليه الحل ده؟</strong> وجود <code dir="ltr">stages</code> واضحة وتكاليف على الحواف وهدف <code dir="ltr">min</code> → <strong><code dir="ltr">Backward Recursion</code></strong> لأن الوجهة ثابتة ولأن الحالة الحالية تكفي لاتخاذ القرار (<code dir="ltr">Principle of Optimality</code>).</li>
+<li><strong>إزاي أحل؟</strong>
+<ol>
+<li>اكتب <span class="math-inline">$f_{k}(10)=0$</span> (الوجهة).</li>
+<li>من المرحلة الأخيرة قبلها: لكل عقدة <span class="math-inline">$i$</span> احسب <span class="math-inline">$f_t(i)=\min_j(c_{ij}+f_{t+1}(j))$</span>.</li>
+<li>ضع نجمة <code dir="ltr">*</code> على الحد الأصغر وسجّل العقدة التالية <code dir="ltr">next(i)</code>.</li>
+<li>كرّر رجوعاً حتى المرحلة 1.</li>
+<li>اتبع <code dir="ltr">next</code> من البداية لتكوين المسار واحسب مجموع الأوزان للتحقق.</li>
+</ol>
+</li>
+<li><strong>ليه كل خطوة بالطريقة دي؟</strong> الجمع <span class="math-inline">$c_{ij}+f_{t+1}(j)$</span> يفصل &quot;خطوة واحدة&quot; عن &quot;أفضل ما بعدها&quot;؛ بدون <span class="math-inline">$f_{t+1}$</span> سنعيد تعداد كل المسارات (أُسّي). الحدّ الأدنى يقارن كل الخيارات الممكنة للحالة.</li>
+<li><strong>ليه الصياغة دي؟</strong> اكتب تعريف <span class="math-inline">$f_t(i)$</span> صراحة (من <span class="math-inline">$i$</span> إلى الوجهة) واذكر المرحلة، واكتب المعادلة مع <span class="math-inline">$\min$</span>؛ ثم اذكر المسار الكلي ومجموع الأوزان للتأكيد. الخطأ في الصياغة: كتابة <span class="math-inline">$f_t$</span> دون تحديد &quot;إلى الوجهة&quot; أو نسيان المرحلة (<span class="math-inline">$i$</span> في <span class="math-inline">$t$</span>).</li>
+</ul>
+<h3 id="sec-15">4.2 نوع السؤال: <code dir="ltr">Resource Allocation</code> (تخصيص موارد)</h3>
+<ul>
+<li><strong>شكل السؤال:</strong> <span class="math-inline">$n$</span> أنشطة + موارد <span class="math-inline">$S$</span> + جدول عائد <span class="math-inline">$g_n(x)$</span> + قيود على <span class="math-inline">$x$</span>؛ مطلوب التخصيص الأمثل.</li>
+<li><strong>ليه الحل ده؟</strong> موارد قابلة للتجزئة بخطوات صحيحة، والهدف <code dir="ltr">max</code>، والقرار في مرحلة يحدد المتبقي <span class="math-inline">$\Rightarrow$</span> DP بـ<code dir="ltr">state = المتبقي</code>.</li>
+<li><strong>إزاي أحل؟</strong>
+<ol>
+<li>حدد <code dir="ltr">Stage</code> = النشاط، <code dir="ltr">Decision</code> = <span class="math-inline">$x_n$</span>، <code dir="ltr">State</code> = المتبقي <span class="math-inline">$s_n$</span>، و<code dir="ltr">Constraint</code> = مجموع الموارد.</li>
+<li>اكتب <span class="math-inline">$f_n^*(s_n)=\max_{x_n}\{g_n(x_n)+f_{n+1}^*(s_n-x_n)\}$</span>.</li>
+<li>ابدأ من آخر مرحلة: <span class="math-inline">$f_n^*(s)=g_n(s)$</span> إذا كان كل المتبقي يذهب إليها.</li>
+<li>اصعد عكسياً: احسب لكل <span class="math-inline">$s_n$</span> جميع <span class="math-inline">$x_n$</span> الممكنة (تجاهل غير الصالح مثل <span class="math-inline">$s_n-x_n&lt;1$</span>).</li>
+<li>خذ <code dir="ltr">max</code> لكل صف وسجّل <span class="math-inline">$x_n^*$</span>.</li>
+<li><code dir="ltr">Forward Trace</code>: من <span class="math-inline">$s_1=S$</span> اتبع <span class="math-inline">$x_1^*, x_2^*,\dots$</span> واطرح من المتبقي.</li>
+</ol>
+</li>
+<li><strong>ليه كل خطوة دي؟</strong> نطاقات الحالات تحدد القيم الصالحة فقط؛ تجاهل <span class="math-inline">$x$</span> التي تترك المتبقي أقل من الحد الأدنى للمراحل القادمة يمنع حلولاً غير صالحة؛ الحساب العكسي يضمن أن <span class="math-inline">$f_{n+1}^*$</span> معروفة قبل استخدامها.</li>
+<li><strong>ليه الصياغة دي؟</strong> استخدم <span class="math-inline">$f_n^*(s_n)$</span> للقيمة المثلى و<span class="math-inline">$f_n(s_n,x_n)$</span> لقيمة قرار معين؛ في الامتحان لابد من إظهار الجدول الكامل للأعمدة <span class="math-inline">$x$</span> وصف <code dir="ltr">Max</code> و<code dir="ltr">x*</code>. لا تكتب &quot;أفضل حل = 20&quot; دون جدول.</li>
+</ul>
+<h3 id="sec-16">4.3 نوع السؤال: <code dir="ltr">Inventory / Production</code></h3>
+<ul>
+<li><strong>شكل السؤال:</strong> فترات، طلب <span class="math-inline">$d_t$</span>، تكلفة ثابتة + تكلفة وحدة، حدود إنتاج وتخزين، مخزون ابتدائي؛ مطلوب جدول إنتاج بأقل تكلفة.</li>
+<li><strong>ليه الحل ده؟</strong> قرار الإنتاج يؤثر على المخزون للفترات القادمة، والمخزون هو الحالة الوحيدة اللازمة للمستقبل (<code dir="ltr">state = inventory</code>).</li>
+<li><strong>إزاي أحل؟</strong>
+<ol>
+<li>عرّف <span class="math-inline">$s$</span> = مخزون الداخل، <span class="math-inline">$I_t=s+x_t-d_t$</span> بشرط <span class="math-inline">$0\le I_t\le H$</span> و<span class="math-inline">$0\le x_t\le C$</span>.</li>
+<li>دالة التكلفة <span class="math-inline">$C_t(0)=0$</span>، <span class="math-inline">$C_t(x)=S+c_t x$</span> إذا <span class="math-inline">$x&gt;0$</span>.</li>
+<li><span class="math-inline">$f_t(s)=\min_{x}(C_t(x)+f_{t+1}(s+x-d_t))$</span> مع <span class="math-inline">$f_{T+1}=0$</span>.</li>
+<li>املأ جداول الفترات من الأخيرة للأولى.</li>
+<li>استرجع الإنتاج من الفترة 1 للأمام.</li>
+</ol>
+</li>
+<li><strong>ليه كل خطوة دي؟</strong> <span class="math-inline">$I_t$</span> هو الرابط بين الفترات؛ <span class="math-inline">$s+x\ge d_t$</span> يضمن تلبية الطلب في وقته؛ قيد <span class="math-inline">$I_t\le H$</span> يفرض سعة المخزن؛ الثابت <code dir="ltr">setup</code> يُضاف فقط عند <span class="math-inline">$x&gt;0$</span>.</li>
+<li><strong>ليه الصياغة دي؟</strong> اكتب دالة التكلفة على شكل دالة متعددة التعريف (<code dir="ltr">piecewise</code>)؛ اذكر الافتراض <code dir="ltr">f_{T+1}=0</code> (لا قيمة للمخزون المتبقي)؛ بيّن التحقق من الطلب والمخزون لكل فترة.</li>
+</ul>
+<h3 id="sec-17">4.4 نوع السؤال: مفاهيم/مقارنات</h3>
+<ul>
+<li><strong>شكل السؤال:</strong> &quot;ما الفرق بين DP و D&amp;C؟&quot; / &quot;ما <code dir="ltr">Principle of Optimality</code>؟&quot; / &quot;اذكر الخطوات الأربع&quot;.</li>
+<li><strong>إزاي أحل؟</strong> برّد بجملة تعريفية دقيقة + شرطين (<code dir="ltr">optimal substructure</code> و<code dir="ltr">overlapping subproblems</code>) + مثال <code dir="ltr">Shortest Path</code> أو <code dir="ltr">Resource Allocation</code>.</li>
+<li><strong>ليه الصياغة دي؟</strong> لأن التصحيح يتوقع المصطلح الإنجليزي والمقارنة الصريحة؛ تجنّب &quot;DP يحل كل شيء&quot; أو &quot;D&amp;C لا يخزن&quot; دون ذكر <strong>تداخل المسائل الفرعية</strong> كسبب جوهري.</li>
+</ul>
+<hr />
+<h2 id="sec-18">5. أفخاخ الامتحان والأخطاء الشائعة (<code dir="ltr">Errata</code>)</h2>
+<h3 id="sec-19">5.1 أفخاخ مفاهيمية</h3>
+<ol>
+<li><strong>الخلط بين <code dir="ltr">Stage</code> و<code dir="ltr">State</code>:</strong> المرحلة هي المسألة الفرعية/الفترة، والحالة هي الوضع الدقيق داخلها (المدينة/المخزون/الأيام المتبقية).</li>
+<li><strong>قول &quot;DP أسرع من D&amp;C دائماً&quot;:</strong> الصحيح أن DP يحل المسائل الفرعية المتداخلة مرة واحدة ويخزنها؛ D&amp;C مناسب للمسائل المستقلة. DP قد يستهلك ذاكرة أكبر.</li>
+<li><strong>نسيان شرط <code dir="ltr">Principle of Optimality</code>:</strong> يجب أن يكون الحل الأمثل مبنياً على حلول مثلى للمسائل الفرعية؛ إذا لم يتحقق ذلك لا يصلح DP.</li>
+<li><strong>الخلط بين <code dir="ltr">Return Function</code> و<code dir="ltr">Optimal Value</code>:</strong> <span class="math-inline">$g_n(x_n)$</span> عائد قرار واحد؛ <span class="math-inline">$f_n^*(s_n)$</span> أفضل قيمة من المرحلة <span class="math-inline">$n$</span> حتى النهاية.</li>
+<li><strong>الاعتقاد أن <code dir="ltr">Backward Recursion</code> إلزامي دائماً:</strong> هو اختيار مناسب هنا لأن الوجهة/النهاية ثابتة، لكن يمكن صياغة DP من الأمام إذا عُرّفت الحالة بشكل مناسب.</li>
+<li><strong>نسيان أن <code dir="ltr">Programming</code> تعني <code dir="ltr">tabular method</code> وليس كتابة كود.</strong></li>
+</ol>
+<h3 id="sec-20">5.2 أفخاخ الحساب والصياغة</h3>
+<ol>
+<li>في <code dir="ltr">Resource Allocation</code> نطاق <span class="math-inline">$s_3\in\{2,3,4\}$</span> وليس <span class="math-inline">$\{0,\dots,6\}$</span>؛ والقيم التي تترك أقل من يوم للمادة 4غير صالحة (<code dir="ltr">—</code>).</li>
+<li>في <code dir="ltr">Resource Allocation</code> توجد <strong>تعادل محلي</strong>: عند <span class="math-inline">$s_3=3$</span>، <span class="math-inline">$x_3=1$</span> و<span class="math-inline">$x_3=2$</span> كلاهما يعطي 10؛ يجب اختيار <span class="math-inline">$x_3$</span> المناسب عند إعادة التتبع من الحالة الفعلية <span class="math-inline">$s_3=4$</span> (<span class="math-inline">$x_3^*=2$</span>).</li>
+<li>في <code dir="ltr">Inventory</code>: <strong>لا تنسَ <code dir="ltr">setup cost</code></strong> عند <span class="math-inline">$x_t&gt;0$</span>؛ وإذا كان <span class="math-inline">$x_t=0$</span> فالتكلفة صفر (لا يوجد ثابت). لا تنسَ قيد المخزون <span class="math-inline">$0\le I_t\le2$</span> وإنتاج <span class="math-inline">$x_t\le3$</span>.</li>
+<li>في <code dir="ltr">Shortest Path</code>: لا تجمع <span class="math-inline">$f_{t+1}(j)$</span> من مرحلة خاطئة؛ <span class="math-inline">$f_4(8)$</span> يستخدم <span class="math-inline">$c_{8,10}$</span> و<span class="math-inline">$f_5(10)=0$</span>.</li>
+<li>التعبير <code dir="ltr">*</code> في السلايدات يعني الحد المختار، وليس خطأ حسابي.</li>
+<li>في <code dir="ltr">Shortest Path</code> تحقق من المسار النهائي بجمع أوزانه: <span class="math-inline">$550+680+610+1030=2870$</span>.</li>
+</ol>
+<h3 id="sec-21">5.3 أخطاء/ملاحظات على السلايدات (تصحيح)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">الموضع</th>
+<th style="text-align:left">الملاحظة</th>
+<th style="text-align:left">التصحيح/التفسير</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">السلايد 6 (<code dir="ltr">Main Features</code>)</td>
+<td style="text-align:left">عبارة <code dir="ltr">Similar to Divide &amp; Conquer but sub-problems are overlapping (Hence, Doesn't resolve sub-problems)</code></td>
+<td style="text-align:left">خطأ لغوي/منطقي؛ المقصود <strong><code dir="ltr">doesn't re-solve sub-problems</code></strong> أي لا يُعيد حل المسائل الفرعية لأنها مخزّنة. لو قرأتها حرفياً &quot;لا تحل&quot; لتناقضت مع فكرة DP.</td>
+</tr>
+<tr>
+<td style="text-align:left">السلايد 3</td>
+<td style="text-align:left"><code dir="ltr">Chapter 15: Dynamic Programming</code> مع محتوى <code dir="ltr">stages/states/decisions</code></td>
+<td style="text-align:left">العنوان من تقسيم CLRS، لكن الأمثلة (Shortest Path, Inventory, Resource Allocation) من سياق <strong>Operations Research</strong>؛ ليست خطأً حسابياً لكن اعرف أن CLRS Ch.15 يتناول <code dir="ltr">Rod Cutting</code>, <code dir="ltr">Matrix-Chain</code>, <code dir="ltr">LCS</code>, <code dir="ltr">Optimal BST</code> وليس هذه الأمثلة.</td>
+</tr>
+<tr>
+<td style="text-align:left">السلايد 26</td>
+<td style="text-align:left"><code dir="ltr">Determine a production schedule... (the DP solution on the board)?</code></td>
+<td style="text-align:left">لا يوجد حل مطبوع في السلايدات؛ الحل <code dir="ltr">(3,0,1)</code> والتكلفة <code dir="ltr">33</code> مشتقان هنا وفق قواعد السلايد نفسها.</td>
+</tr>
+<tr>
+<td style="text-align:left">السلايد 32</td>
+<td style="text-align:left">تعادل <code dir="ltr">x3*=1 or 2</code> عند <span class="math-inline">$s_3=3$</span></td>
+<td style="text-align:left">تعادل حقيقي وليس خطأ؛ لكن المسار النهائي يمر بـ<span class="math-inline">$s_3=4$</span> حيث <span class="math-inline">$x_3^*=2$</span>.</td>
+</tr>
+<tr>
+<td style="text-align:left">السلايدات 11 و13</td>
+<td style="text-align:left">تكرار شكل الشبكة</td>
+<td style="text-align:left">تكرار عرض فقط.</td>
+</tr>
+<tr>
+<td style="text-align:left">السلايد 15</td>
+<td style="text-align:left">صياغة <span class="math-inline">$\min$</span> بمعقوفتين في النص المستخرج</td>
+<td style="text-align:left">المقصود <code dir="ltr">min</code> بين خيارين والنجمة على الأصغر.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-22">6. ورقة المراجعة السريعة قبل اللجنة (Cheat Sheet)</h2>
+<h3 id="sec-23">6.1 القوانين والصيغ</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">المفهوم</th>
+<th style="text-align:left">الصيغة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">خطوات DP</td>
+<td style="text-align:left">1) بنية الحل الأمثل 2) تعريف القيمة عودياً 3) الحساب <code dir="ltr">bottom-up</code> 4) بناء الحل</td>
+</tr>
+<tr>
+<td style="text-align:left">شرطا DP</td>
+<td style="text-align:left"><code dir="ltr">Optimal Substructure</code> + <code dir="ltr">Overlapping Subproblems</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code dir="ltr">Principle of Optimality</code></td>
+<td style="text-align:left">القرار الأمثل المتبقي من حالة لا يعتمد على الماضي</td>
+</tr>
+<tr>
+<td style="text-align:left">Shortest Path</td>
+<td style="text-align:left"><span class="math-inline">$f_t(i)=\min_{j}(c_{ij}+f_{t+1}(j))$</span>، <span class="math-inline">$f_5(10)=0$</span></td>
+</tr>
+<tr>
+<td style="text-align:left">Resource Allocation</td>
+<td style="text-align:left"><span class="math-inline">$f_n^*(s_n)=\max_{x_n}\{g_n(x_n)+f_{n+1}^*(s_n-x_n)\}$</span>، <span class="math-inline">$f_5^*(0)=0$</span></td>
+</tr>
+<tr>
+<td style="text-align:left">Inventory</td>
+<td style="text-align:left"><span class="math-inline">$f_t(s)=\min_x\{C_t(x)+f_{t+1}(s+x-d_t)\}$</span>، <span class="math-inline">$C_t(0)=0$</span>، <span class="math-inline">$C_t(x)=S+c_t x$</span> (<span class="math-inline">$x&gt;0$</span>)</td>
+</tr>
+<tr>
+<td style="text-align:left">قيود Inventory</td>
+<td style="text-align:left"><span class="math-inline">$0\le x_t\le C$</span>، <span class="math-inline">$0\le s+x_t-d_t\le H$</span></td>
+</tr>
+<tr>
+<td style="text-align:left">قيد Resource Allocation</td>
+<td style="text-align:left"><span class="math-inline">$\sum x_n=S$</span>، <span class="math-inline">$1\le x_n\le3$</span> في المثال</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-24">6.2 التعقيدات الزمنية والمكانية</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">المسألة</th>
+<th style="text-align:left">الزمن</th>
+<th style="text-align:left">الذاكرة</th>
+<th style="text-align:left">Best/Average/Worst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code dir="ltr">Shortest Path</code> الشبكة</td>
+<td style="text-align:left"><span class="math-inline">$\Theta(V+E)$</span></td>
+<td style="text-align:left"><span class="math-inline">$\mathcal{O}(V)$</span></td>
+<td style="text-align:left">الثلاثة متساوية (حتمي)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code dir="ltr">Resource Allocation</code></td>
+<td style="text-align:left"><span class="math-inline">$\mathcal{O}(n\cdot S\cdot D)$</span></td>
+<td style="text-align:left"><span class="math-inline">$\mathcal{O}(n\cdot S)$</span> (أو <span class="math-inline">$\mathcal{O}(S)$</span>)</td>
+<td style="text-align:left">الثلاثة متساوية</td>
+</tr>
+<tr>
+<td style="text-align:left"><code dir="ltr">Inventory</code></td>
+<td style="text-align:left"><span class="math-inline">$\mathcal{O}(T\cdot(H+1)\cdot(C+1))$</span></td>
+<td style="text-align:left"><span class="math-inline">$\mathcal{O}(T\cdot(H+1))$</span> (أو <span class="math-inline">$\mathcal{O}(H)$</span>)</td>
+<td style="text-align:left">الثلاثة متساوية</td>
+</tr>
+<tr>
+<td style="text-align:left"><code dir="ltr">Brute Force</code> للمقارنة</td>
+<td style="text-align:left">أُسّي/تعدادي</td>
+<td style="text-align:left">حسب التعداد</td>
+<td style="text-align:left">يوضح سبب DP</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-25">6.3 الأرقام المفتاحية للأمثلة</h3>
+<ul>
+<li><strong>Shortest Path:</strong> <span class="math-inline">$f_4(8)=1030,\ f_4(9)=1390$</span>؛ <span class="math-inline">$f_3(5)=1640,\ f_3(6)=1570,\ f_3(7)=1660$</span>؛ <span class="math-inline">$f_2(2)=2320,\ f_2(3)=2220,\ f_2(4)=2150$</span>؛ <span class="math-inline">$f_1(1)=2870$</span>؛ المسار <span class="math-inline">$1\to2\to5\to8\to10$</span>.</li>
+<li><strong>Resource Allocation:</strong> <span class="math-inline">$(1,1,2,2)$</span>، المجموع <code dir="ltr">20</code>؛ <span class="math-inline">$f_4^*(1,2,3)=(4,7,9)$</span>.</li>
+<li><strong>Inventory:</strong> الإنتاج <span class="math-inline">$(3,0,1)$</span>، التكلفة <code dir="ltr">33</code>؛ المخزون بعد كل فترة <span class="math-inline">$(2,0,0)$</span>.</li>
+</ul>
+<h3 id="sec-26">6.4 قواعد قرار سريعة</h3>
+<ul>
+<li>مسألة فيها <strong>مراحل + حالات + قرارات + هدف تحسين</strong> → DP.</li>
+<li>الهدف <code dir="ltr">min</code> → <code dir="ltr">min</code> في المعادلة، والهدف <code dir="ltr">max</code> → <code dir="ltr">max</code>.</li>
+<li>لا تُعدّد كل الحلول؛ عرّف الحالة (الحاجة للمستقبل فقط) واكتب المعادلة.</li>
+<li>إذا كانت الحالة &quot;المتبقي&quot; → <code dir="ltr">s_n - x_n</code>؛ إذا كانت &quot;المخزون&quot; → <code dir="ltr">s + x_t - d_t</code>.</li>
+<li>في الامتحان: <strong>جدول + نجمة/أعلى قيمة + <code dir="ltr">Forward Trace</code> + تحقق</strong>.</li>
+</ul>
+<hr />
+<h2 id="sec-27">7. اختبر فهمك (10 أسئلة محلولة بالتبرير)</h2>
+<h3 id="sec-28">سؤال 1 (اختيار من متعدد) — جوهر DP</h3>
+<p>أي خاصية تفسر استخدام DP بدلاً من <code dir="ltr">Divide &amp; Conquer</code>؟
+A) المسائل الفرعية مستقلة. B) المسائل الفرعية متداخلة وتُخزَّن. C) الخوارزمية عودية فقط. D) لا توجد قيود.
+<strong>الإجابة: B.</strong> لأن <code dir="ltr">Overlapping Subproblems</code> تعني تكرار نفس المسألة الفرعية، فيخزنها DP ما يمنع إعادة الحل. A خاصية <code dir="ltr">D&amp;C</code>؛ C ليست سبباً؛ D غير صحيحة لأن DP يحل مسائل تحسين بقيود.</p>
+<h3 id="sec-29">سؤال 2 (اختيار من متعدد) — <code dir="ltr">Principle of Optimality</code></h3>
+<p>النص الصحيح لمبدأ الأمثلية في DP هو:
+A) القرار الأمثل المتبقي يعتمد على كل القرارات السابقة.
+B) الحل الأمثل يحتوي على حلول مثلى للمسائل الفرعية ولا يعتمد القرار المتبقي على الماضي.
+C) يجب تعداد جميع الحلول.
+D) كل مرحلة لها خيار واحد.
+<strong>الإجابة: B.</strong> الصياغة الصحيحة تشترط أن الحالة الحالية تلخص الماضي وأن المتبقي مثالي. A تناقض المبدأ؛ C تعداد غاشم؛ D ليست شرطاً.</p>
+<h3 id="sec-30">سؤال 3 (صح/خطأ مع التصويب) — DP vs D&amp;C</h3>
+<p>&quot;DP دائماً أفضل من Divide &amp; Conquer لأنه يحل المسائل أسرع.&quot;
+<strong>الإجابة: خطأ.</strong> DP مفيد عندما تكون المسائل الفرعية <strong>متداخلة</strong>؛ أما إذا كانت مستقلة فـ D&amp;C أنسب وقد يستخدم DP ذاكرة غير ضرورية. التصحيح: DP يحسّن الزمن بتخزين حلول المسائل الفرعية المتداخلة، وليس بديلاً عاماً أسرع في كل الحالات.</p>
+<h3 id="sec-31">سؤال 4 (اختيار من متعدد) — Shortest Path</h3>
+<p>في شبكة السلايدات، ما قيمة <span class="math-inline">$f_3(7)$</span> وأفضل عقدة تالية؟
+A) <span class="math-inline">$1820$</span> عبر 8. B) <span class="math-inline">$1660$</span> عبر 9. C) <span class="math-inline">$2320$</span> عبر 5. D) <span class="math-inline">$1640$</span> عبر 8.
+<strong>الإجابة: B.</strong> <span class="math-inline">$c_{78}+f_4(8)=790+1030=1820$</span>، و<span class="math-inline">$c_{79}+f_4(9)=270+1390=1660$</span>، فالأصغر 1660 عبر 9. A خطأ لأنه لم يأخذ الأصغر؛ C قيمة <span class="math-inline">$f_2(2)$</span>؛ D قيمة <span class="math-inline">$f_3(5)$</span>.</p>
+<h3 id="sec-32">سؤال 5 (اختيار من متعدد) — Resource Allocation</h3>
+<p>ما التخصيص الأمثل لأيام المواد الأربع؟
+A) <span class="math-inline">$(1,1,1,3)$</span>. B) <span class="math-inline">$(2,2,1,1)$</span>. C) <span class="math-inline">$(1,1,2,2)$</span>. D) <span class="math-inline">$(3,1,1,1)$</span>.
+<strong>الإجابة: C.</strong> القيم <span class="math-inline">$3+4+6+7=20$</span> وهي العظمى. A <span class="math-inline">$=3+4+3+9=19$</span>؛ B <span class="math-inline">$=5+5+3+4=17$</span>؛ D <span class="math-inline">$=7+4+3+4=18$</span>.</p>
+<h3 id="sec-33">سؤال 6 (صح/خطأ مع التصويب) — Stage/State/Decision</h3>
+<p>&quot;<code dir="ltr">Stage</code> هو الوضع الدقيق للمصنع من حيث كمية المخزون، و<code dir="ltr">State</code> هي الفترة الزمنية.&quot;
+<strong>الإجابة: خطأ.</strong> العكس: <code dir="ltr">Stage</code> هو المرحلة/الفترة/المسألة الفرعية، و<code dir="ltr">State</code> هو الوضع الدقيق (مثل كمية المخزون أو الأيام المتبقية).</p>
+<h3 id="sec-34">سؤال 7 (مسألة قصيرة) — Resource Allocation Stage 2</h3>
+<p>احسب <span class="math-inline">$f_2^*(4)$</span> وحدد <span class="math-inline">$x_2^*$</span> مع التوضيح.
+<strong>الحل:</strong> <span class="math-inline">$s_2=4$</span>:</p>
+<ul>
+<li><span class="math-inline">$x_2=1:\ 4+f_3^*(3)=4+10=14$</span>.</li>
+<li><span class="math-inline">$x_2=2:\ 5+f_3^*(2)=5+7=12$</span>.</li>
+<li><span class="math-inline">$x_2=3$</span> غير صالح (يترك <span class="math-inline">$s_3=1$</span> ولا يكفي المادة 4).
+إذن <span class="math-inline">$f_2^*(4)=14$</span> و<span class="math-inline">$x_2^*=1$</span>. <strong>الصياغة:</strong> اكتب التعويض لكل خيار ثم <code dir="ltr">max</code> وحدد الصالح فقط.</li>
+</ul>
+<h3 id="sec-35">سؤال 8 (مسألة قصيرة) — Inventory</h3>
+<p>استخرج جدول الإنتاج الأمثل من الحل الجدولي للتكلفة <code dir="ltr">33</code>.
+<strong>الحل:</strong> <span class="math-inline">$x_1^*=3$</span> (مخزون <span class="math-inline">$I_1=2$</span>)، <span class="math-inline">$x_2^*=0$</span> (مخزون <span class="math-inline">$I_2=0$</span>)، <span class="math-inline">$x_3^*=1$</span> (<span class="math-inline">$I_3=0$</span>). التكلفة: الفترة 1: <span class="math-inline">$10+3\cdot3=19$</span>؛ الفترة 2: <span class="math-inline">$0$</span>؛ الفترة 3: <span class="math-inline">$10+4=14$</span>؛ المجموع <span class="math-inline">$33$</span>. <strong>التحقق:</strong> الطلب <span class="math-inline">$(1,2,1)$</span>: الفترة 1 ينتج 3 ويستهلك 1 ويخزن 2؛ الفترة 2 يستهلك المخزون 2؛ الفترة 3 ينتج 1.</p>
+<h3 id="sec-36">سؤال 9 (مسألة قصيرة) — Shortest Path Trace</h3>
+<p>لماذا لا نستخدم <span class="math-inline">$f_3(5)$</span> مباشرة من NY؟ وما معنى <span class="math-inline">$c_{25}+f_3(5)$</span>؟
+<strong>الحل:</strong> لأن 5 ليست في المرحلة التالية لـ NY (المرحلة 1 → 2 فقط)، فلا يوجد مسار مباشر <span class="math-inline">$1\to5$</span> في الشبكة. <span class="math-inline">$c_{25}+f_3(5)$</span> تعني تكلفة الذهاب من المدينة 2 إلى 5 ثم أقصر مسار من 5 إلى LA؛ وهذه القيمة <span class="math-inline">$680+1640=2320$</span> تُستخدم في مقارنة <span class="math-inline">$f_2(2)$</span>.</p>
+<h3 id="sec-37">سؤال 10 (سؤال قصير) — الخطوات الأربع</h3>
+<p>اذكر الخطوات الأربع لبناء حل DP وبيّن إلى أي خطوة ينتسب <code dir="ltr">Forward Trace</code>.
+<strong>الإجابة:</strong></p>
+<ol>
+<li>وصف بنية الحل الأمثل (<code dir="ltr">Characterize structure</code>).</li>
+<li>تعريف قيمة الحل الأمثل عودياً (<code dir="ltr">Recursive definition</code>).</li>
+<li>حساب القيمة بأسلوب <code dir="ltr">bottom-up</code>.</li>
+<li>بناء الحل الأمثل من المعلومات المحسوبة (<code dir="ltr">Construct optimal solution</code>).
+<code dir="ltr">Forward Trace</code> ينتسب للخطوة 4: نستخدم جداول <span class="math-inline">$f^*$</span> والقرارات <span class="math-inline">$x^*$</span> لاسترجاع الحل الفعلي بعد حساب القيم.</li>
+</ol>
+<hr />
+<h2 id="sec-38">ملحق: فهرس تغطية السلايدات</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">السلايدات</th>
+<th style="text-align:left">الموضوع</th>
+<th style="text-align:left">القسم</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">1–2</td>
+<td style="text-align:left">الغلاف وقواعد المحاضرة</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:center">3–9</td>
+<td style="text-align:left">Dynamic Programming، Main Features، Tabular Method، الفرق عن D&amp;C</td>
+<td style="text-align:left">3.1، 1.1</td>
+</tr>
+<tr>
+<td style="text-align:center">10</td>
+<td style="text-align:left">A Sequence of 4 Steps</td>
+<td style="text-align:left">3.1، 7/س10</td>
+</tr>
+<tr>
+<td style="text-align:center">11–20</td>
+<td style="text-align:left">Shortest Path: الشبكة، النموذج، Stage 4 → Stage 1، المسار</td>
+<td style="text-align:left">3.2، 4.1، 7/س4،س9</td>
+</tr>
+<tr>
+<td style="text-align:center">21–24</td>
+<td style="text-align:left">General characteristics، Stages/States/Decisions، Principle of Optimality</td>
+<td style="text-align:left">3.3، 5، 7/س6</td>
+</tr>
+<tr>
+<td style="text-align:center">25–26</td>
+<td style="text-align:left">Inventory Problems: الخصائص والمثال</td>
+<td style="text-align:left">3.4، 4.3، 7/س8</td>
+</tr>
+<tr>
+<td style="text-align:center">27–33</td>
+<td style="text-align:left">Resource Allocation: النموذج، State Ranges، Backward Tables، Forward Trace</td>
+<td style="text-align:left">3.5، 4.2، 7/س5،س7</td>
+</tr>
+<tr>
+<td style="text-align:center">34–35</td>
+<td style="text-align:left">Dynamic Programming Applications</td>
+<td style="text-align:left">3.6</td>
+</tr>
+<tr>
+<td style="text-align:center">36</td>
+<td style="text-align:left">خاتمة</td>
+<td style="text-align:left">—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<blockquote>
+<p><strong>نهاية Lecture 7 — Dynamic Programming.</strong> راجع قسم 5 (الأفخاخ والـ Errata) ثم قسم 6 قبل الامتحان، وأعد حل الأمثلة الثلاثة على ورقة بيضاء دون النظر للحل.</p>
+</blockquote>
+
+</main>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  },
+  chtml: { scale: 1.05 }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  function setTheme(t) {
+    root.setAttribute('data-theme', t);
+    btn.textContent = t === 'dark' ? '☀️ نهاري' : '🌙 ليلي';
+    try { localStorage.setItem('cs301_lec7_theme', t); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('cs301_lec7_theme'); } catch (e) {}
+  setTheme(saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  btn.addEventListener('click', function () {
+    setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+})();
+</script>
+
+</body>
+</html>

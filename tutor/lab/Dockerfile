@@ -1,8 +1,0 @@
-FROM python:3.11-slim
-
-WORKDIR /lab
-
-ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
-
-CMD ["python", "--version"]
